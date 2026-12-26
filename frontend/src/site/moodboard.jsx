@@ -26,6 +26,11 @@ export const toggleMood = (item) => {
 
 export const clearMood = () => write([]);
 
+export const addMood = (extra) => {
+  const items = read();
+  write([...items, ...extra.filter((x) => !items.some((i) => i.key === x.key))]);
+};
+
 export const useMoodboard = () => {
   const [items, setItems] = useState(read);
   useEffect(() => {

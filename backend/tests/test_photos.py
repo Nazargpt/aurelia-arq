@@ -1,5 +1,4 @@
 """Photo gallery routes: admin-only upload/delete, public list/file, soft delete."""
-import asyncio
 import base64
 
 import httpx
@@ -35,5 +34,5 @@ async def _flow():
             server.app.dependency_overrides.clear()
 
 
-def test_photo_flow():
-    asyncio.run(_flow())
+def test_photo_flow(run):
+    run(_flow())

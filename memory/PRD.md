@@ -31,6 +31,11 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - Fotos reales: pestaña "Fotos" en /admin (subir con título y categoría, quitar = baja lógica). Emergent Object Storage (backend/storage.py). API: GET /api/photos (público), GET /api/photos/{id}/file (público), POST y DELETE /api/photos (admin). Si hay fotos propias, la galería "Atmósferas" las muestra en lugar de las de referencia.
 - Tests: backend/tests/test_photos.py. La pantalla de carga del panel no se probó con sesión real (ADMIN_EMAIL sin definir).
 
+## Implemented (2026-12-26, iteración 4)
+- Compartir moodboard: botón "Compartir con un link" → POST /api/moodboards (guarda solo claves del catálogo) y página pública /moodboard/:id (ver ideas, guardarlas en el propio moodboard, pedir presupuesto por WhatsApp con el link). GET /api/moodboards/{id}.
+- Fotos por evento: en "Tipos de evento" las fotos reales cuya categoría coincide con el evento aparecen como miniaturas junto a la imagen de concepto (etiquetas "Concepto · IA" / "Foto real"); contador por evento en la lista. Hook compartido site/photos.js.
+- Tests: backend/tests/test_moodboards.py, test_photos.py (2 passed).
+
 ## Backlog
 - P0: definir ADMIN_EMAIL (emails de Guada y Juli) para habilitar el panel.
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.

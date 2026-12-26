@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Heart, X } from "lucide-react";
+import axios from "axios";
+import { toast } from "sonner";
+import { Heart, Link2, Loader2, X } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "../components/ui/sheet";
 import { OWNERS } from "./content";
 import { clearMood, toggleMood, useMoodboard } from "./moodboard";
@@ -12,9 +14,27 @@ const waUrl = (owner, items) => {
   return `https://wa.me/${owner.phone}?text=${encodeURIComponent(lines.join("\n"))}`;
 };
 
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+
 export const Moodboard = () => {
   const items = useMoodboard();
   const [open, setOpen] = useState(false);
+  const [link, setLink] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const keys = items.map((x) => x.key).join("|");
+  const shared = link?.keys === keys ? link.url : "";
+
+  const share = async () => {
+    setBusy(true);
+    try {
+      const res = await axios.post(`${API}/moodboards`, { keys: items.map((x) => x.key) });
+      const url = `${window.location.origin}/moodboard/${res.data.id}`;
+      setLink({ keys, url });
+      try { await navigator.clipboard.writeText(url); toast.success("Link copiado. Compartilo con quien quieras."); }
+      catch { toast.success("Link listo para compartir."); }
+    } catch { toast.error("No se pudo crear el link. Probá de nuevo."); }
+    setBusy(false);
+  };
   return (
     <>
       <button data-testid="moodboard-open" onClick={() => setOpen(true)} aria-label="Abrir mi moodboard" className="fixed z-40 bottom-5 right-5 inline-flex items-center gap-3 bg-plum text-ivory eyebrow pl-5 pr-4 py-3.5 rounded-full shadow-[0_18px_40px_-14px_rgba(62,30,40,0.6)] hover:bg-ocean transition-colors duration-500">
@@ -53,6 +73,10 @@ export const Moodboard = () => {
                   <a key={o.key} data-testid={`moodboard-send-${o.key}`} href={waUrl(o, items)} target="_blank" rel="noreferrer" className="eyebrow text-center bg-plum text-ivory px-4 py-4 rounded-full hover:bg-ocean transition-colors duration-500">{o.short}</a>
                 ))}
               </div>
+              <button data-testid="moodboard-share" onClick={share} disabled={busy} className="w-full eyebrow inline-flex items-center justify-center gap-2 border border-plum/30 text-plum px-4 py-4 rounded-full hover:border-plum transition-colors duration-500 disabled:opacity-60">
+                {busy ? <Loader2 size={14} className="animate-spin" /> : <Link2 size={14} />} Compartir con un link
+              </button>
+              {shared && <input data-testid="moodboard-share-link" readOnly value={shared} onFocus={(e) => e.target.select()} aria-label="Link para compartir" className="w-full bg-white border border-sand px-3 py-2.5 text-xs font-mono-x text-ink/80 outline-none" />}
               <button data-testid="moodboard-clear" onClick={clearMood} className="link-line eyebrow text-taupe">Vaciar moodboard</button>
             </div>
           )}

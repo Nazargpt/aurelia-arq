@@ -36,6 +36,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("created_at", DESCENDING)], name="created_desc"),
     ],
     "photos": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
+    "moodboards": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "users": [IndexModel([("user_id", ASCENDING)], name="user_id", unique=True)],
 }
 
@@ -232,6 +233,35 @@ async def remove_photo(photo_id: str, _: dict = Depends(admin_only)):
     if not res.matched_count:
         raise HTTPException(404, "Foto no encontrada")
     return {"ok": True}
+
+
+# ---------- Shared moodboards ----------
+class MoodboardCreate(BaseModel):
+    # Only catalogue keys are stored; the site resolves them to its own images and names.
+    keys: List[str] = Field(min_length=1, max_length=60)
+
+
+class Moodboard(MoodboardCreate):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: uuid.uuid4().hex[:10])
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+
+@api_router.post("/moodboards", response_model=Moodboard)
+async def create_moodboard(payload: MoodboardCreate):
+    if any(not (0 < len(k) <= 140) or not k.startswith(("estilo-", "evento-", "ref-", "foto-")) for k in payload.keys):
+        raise HTTPException(422, "Moodboard inválido")
+    board = Moodboard(keys=list(dict.fromkeys(payload.keys)))
+    await db.moodboards.insert_one(board.model_dump())
+    return board
+
+
+@api_router.get("/moodboards/{board_id}", response_model=Moodboard)
+async def get_moodboard(board_id: str):
+    doc = await db.moodboards.find_one({"id": board_id}, {"_id": 0})
+    if not doc:
+        raise HTTPException(404, "Moodboard no encontrado")
+    return doc
 
 
 app.include_router(api_router)

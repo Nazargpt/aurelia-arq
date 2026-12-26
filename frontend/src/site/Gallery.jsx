@@ -1,23 +1,15 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { GALLERY } from "./content";
 import { SectionHead } from "./motion";
 import { HeartButton } from "./moodboard";
+import { usePhotos } from "./photos";
 
-const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
-const REFERENCE = GALLERY.map((g) => ({ ...g, key: `ref-${g.title}` }));
+export const REFERENCE = GALLERY.map((g) => ({ ...g, key: `ref-${g.title}` }));
 
 export const Gallery = () => {
-  const [real, setReal] = useState([]);
+  const real = usePhotos();
   const [cat, setCat] = useState("Todos");
-
-  useEffect(() => {
-    axios.get(`${API}/photos`).then((res) => {
-      if (!Array.isArray(res.data)) return;
-      setReal(res.data.map((p) => ({ key: `foto-${p.id}`, cat: p.category, title: p.title, img: `${API}/photos/${p.id}/file` })));
-    }).catch(() => {});
-  }, []);
 
   const isReal = real.length > 0;
   const all = isReal ? real : REFERENCE;
