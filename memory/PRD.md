@@ -46,8 +46,12 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - Formulario: nuevos campos de horario (event_time, event_end). GET /api/availability?date=YYYY-MM-DD (público, solo horarios) → aviso al cliente "ese día ya tenemos un evento de HH:MM a HH:MM"; no bloquea el envío.
 - Tests: backend/tests (4 passed).
 
+## Implemented (2026-12-26, iteración 7)
+- Acceso al panel: ADMIN_EMAIL (backend/.env) = guadabblanco@gmail.com, rodriguezjjulieta0204@gmail.com. Cada una se registra en /sign-up con ese email (o Google) y queda admin al verificarlo. En producción ADMIN_EMAIL debe existir también como secreto Live antes de re-publicar.
+- Bloqueo de fechas: en Agenda, formulario "Días no disponibles" (desde/hasta/motivo), días marcados en el calendario, lista y baja lógica. API: GET/POST/DELETE /api/blocks (admin). /api/availability devuelve `blocked` (sin motivo) y el formulario avisa "Fecha no disponible".
+- Tests: backend/tests (5 passed). Login real con los emails de las dueñas no probado (requiere su verificación de email).
+
 ## Backlog
-- P0: definir ADMIN_EMAIL (emails de Guada y Juli) para habilitar el panel.
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.
 

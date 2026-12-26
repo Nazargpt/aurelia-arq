@@ -36,6 +36,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("created_at", DESCENDING)], name="created_desc"),
     ],
     "photos": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
+    "blocks": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "testimonials": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "moodboards": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "users": [IndexModel([("user_id", ASCENDING)], name="user_id", unique=True)],
@@ -169,7 +170,43 @@ async def availability(date: str = Query(pattern=DATE_RE)):
                                 {"_id": 0, "event_time": 1, "event_end": 1}).to_list(50)
     slots = sorted(({"start": d.get("event_time") or "", "end": d.get("event_end") or ""} for d in docs),
                    key=lambda x: x["start"] or "99")
-    return {"date": date, "taken": bool(slots), "slots": slots}
+    blocked = await db.blocks.find_one({"is_deleted": False, "start": {"$lte": date}, "end": {"$gte": date}}, {"_id": 1})
+    return {"date": date, "taken": bool(slots), "slots": slots, "blocked": blocked is not None}
+
+
+# ---------- Blocked dates (vacations, exams) ----------
+class BlockCreate(BaseModel):
+    start: str = Field(pattern=DATE_RE)
+    end: str = Field(pattern=DATE_RE)
+    reason: str = Field(default="", max_length=120)
+
+
+class Block(BlockCreate):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: uuid.uuid4().hex[:10])
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+
+@api_router.get("/blocks", response_model=List[Block])
+async def list_blocks(_: dict = Depends(admin_only)):
+    return await db.blocks.find({"is_deleted": False}, {"_id": 0}).sort("start", 1).to_list(500)
+
+
+@api_router.post("/blocks", response_model=Block)
+async def create_block(payload: BlockCreate, _: dict = Depends(admin_only)):
+    if payload.end < payload.start:
+        raise HTTPException(422, "La fecha de fin es anterior a la de inicio")
+    block = Block(start=payload.start, end=payload.end, reason=payload.reason.strip())
+    await db.blocks.insert_one({**block.model_dump(), "is_deleted": False})
+    return block
+
+
+@api_router.delete("/blocks/{block_id}")
+async def remove_block(block_id: str, _: dict = Depends(admin_only)):
+    res = await db.blocks.update_one({"id": block_id, "is_deleted": False}, {"$set": {"is_deleted": True}})
+    if not res.matched_count:
+        raise HTTPException(404, "Bloqueo no encontrado")
+    return {"ok": True}
 
 
 @api_router.get("/me")

@@ -20,7 +20,7 @@ async def _flow():
             r = await c.patch(f"/api/quotes/{qid}", json={"status": "senado", "event_time": "21:00"})
             assert r.status_code == 200 and r.json()["event_time"] == "21:00"
             got = (await c.get("/api/availability", params={"date": DATE})).json()
-            assert got == {"date": DATE, "taken": True, "slots": [{"start": "21:00", "end": "02:00"}]}
+            assert got == {"date": DATE, "taken": True, "slots": [{"start": "21:00", "end": "02:00"}], "blocked": False}
             assert (await c.get("/api/availability", params={"date": "2031-03-16"})).json()["taken"] is False
         finally:
             server.app.dependency_overrides.clear()

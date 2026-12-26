@@ -81,7 +81,7 @@ const Dashboard = () => {
         ))}
       </div>
       {tab === "fotos" && <div className="mt-10"><PhotoManager auth={auth} /></div>}
-      {tab === "agenda" && <div className="mt-10"><Agenda quotes={quotes} /></div>}
+      {tab === "agenda" && <div className="mt-10"><Agenda quotes={quotes} auth={auth} /></div>}
       {tab === "opiniones" && <div className="mt-10"><TestimonialManager auth={auth} /></div>}
       {tab === "pedidos" && <>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-sand mt-10">

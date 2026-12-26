@@ -59,12 +59,14 @@ export const QuoteForm = () => {
   }, []);
 
   const [taken, setTaken] = useState([]);
+  const [blocked, setBlocked] = useState(false);
   useEffect(() => {
     setTaken([]);
+    setBlocked(false);
     if (!f.event_date) return undefined;
     let alive = true;
     axios.get(`${API}/availability`, { params: { date: f.event_date } })
-      .then((res) => alive && setTaken(Array.isArray(res.data?.slots) ? res.data.slots : []))
+      .then((res) => { if (alive) { setTaken(Array.isArray(res.data?.slots) ? res.data.slots : []); setBlocked(res.data?.blocked === true); } })
       .catch(() => {});
     return () => { alive = false; };
   }, [f.event_date]);
@@ -115,6 +117,12 @@ export const QuoteForm = () => {
                   <span className="text-taupe text-sm">a</span>
                   <input data-testid="quote-time-end" type="time" aria-label="Hora de fin" className={field} value={f.event_end} onChange={(e) => set("event_end", e.target.value)} />
                 </div></div>
+                {blocked && (
+                  <div data-testid="quote-date-blocked" role="status" className="sm:col-span-2 border border-plum/40 bg-plum/5 px-5 py-4 text-sm text-ink/85 leading-relaxed">
+                    <span className="eyebrow !text-[0.62rem] text-plum block mb-1">Fecha no disponible</span>
+                    Ese día no estamos tomando eventos. Te sugerimos elegir otra fecha; si no podés cambiarla, envianos el pedido igual y vemos cómo ayudarte.
+                  </div>
+                )}
                 {taken.length > 0 && (
                   <div data-testid="quote-date-taken" role="status" className="sm:col-span-2 border border-gold/60 bg-champagne/25 px-5 py-4 text-sm text-ink/85 leading-relaxed">
                     <span className="eyebrow !text-[0.62rem] text-plum block mb-1">Fecha con evento señado</span>
