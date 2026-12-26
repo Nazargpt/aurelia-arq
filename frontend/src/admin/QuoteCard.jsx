@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { MessageCircle } from "lucide-react";
+import { Checklist } from "./Checklist";
 import { OWNERS, PALETTES, SERVICES, STYLES } from "../site/content";
 
 export const STATUS = {
@@ -75,6 +76,7 @@ export const QuoteCard = ({ quote: x, onUpdate, resolve }) => {
           <a data-testid={`quote-wa-${x.id}`} href={waClient(x.phone)} target="_blank" rel="noreferrer" className="eyebrow inline-flex items-center gap-2 px-4 py-3 bg-plum text-ivory rounded-full hover:bg-ocean transition-colors"><MessageCircle size={14} /> WhatsApp</a>
         </div>
       </div>
+      {(x.status === "senado" || x.status === "realizado") && <Checklist quote={x} onUpdate={onUpdate} />}
     </article>
   );
 };

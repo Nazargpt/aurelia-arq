@@ -138,17 +138,25 @@ class QuoteCreate(BaseModel):
     responsable: Literal["guada", "juli"]
 
 
+class ChecklistItem(BaseModel):
+    id: str = Field(min_length=1, max_length=24)
+    text: str = Field(min_length=1, max_length=120)
+    done: bool = False
+
+
 class Quote(QuoteCreate):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: uuid.uuid4().hex[:8].upper())
     status: str = "nuevo"
     notes: str = ""
+    checklist: List[ChecklistItem] = Field(default_factory=list)
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
 class QuoteUpdate(BaseModel):
     status: Optional[Literal["nuevo", "en_contacto", "presupuesto_enviado", "senado", "realizado", "descartado"]] = None
     notes: Optional[str] = Field(default=None, max_length=4000)
+    checklist: Optional[List[ChecklistItem]] = Field(default=None, max_length=40)
     event_date: Optional[str] = Field(default=None, pattern=r"^$|" + DATE_RE[1:])
     event_time: Optional[str] = Field(default=None, pattern=TIME_RE)
     event_end: Optional[str] = Field(default=None, pattern=TIME_RE)

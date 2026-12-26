@@ -3,6 +3,7 @@ import axios from "axios";
 import { toast } from "sonner";
 import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import { OWNERS } from "../site/content";
+import { checklistOf } from "./Checklist";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const DAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
@@ -17,6 +18,7 @@ const EventRow = ({ q, showDate }) => (
     <p className="font-mono-x text-sm text-plum">{hours(q)}</p>
     <p className="font-display text-2xl text-plum mt-1">{q.name}</p>
     <p className="text-sm text-ink/75 mt-1">{q.event_type} · {q.zone}{q.guests ? ` · ${q.guests} invitados` : ""} · {OWNERS[q.responsable]?.short}</p>
+    <p data-testid={`agenda-checklist-${q.id}`} className="eyebrow !text-[0.6rem] text-taupe mt-3">Checklist {checklistOf(q).filter((i) => i.done).length}/{checklistOf(q).length}</p>
   </li>
 );
 

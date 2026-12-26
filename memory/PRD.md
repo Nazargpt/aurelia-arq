@@ -55,6 +55,10 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - Recordatorio de evento: cron diario 09:00 (Buenos Aires) en .emergent/crons.yml → POST /api/cron/event-reminders (Bearer WEBHOOK_CRON_SECRET, idempotente por X-Webhook-Id, trabajo en segundo plano). backend/reminders.py envía un email resumen a ADMIN_EMAIL con los eventos "Señado" a 3 días o menos (aviso "3d") y a 1 día o menos (aviso "1d"), una sola vez por etapa (`reminders_sent` en el pedido). Email gestionado por Emergent (backend/emailer.py + email_guard.py), remitente "Guada & Juli".
 - Tests: backend/tests (6 passed); envío real probado a delivered@resend.dev (202). No se envió ningún email de prueba a las dueñas.
 
+## Implemented (2026-12-26, iteración 9)
+- Checklist del evento: en pedidos "Señado"/"Realizado" (admin/Checklist.jsx) lista de 11 tareas base (seña, relevamiento, proveedores, mobiliario, flores, tarjetería, luz, cronograma, montaje, desarme…), tildar, agregar y quitar tareas, progreso n/total; se guarda en `checklist` del pedido (PATCH /api/quotes/{id}). Progreso visible también en la Agenda.
+- Tests: backend/tests (7 passed).
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.
