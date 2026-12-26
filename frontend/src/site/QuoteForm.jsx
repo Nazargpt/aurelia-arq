@@ -2,17 +2,18 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import { Check, Loader2 } from "lucide-react";
-import { EVENT_TYPES, OWNERS, PALETTES, SERVICES, ZONES } from "./content";
+import { EVENT_TYPES, OWNERS, PALETTES, SERVICES, STYLES, ZONES } from "./content";
 import { SectionHead } from "./motion";
 import { QuoteSuccess } from "./QuoteSuccess";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
-const EMPTY = { name: "", phone: "", email: "", event_type: "", event_date: "", guests: "", zone: "", services: [], palette: "", message: "", responsable: "guada" };
+const EMPTY = { name: "", phone: "", email: "", event_type: "", event_date: "", guests: "", zone: "", services: [], palette: "", style: "", message: "", responsable: "guada" };
 const field = "w-full bg-transparent border-0 border-b border-plum/25 focus:border-plum focus:ring-0 outline-none py-3 text-base placeholder:text-taupe transition-colors";
 
 export const buildWhatsApp = (q) => {
   const o = OWNERS[q.responsable];
   const pal = PALETTES.find((p) => p.id === q.palette)?.name;
+  const sty = STYLES.find((x) => x.id === q.style)?.name;
   const svc = q.services.map((id) => SERVICES.find((s) => s.id === id)?.title).filter(Boolean).join(", ");
   const lines = [
     `¡Hola ${o.short}! Soy ${q.name}. Les escribo desde la web para pedir presupuesto.`,
@@ -21,6 +22,7 @@ export const buildWhatsApp = (q) => {
     q.guests && `• Invitados: ${q.guests}`,
     `• Zona: ${q.zone}`,
     svc && `• Servicios: ${svc}`,
+    sty && `• Estilo: ${sty}`,
     pal && `• Paleta: ${pal}`,
     q.message && `• Ideas: ${q.message}`,
     q.id && `Ref: #${q.id}`,
@@ -44,9 +46,10 @@ export const QuoteForm = () => {
   const toggle = (id) => set("services", f.services.includes(id) ? f.services.filter((x) => x !== id) : [...f.services, id]);
 
   useEffect(() => {
-    const h = (e) => set("palette", e.detail);
-    window.addEventListener("pick-palette", h);
-    return () => window.removeEventListener("pick-palette", h);
+    const keys = { "pick-palette": "palette", "pick-event": "event_type", "pick-style": "style" };
+    const h = (e) => set(keys[e.type], e.detail);
+    Object.keys(keys).forEach((k) => window.addEventListener(k, h));
+    return () => Object.keys(keys).forEach((k) => window.removeEventListener(k, h));
   }, []);
 
   const submit = async (e) => {
@@ -95,6 +98,7 @@ export const QuoteForm = () => {
               </div>
               <div><Label>Tipo de evento *</Label><div className="flex flex-wrap gap-2">{EVENT_TYPES.map((t, i) => <Chip key={t} testid={`quote-type-${i}`} on={f.event_type === t} onClick={() => set("event_type", t)}>{t}</Chip>)}</div></div>
               <div><Label>Servicios</Label><div className="flex flex-wrap gap-2">{SERVICES.map((s) => <Chip key={s.id} testid={`quote-service-${s.id}`} on={f.services.includes(s.id)} onClick={() => toggle(s.id)}>{s.title}</Chip>)}</div></div>
+              <div><Label>Estilo de decoración</Label><div className="flex flex-wrap gap-2">{STYLES.map((x) => <Chip key={x.id} testid={`quote-style-${x.id}`} on={f.style === x.id} onClick={() => set("style", f.style === x.id ? "" : x.id)}>{x.name}</Chip>)}</div></div>
               <div><Label>Paleta</Label><div className="flex flex-wrap gap-3">{PALETTES.map((p) => (
                 <button type="button" key={p.id} data-testid={`quote-palette-${p.id}`} onClick={() => set("palette", f.palette === p.id ? "" : p.id)} className={`flex items-center gap-2 pr-4 rounded-full border transition-colors ${f.palette === p.id ? "border-plum" : "border-transparent"}`}>
                   <span className="w-9 h-9 rounded-full border border-sand" style={{ background: p.hex }} /><span className="text-sm">{p.name}</span>

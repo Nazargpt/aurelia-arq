@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { MessageCircle } from "lucide-react";
-import { OWNERS, PALETTES, SERVICES } from "../site/content";
+import { OWNERS, PALETTES, SERVICES, STYLES } from "../site/content";
 
 export const STATUS = {
   nuevo: { label: "Nuevo", cls: "bg-gold/20 text-plum" },
@@ -36,6 +36,7 @@ export const QuoteCard = ({ quote: x, onUpdate }) => {
         <h3 className="font-display text-2xl text-plum">{x.name}</h3>
         <p className="text-sm text-ink/80 mt-1">{x.event_type} · {x.zone}{x.event_date ? ` · ${x.event_date}` : ""}{x.guests ? ` · ${x.guests} invitados` : ""}</p>
         {svc && <p className="text-sm text-ink/70 mt-2">{svc}</p>}
+        {x.style && <p data-testid={`quote-style-${x.id}`} className="text-sm text-ink/70 mt-2">Estilo {STYLES.find((s) => s.id === x.style)?.name || x.style}</p>}
         {pal && <p className="text-sm text-ink/70 mt-2 flex items-center gap-2"><span className="w-4 h-4 rounded-full inline-block" style={{ background: pal.hex }} />Paleta {pal.name}</p>}
         {x.message && <p className="text-sm text-ink/80 mt-3 italic">“{x.message}”</p>}
         <p className="text-sm text-ink/70 mt-3">{x.phone}{x.email ? ` · ${x.email}` : ""}</p>

@@ -21,8 +21,9 @@ export const OWNERS = {
 };
 
 export const NAV = [
+  { id: "eventos", label: "Eventos" },
   { id: "servicios", label: "Servicios" },
-  { id: "paletas", label: "Paletas" },
+  { id: "catalogo", label: "Catálogo" },
   { id: "atmosferas", label: "Atmósferas" },
   { id: "estudio", label: "Estudio" },
   { id: "presupuesto", label: "Presupuesto" },
@@ -68,6 +69,32 @@ export const STEPS = [
   { n: "04", title: "Montaje", text: "Armamos, acompañamos el evento y desarmamos. Ustedes solo llegan y disfrutan." },
 ];
 
-export const EVENT_TYPES = ["Casamiento", "Cumpleaños / 15 años", "Desfile", "Evento corporativo", "Lanzamiento de marca", "Baby shower / bautismo", "Otro"];
+const ai = (hash) => `https://static.prod-images.emergentagent.com/jobs/c3684aaa-4fb7-4ee2-9bc4-a19c9b174ce8/images/${hash}.jpeg`;
+
+export const EVENTS = [
+  { id: "casamientos", name: "Casamientos", text: "Ceremonia, recepción y fiesta proyectadas como un solo recorrido: de la llegada al último baile.", ideas: ["Mesa imperial", "Instalación floral", "Seating plan"], img: ai("4d4db2b9bda2505a53d92cecf4160de2c59a0fd99c4728e992a6a5bccaac32cf") },
+  { id: "quince", name: "15 años", text: "Una noche con identidad propia: entrada, pista, livings y rincón de fotos pensados para ella.", ideas: ["Pista espejada", "Cascada de flores", "Livings"], img: ai("b77c206504f00be1edbd40a91472291250cd400bbf90a12b632f9f7af17cb67a") },
+  { id: "baby", name: "Baby shower", text: "Tonos suaves, arcos orgánicos y una mesa dulce delicada para esperar con calma y belleza.", ideas: ["Arco de globos mate", "Mesa dulce", "Rincón de juegos"], img: ai("2b2ebdd461baceafb2e605865659beadd1ddf218a24f334cac072c9f3f16ac38") },
+  { id: "bautismos", name: "Bautismos", text: "Blancos, lino y olivo. Una celebración luminosa y serena, de día y en familia.", ideas: ["Mesa larga", "Ramas de olivo", "Souvenirs"], img: ai("6cf690015a4c14bdc1952297056887c794d4b6d9312ee53ced3e9c15acd939a5") },
+  { id: "princesas", name: "Princesas", text: "Tul, dorado y rosas pastel: un cuento elegante, sin caer en lo recargado.", ideas: ["Techo de tul", "Corona & torta", "Mesa real"], img: ai("9048e202cf31a6137e16bfab29d724d57e0398bd592a050bd702b7af8493fd2a") },
+  { id: "disney", name: "Disney", text: "El universo de tu película favorita reinterpretado con escenografía, luz y una paleta cuidada.", ideas: ["Castillo de fondo", "Luces mágicas", "Mesa temática"], img: ai("cbe5f8c8d53c568866e0b24cf4d292cb52df93f79e686cc395d252c168d3e50d") },
+  { id: "vogue", name: "Vogue", text: "Blanco, negro y dorado. Pasarela, flashes y un fondo de fotos digno de tapa de revista.", ideas: ["Pasarela", "Photo wall", "Luz de estudio"], img: ai("20c8f1548d7cbd3c3d5289dc8eb1f9de3799af700c4b150b5cc7042ef21770ae") },
+  { id: "cumples", name: "Cumpleaños especiales", text: "30, 40, 50 o el número que quieras celebrar: una cena íntima o una gran fiesta a tu medida.", ideas: ["Torre de copas", "Cena a la luz de velas", "Barra de tragos"], img: ai("9e9f903006e734577a3d7489417d8c84ee176b1f9fd0b90c2df2493d9be57e18") },
+  { id: "empresariales", name: "Eventos empresariales", text: "Lanzamientos, fiestas de fin de año y presentaciones con la identidad de tu marca en cada detalle.", ideas: ["Escenario & pantalla", "Lounge", "Señalética de marca"], img: ai("5c6d42c8470d70009b4b1f4066a919c7f996e47badb1ee235ce7372b446caed9") },
+  { id: "tematicos", name: "Eventos temáticos", text: "Años 20, cine, viajes, décadas: elegís el tema y lo convertimos en una escenografía inmersiva.", ideas: ["Escenografía", "Utilería de época", "Vestuario del salón"], img: ai("f665b255c4ef9de9b367ee0ab757ca20d4a6cf719bfb29091181bc06b592d8a7") },
+];
+
+export const STYLES = [
+  { id: "minimal", name: "Minimal arquitectónico", mood: "Líneas puras, piedra y mucho aire.", swatches: ["#F4EFEA", "#D8CFBC", "#8C8275"], items: ["Mesas de travertino", "Flor escultórica", "Velas finas"], para: ["casamientos", "bautismos", "empresariales", "vogue"], img: ai("e5a762fedfed2657883ee580ca57ff00b9a0a92f76133d9ebf2090a7f34b8d32") },
+  { id: "boho", name: "Boho botánico", mood: "Pampas, ratán y atardecer.", swatches: ["#C9A27E", "#B5653F", "#EFE4D2"], items: ["Sillones peacock", "Flores secas", "Almohadones & alfombras"], para: ["baby", "casamientos", "cumples", "quince"], img: ai("114f3d31d5b99c3a7debb44640222b80a37274ae02772f962f8d8afe41142567") },
+  { id: "romantico", name: "Romántico clásico", mood: "Rosas, cristal y espejos antiguos.", swatches: ["#F1D9D2", "#FAF8F5", "#C5A059"], items: ["Arañas de cristal", "Peonías & rosas", "Vajilla de porcelana"], para: ["casamientos", "princesas", "quince", "bautismos", "disney"], img: ai("2cc3917a02a65e7f68f2997433ed993540aa9d4cbdc00aaad44c6685aa250e30") },
+  { id: "glam", name: "Glam couture", mood: "Terciopelo ciruela y dorado.", swatches: ["#3E1E28", "#C5A059", "#191816"], items: ["Candelabros dorados", "Mesas espejadas", "Flores bordó"], para: ["vogue", "quince", "cumples", "empresariales", "tematicos"], img: ai("da514bf723ac73c0ab4f5e4099978fc70f47736dd58698d46803c6eb50a9cace") },
+  { id: "rustico", name: "Rústico de campo", mood: "Madera, guirnaldas y cielo abierto.", swatches: ["#8A6B4A", "#707A65", "#EFE7D6"], items: ["Mesas de madera cruda", "Flores silvestres", "Guirnaldas de luz"], para: ["casamientos", "bautismos", "cumples"], img: ai("0b100400b18ead377d7c549f5ba03fab16e3fbf57cf44e79ea5a83bad8ea3556") },
+  { id: "industrial", name: "Industrial moderno", mood: "Ladrillo, hierro y verde colgante.", swatches: ["#2B3D41", "#4A4A48", "#A0522D"], items: ["Sillas de metal", "Lámparas de filamento", "Instalación verde"], para: ["empresariales", "vogue", "tematicos", "cumples"], img: ai("2cd275aebdf3764dc5a9f86ce1fa2c2d2cf1f25e8f6584e6f2c888274e004e18") },
+  { id: "jardin", name: "Jardín de cuento", mood: "Pasteles, arcos de flores y faroles.", swatches: ["#CDB7E0", "#F3E6A8", "#B9CFA8"], items: ["Arco floral", "Sillas transparentes", "Faroles de papel"], para: ["baby", "princesas", "disney", "tematicos"], img: ai("606fe173b1e862f848aca7688caa21d7be7e407f7a738d5ca9f7009806ecd1aa") },
+  { id: "mediterraneo", name: "Mediterráneo", mood: "Limones, cerámica azul y lino.", swatches: ["#FAF8F5", "#3F6C9B", "#E3C44B"], items: ["Cerámica pintada", "Ramas de olivo", "Lámparas de mimbre"], para: ["casamientos", "bautismos", "cumples", "baby"], img: ai("5562524f526404fd5cbcc55d1e69e9e2210e094b623cdfd4ad4c07b441194cec") },
+];
+
+export const EVENT_TYPES = [...EVENTS.map((e) => e.name), "Desfile", "Otro"];
 export const ZONES = ["CABA", "Provincia de Buenos Aires"];
-export const MARQUEE = ["Decoración", "Amoblamientos", "Desfiles", "Tarjetería", "Flores", "Iluminación", "Mesas dulces", "CABA & Provincia de Buenos Aires"];
+export const MARQUEE = ["Decoración", "Amoblamientos", "Desfiles", "Tarjetería", "Flores", "Iluminación", "Mesas dulces", "Casamientos", "15 años", "Baby shower", "Eventos temáticos", "CABA & Provincia de Buenos Aires"];

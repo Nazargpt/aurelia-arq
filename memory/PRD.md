@@ -18,6 +18,12 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - Monograma G&J SVG + favicon.
 - Panel /admin: métricas por estado, filtros, búsqueda, cambio de estado, notas, WhatsApp al cliente.
 
+## Implemented (2026-12-26, iteración 2)
+- Sección "Tipos de evento" (10): casamientos, 15 años, baby shower, bautismos, princesas, Disney, Vogue, cumpleaños especiales, empresariales, temáticos. Lista interactiva + imagen (desktop), carrusel (móvil). Botones: pedir presupuesto (preselecciona el evento) y ver estilos (filtra el catálogo).
+- Catálogo de decoración (8 estilos) con imágenes generadas por IA, filtro por tipo de evento, "Quiero este estilo" → preselecciona el estilo en el formulario.
+- Quote: nuevo campo `style` (API, WhatsApp, panel). Datos en frontend/src/site/content.js (EVENTS, STYLES).
+- Probado con Playwright en preview (desktop + 390px). Producción requiere re-publicar.
+
 ## Backlog
 - P0: definir ADMIN_EMAIL (emails de Guada y Juli) para habilitar el panel.
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.

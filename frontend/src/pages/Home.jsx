@@ -2,6 +2,8 @@ import { Nav } from "../site/Nav";
 import { Hero } from "../site/Hero";
 import { Ribbon } from "../site/Ribbon";
 import { Services } from "../site/Services";
+import { EventTypes } from "../site/EventTypes";
+import { StyleCatalog } from "../site/StyleCatalog";
 import { Palettes } from "../site/Palettes";
 import { Gallery } from "../site/Gallery";
 import { Studio } from "../site/Studio";
@@ -17,7 +19,9 @@ export default function Home() {
       <Nav />
       <Hero />
       <Ribbon />
+      <EventTypes />
       <Services />
+      <StyleCatalog />
       <Palettes />
       <Gallery />
       <Studio />

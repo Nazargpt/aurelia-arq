@@ -104,6 +104,7 @@ class QuoteCreate(BaseModel):
     zone: str = Field(max_length=60)
     services: List[str] = Field(default_factory=list, max_length=20)
     palette: Optional[str] = Field(default="", max_length=40)
+    style: Optional[str] = Field(default="", max_length=40)
     message: Optional[str] = Field(default="", max_length=2000)
     responsable: Literal["guada", "juli"]
 

@@ -21,7 +21,7 @@ export const Nav = () => {
     <header data-testid="site-nav" className={`fixed top-0 inset-x-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 border-b ${scrolled || open ? "bg-ivory/85 backdrop-blur-xl border-sand/60" : "bg-transparent border-transparent"}`}>
       <div className="max-w-[1440px] mx-auto px-5 sm:px-10 h-[72px] flex items-center justify-between">
         <button data-testid="nav-logo" onClick={() => go("inicio")} aria-label="Inicio"><Wordmark /></button>
-        <nav className="hidden lg:flex items-center gap-10">
+        <nav className="hidden lg:flex items-center gap-6 xl:gap-10">
           {NAV.map((n) => (
             <button key={n.id} data-testid={`nav-${n.id}`} onClick={() => go(n.id)} className="link-line eyebrow text-ink/80 hover:text-plum transition-colors">{n.label}</button>
           ))}
