@@ -48,7 +48,7 @@ export const StyleCatalog = () => {
   return (
     <section id="catalogo" data-testid="catalog-section" className="pal-catalog bg-ivory text-ink"><div className="max-w-[1440px] mx-auto px-5 sm:px-10 py-24 md:py-36">
       <div className="grid lg:grid-cols-12 gap-8 items-end">
-        <div className="lg:col-span-8"><SectionHead eyebrow="Catálogo de decoración · 08 estilos" title="Encontrá el estilo de tu evento" testid="catalog-title" /></div>
+        <div className="lg:col-span-8"><SectionHead eyebrow={`Catálogo de decoración · ${String(STYLES.length).padStart(2, "0")} estilos`} title="Encontrá el estilo de tu evento" testid="catalog-title" /></div>
         <p className="lg:col-span-4 text-ink/75 leading-relaxed mb-12 md:mb-16">Filtrá por tipo de evento, tocá un estilo para ver su ficha y guardá tus favoritos con el corazón. Todo se adapta al lugar y a tu paleta.</p>
       </div>
       <div className="flex gap-2 mb-12 overflow-x-auto -mx-5 px-5 sm:mx-0 sm:px-0 sm:flex-wrap pb-2">
