@@ -91,6 +91,11 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - Todo el sitio (y panel / login) en Cormorant Garamond, la serif de alto contraste más cercana a la de las imágenes de paleta adjuntas (SAGE / SAND / OCEAN / PLUM / IVORY en mayúsculas espaciadas). Títulos (.font-display): mayúsculas, peso 400, tracking 0.14em. Rótulos, menú y botones (.eyebrow): mayúsculas 600, tracking 0.24em. Texto corrido: peso 500 con font-size-adjust 0.46 y números alineados. Se quitaron Outfit, Plus Jakarta Sans y JetBrains Mono. Isotipo "G&J" en la misma serif.
 - Se mantiene el layout minimalista y las paletas por sección de la iteración 13.
 
+## Implemented (2026-12-26, iteración 16) — Marca Aurelia
+- Marca definitiva: AURELIA · Arquitectura para eventos (logo provisto por la usuaria: "A" abierta con punto). Isotipo redibujado en SVG (site/Brand.jsx, usa currentColor) en menú, pie, panel, login y favicon; no se incrusta el archivo subido.
+- Segunda referencia (PLUM en letras doradas): pie en plum #3D1618 con logo y textos en dorado #C8A46A; favicon plum + dorado.
+- Renombrado en título/meta, pie, moodboard compartido, remitente de emails ("Aurelia") y API. Se conserva "Somos Guada y Juli…" en la presentación (editable desde Textos).
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.

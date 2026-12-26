@@ -168,7 +168,7 @@ class QuoteUpdate(BaseModel):
 
 @api_router.get("/")
 async def root():
-    return {"message": "Guada & Juli API"}
+    return {"message": "Aurelia API"}
 
 
 @api_router.post("/quotes", response_model=Quote)

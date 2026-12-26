@@ -26,7 +26,7 @@
 .pal-studio { --c-gold: 85 85 61; --c-taupe: 85 85 61; }
 .pal-coverage { --c-sage: 74 30 36; --c-champagne: 201 172 144; }
 .pal-quote { --c-ivory: 230 217 198; --c-sand: 179 154 126; --c-cream: 246 241 233; --c-taupe: 107 88 70; --c-champagne: 246 241 233; }
-.pal-footer { --c-ink: 36 20 22; --c-champagne: 201 172 144; --c-sand: 181 165 147; }
+.pal-footer { --c-ink: 61 22 24; --c-champagne: 200 164 106; --c-sand: 200 164 106; }
 
 html { -webkit-text-size-adjust: 100%; }
 html.lenis, html.lenis body { height: auto; }

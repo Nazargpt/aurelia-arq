@@ -42,7 +42,7 @@ export default function SharedMoodboard() {
         {!missing && keys === null && <p className="eyebrow text-taupe mt-10">Cargando…</p>}
         {!missing && keys !== null && (
           <>
-            <p className="mt-6 text-ink/75 max-w-xl">Alguien guardó estas {items.length} ideas en Guada &amp; Juli y las compartió con vos. Las imágenes de estilos y eventos son propuestas de concepto creadas con IA.</p>
+            <p className="mt-6 text-ink/75 max-w-xl">Alguien guardó estas {items.length} ideas en Aurelia y las compartió con vos. Las imágenes de estilos y eventos son propuestas de concepto creadas con IA.</p>
             <ul className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-10">
               {items.map((x, i) => (
                 <li key={x.key} data-testid={`shared-item-${x.key}`} className={i % 2 === 1 ? "lg:mt-12" : ""}>
