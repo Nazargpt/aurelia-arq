@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Check, Plus, X } from "lucide-react";
 
@@ -18,9 +18,20 @@ export const Checklist = ({ quote, onUpdate }) => {
   const [items, setItems] = useState(() => checklistOf(quote));
   const done = items.filter((i) => i.done).length;
 
+  // Saves go out one at a time, always with the latest list, so a slow request can't undo a newer tick.
+  const pending = useRef(null);
+  const busy = useRef(false);
   const save = async (next) => {
     setItems(next);
-    try { await onUpdate(quote.id, { checklist: next }); } catch { toast.error("No se pudo guardar el checklist"); }
+    pending.current = next;
+    if (busy.current) return;
+    busy.current = true;
+    while (pending.current) {
+      const list = pending.current;
+      pending.current = null;
+      try { await onUpdate(quote.id, { checklist: list }); } catch { toast.error("No se pudo guardar el checklist"); }
+    }
+    busy.current = false;
   };
   const add = (e) => {
     e.preventDefault();

@@ -240,6 +240,11 @@ async def update_quote(quote_id: str, payload: QuoteUpdate, _: dict = Depends(ad
     changes = payload.model_dump(exclude_none=True)
     if not changes:
         raise HTTPException(status_code=400, detail="Nada para actualizar")
+    if "event_date" in changes:
+        # A rescheduled event must be reminded again for its new date.
+        current = await db.quotes.find_one({"id": quote_id}, {"_id": 0, "event_date": 1})
+        if current and current.get("event_date") != changes["event_date"]:
+            changes["reminders_sent"] = []
     doc = await db.quotes.find_one_and_update({"id": quote_id}, {"$set": changes},
                                               projection={"_id": 0}, return_document=ReturnDocument.AFTER)
     if not doc:
@@ -323,7 +328,7 @@ async def remove_photo(photo_id: str, _: dict = Depends(admin_only)):
 MEDIA_TYPES = {**PHOTO_TYPES, "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov"}
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 MAX_VIDEO_BYTES = 40 * 1024 * 1024
-MAX_CHUNK_BYTES = 4 * 1024 * 1024
+MAX_CHUNK_BYTES = 3 * 1024 * 1024  # same chunk size the panel sends
 SLOT_RE = r"^[a-z0-9]+(-[a-z0-9]+)*$"
 _media_cache: dict = {}
 
@@ -353,7 +358,7 @@ async def upload_media_chunk(slot: str = ApiPath(pattern=SLOT_RE, max_length=60)
     kind = "video" if content_type.startswith("video/") else "image"
     limit = MAX_VIDEO_BYTES if kind == "video" else MAX_IMAGE_BYTES
     data = await file.read()
-    if len(data) > MAX_CHUNK_BYTES or index >= total or total * MAX_CHUNK_BYTES > limit + MAX_CHUNK_BYTES:
+    if len(data) > MAX_CHUNK_BYTES or index >= total or (total - 1) * MAX_CHUNK_BYTES >= limit:
         raise HTTPException(413, f"El archivo supera el máximo de {limit // (1024 * 1024)} MB.")
     await db.media_chunks.update_one({"upload_id": upload_id, "index": index},
                                      {"$set": {"data": data, "owner_id": member["user_id"],

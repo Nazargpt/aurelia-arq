@@ -1,0 +1,16 @@
+{
+ "agent_key": "browser-dco4cmi952rc73a5c3hg",
+ "submitted_at": "2026-12-26T22:57:41Z",
+ "findings": [
+  {
+   "title": "Provided preview is unavailable, blocking Flow D",
+   "severity": "CRITICAL",
+   "screen": "https://espacio-evento--6r0a0ni.preview.emergentagent.com/sign-in",
+   "steps": "1. Opened the exact supplied app URL at /sign-in. 2. Also opened the supplied host root to rule out a path-only issue.",
+   "observed": "The preview reports \"this preview doesn’t exist or has been deleted\"; no controls are available.",
+   "expected": "The provided preview should load the sign-in page so the prepared non-allowlisted account can be tested.",
+   "evidence": "Browser showed page title/text \"Preview not available\" and failed request GET 404 for https://espacio-evento--6r0a0ni.preview.emergentagent.com/sign-in; root URL showed the same state and 404."
+  }
+ ],
+ "coverage": "Could not start Flow D: opened the exact provided /sign-in URL and the site root; no Clerk form or app UI was available, so sign-in, /admin access restriction, reload persistence, and screen/common checks were not reached."
+}

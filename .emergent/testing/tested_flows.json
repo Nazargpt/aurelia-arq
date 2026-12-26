@@ -1,0 +1,88 @@
+{
+  "flows": [
+    {
+      "flow": "A",
+      "name": "Desktop header, section navigation and footer access",
+      "screens": [
+        "/",
+        "/sign-in"
+      ],
+      "requirements": [
+        "R-064",
+        "R-067",
+        "R-068",
+        "R-087",
+        "R-098"
+      ],
+      "why": "Explicit desktop and navigation regression, first run",
+      "status": "passed",
+      "run": "first run"
+    },
+    {
+      "flow": "B",
+      "name": "Mobile header and mobile menu panel access",
+      "screens": [
+        "/",
+        "/sign-in"
+      ],
+      "requirements": [
+        "R-065",
+        "R-039"
+      ],
+      "why": "Explicit mobile sign-in regression, first run",
+      "status": "passed",
+      "run": "first run"
+    },
+    {
+      "flow": "C",
+      "name": "Clerk sign-in and sign-up help navigation",
+      "screens": [
+        "/sign-in",
+        "/sign-up"
+      ],
+      "requirements": [
+        "R-066",
+        "R-071",
+        "R-087"
+      ],
+      "why": "Explicit auth form and link regression, first run",
+      "status": "not finished",
+      "run": "first run"
+    },
+    {
+      "flow": "D",
+      "name": "Non-allowlisted account denied owner panel",
+      "screens": [
+        "/sign-in",
+        "/admin"
+      ],
+      "requirements": [
+        "R-037"
+      ],
+      "why": "Explicit optional restricted-access check using a verified development test account",
+      "status": "not finished",
+      "run": "first run"
+    },
+    {
+      "flow": "E",
+      "name": "Catalog style detail and share a moodboard",
+      "screens": [
+        "/",
+        "/moodboard/:id"
+      ],
+      "requirements": [
+        "R-004",
+        "R-006",
+        "R-025",
+        "R-027",
+        "R-047",
+        "R-059",
+        "R-088",
+        "R-090"
+      ],
+      "why": "Core public browsing and idea sharing journeys never tested",
+      "status": "failed",
+      "run": "first run"
+    }
+  ]
+}

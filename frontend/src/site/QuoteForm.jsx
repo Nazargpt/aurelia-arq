@@ -77,9 +77,9 @@ export const QuoteForm = () => {
     if (!f.name || !f.phone || !f.event_type || !f.zone) return toast.error("Completá nombre, teléfono, tipo de evento y zona.");
     setSending(true);
     const payload = { ...f, guests: f.guests ? Number(f.guests) : null, moodboard: mood.map((x) => x.key) };
-    let saved = payload;
+    let saved = null;
     try {
-      saved = (await axios.post(`${API}/quotes`, payload)).data ?? payload;
+      saved = (await axios.post(`${API}/quotes`, payload)).data;
     } catch {
       toast.message("Te abrimos WhatsApp igual para que no pierdas tu pedido.");
     }

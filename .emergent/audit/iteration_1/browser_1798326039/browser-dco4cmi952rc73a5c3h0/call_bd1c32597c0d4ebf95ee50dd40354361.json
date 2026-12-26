@@ -1,0 +1,16 @@
+{
+ "agent_key": "browser-dco4cmi952rc73a5c3h0",
+ "submitted_at": "2026-12-26T22:57:41Z",
+ "findings": [
+  {
+   "title": "Supplied app preview is unavailable, blocking Clerk help and sign-up flow",
+   "severity": "CRITICAL",
+   "screen": "/sign-in",
+   "steps": "1. Opened the supplied app URL at /sign-in in a clean browser. 2. Waited for initialization and inspected visible text/state.",
+   "observed": "No application UI, auth-help text, sign-in form, or navigation controls were available; the flow was blocked at entry.",
+   "expected": "The supplied preview should load the signed-out /sign-in screen so the Clerk help and sign-up navigation flow can be tested.",
+   "evidence": "Browser opened https://espacio-evento--6r0a0ni.preview.emergentagent.com/sign-in and displayed 'Preview not available' / 'this preview doesn’t exist or has been deleted.' The browser recorded GET 404 for /sign-in."
+  }
+ ],
+ "coverage": "Could not begin Flow C because the supplied app URL returned the platform's 'Preview not available' page before any app screen loaded."
+}

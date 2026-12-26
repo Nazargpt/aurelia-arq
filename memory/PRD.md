@@ -96,6 +96,12 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - Segunda referencia (PLUM en letras doradas): pie en plum #3D1618 con logo y textos en dorado #C8A46A; favicon plum + dorado.
 - Renombrado en título/meta, pie, moodboard compartido, remitente de emails ("Aurelia") y API. Se conserva "Somos Guada y Juli…" en la presentación (editable desde Textos).
 
+## Implemented (2026-12-26, iteración 17) — Acceso visible al panel
+- Icono de usuario en el menú (escritorio y celular) + "Ingresar al panel" en el menú móvil -> /admin (redirige a /sign-in sin sesión).
+- /sign-in y /sign-up explican que no hay credenciales precargadas: cada dueña crea su cuenta con su email habilitado (ADMIN_EMAIL) y elige contraseña, o entra con Google.
+- Correcciones tras revisión: el formulario avisa "Pedido sin registrar" si no se pudo guardar; videos de 34-40 MB ya no se rechazan (chunk 3 MiB); cambiar la fecha de un evento reinicia sus recordatorios; guardado del checklist en serie.
+- Pendientes de la revisión (no corregidos): rol admin guardado no se revalida contra ADMIN_EMAIL; CORS abierto con credenciales; revocación de sesión Clerk; moodboard no refleja imágenes reemplazadas; edición simultánea de fecha/horario; paletas anteriores en pedidos viejos. Informe: /app/.emergent/testing/reports/iteration_1/run-report.json
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.

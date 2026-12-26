@@ -1,0 +1,16 @@
+{
+ "agent_key": "browser-dco4cmq952rc73a5c3j0",
+ "submitted_at": "2026-12-26T22:58:03Z",
+ "findings": [
+  {
+   "title": "Casamientos filter does not hide unrelated Fiesta temática infantil style",
+   "severity": "MEDIUM",
+   "screen": "Home page Catálogo section",
+   "steps": "1. Opened the app. 2. Clicked Catálogo. 3. Clicked the catalog filter button CASAMIENTOS. 4. Checked the visible style cards/text.",
+   "observed": "Fiesta temática infantil remained visibly rendered after applying Casamientos filter, so unrelated style was not hidden.",
+   "expected": "With Casamientos selected, Civil al aire libre should appear while unrelated Fiesta temática infantil should be hidden.",
+   "evidence": "After clicking [868] button \"CASAMIENTOS\", visible text still contained \"fiesta temática infantil\"; page.getByText('Fiesta temática infantil',{exact:true}) returned one visible element (offsetWidth/offsetHeight present)."
+  }
+ ],
+ "coverage": "Catalog filter check: selected the catalog CASAMIENTOS filter and inspected visible style content."
+}
