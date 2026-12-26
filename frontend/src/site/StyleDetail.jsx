@@ -41,7 +41,7 @@ export const StyleDetail = ({ style: s, onClose, onPick }) => {
           <Block label="Paletas recomendadas">
             <div data-testid="style-detail-palettes" className="flex flex-wrap gap-4">
               {palettes.map((p) => (
-                <span key={p.id} className="flex items-center gap-2 text-sm"><span className="w-8 h-8 rounded-full border border-sand" style={{ background: p.hex }} />{p.name}</span>
+                <span key={p.id} className="flex items-center gap-2 text-sm"><span className="w-8 h-8 rounded-full border border-sand" style={{ background: p.swatch }} />{p.name}</span>
               ))}
             </div>
           </Block>

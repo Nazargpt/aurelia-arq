@@ -66,6 +66,10 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - La sección "Paletas" conserva los 6 colores originales de la marca (contenido, no estilo). Panel /admin hereda los tokens; no se revisó con sesión.
 - design_guidelines.json reemplazado por la nueva guía.
 
+## Implemented (2026-12-26, iteración 11)
+- Paletas para clientes reemplazadas por 6 combinaciones de 3 colores (content.js PALETTES: celeste, durazno, lima, frutilla, menta, noche; campos colors/swatch). Estilos re-mapeados; pedidos viejos con ids anteriores se muestran en el panel como "(anterior)".
+- Referencias revisadas (solo ideas, sin copiar imágenes): IG @monicacruzfilippi (bodas al aire libre, tonos tierra, pampas, canastos de ratán, centros altos dorados, 15 temáticos con luz azul, neón) y @creandojuntos.mg (infantiles temáticos: paneles con arco, columnas de globos, cilindros, candy bar y souvenirs personalizados). Ideas pendientes de sumar si la usuaria lo pide: servicio Candy bar/souvenirs, estilo "Fiesta temática infantil", "Civil al aire libre".
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.

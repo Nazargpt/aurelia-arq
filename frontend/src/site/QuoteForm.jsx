@@ -137,7 +137,7 @@ export const QuoteForm = () => {
               <div><Label>Estilo de decoración</Label><div className="flex flex-wrap gap-2">{STYLES.map((x) => <Chip key={x.id} testid={`quote-style-${x.id}`} on={f.style === x.id} onClick={() => set("style", f.style === x.id ? "" : x.id)}>{x.name}</Chip>)}</div></div>
               <div><Label>Paleta</Label><div className="flex flex-wrap gap-3">{PALETTES.map((p) => (
                 <button type="button" key={p.id} data-testid={`quote-palette-${p.id}`} onClick={() => set("palette", f.palette === p.id ? "" : p.id)} className={`flex items-center gap-2 pr-4 rounded-full border transition-colors ${f.palette === p.id ? "border-plum" : "border-transparent"}`}>
-                  <span className="w-9 h-9 rounded-full border border-sand" style={{ background: p.hex }} /><span className="text-sm">{p.name}</span>
+                  <span className="w-9 h-9 rounded-full border border-sand" style={{ background: p.swatch }} /><span className="text-sm">{p.name}</span>
                 </button>))}</div></div>
               <label className="block"><Label>Ideas, lugar, referencias</Label><textarea data-testid="quote-message" rows={3} className={`${field} resize-none`} value={f.message} onChange={(e) => set("message", e.target.value)} placeholder="Contanos lo que imaginás" /></label>
               <div><Label>¿Con quién querés hablar?</Label><div className="flex flex-wrap gap-2">{Object.values(OWNERS).map((o) => <Chip key={o.key} testid={`quote-owner-${o.key}`} on={f.responsable === o.key} onClick={() => set("responsable", o.key)}>{o.name}</Chip>)}</div></div>
