@@ -9,6 +9,7 @@ import { Gallery } from "../site/Gallery";
 import { Studio } from "../site/Studio";
 import { Coverage } from "../site/Coverage";
 import { QuoteForm } from "../site/QuoteForm";
+import { Moodboard } from "../site/Moodboard";
 import { Footer } from "../site/Footer";
 import { useLenis } from "../site/motion";
 
@@ -28,6 +29,7 @@ export default function Home() {
       <Coverage />
       <QuoteForm />
       <Footer />
+      <Moodboard />
     </main>
   );
 }

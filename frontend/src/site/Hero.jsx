@@ -4,7 +4,7 @@ import { ArrowDownRight } from "lucide-react";
 import { IMG } from "./content";
 import { scrollToId } from "./motion";
 
-const LINES = ["Arquitectura", "para lo", "efímero"];
+const LINES = ["Arquitectura", "para", "eventos"];
 const ease = [0.22, 1, 0.36, 1];
 
 const Line = ({ children, i, className = "" }) => (

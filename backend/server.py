@@ -1,6 +1,7 @@
 import asyncio
 from contextlib import suppress
-from fastapi import FastAPI, APIRouter, Depends, HTTPException
+from fastapi import FastAPI, APIRouter, Depends, File, Form, HTTPException, Response, UploadFile
+from starlette.concurrency import run_in_threadpool
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -20,8 +21,10 @@ load_dotenv(ROOT_DIR / '.env')
 
 try:
     from backend.clerk_auth import clerk_router, require_user
+    from backend.storage import APP_NAME, get_object, put_object
 except ModuleNotFoundError:
     from clerk_auth import clerk_router, require_user
+    from storage import APP_NAME, get_object, put_object
 
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
@@ -32,6 +35,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("id", ASCENDING)], name="id", unique=True),
         IndexModel([("created_at", DESCENDING)], name="created_desc"),
     ],
+    "photos": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "users": [IndexModel([("user_id", ASCENDING)], name="user_id", unique=True)],
 }
 
@@ -90,6 +94,8 @@ def require_role(*roles: str):
         return member
     return check
 
+admin_only = require_role("admin")
+
 # ---------- Quotes ----------
 STATUSES = ["nuevo", "en_contacto", "presupuesto_enviado", "senado", "realizado", "descartado"]
 
@@ -140,12 +146,12 @@ async def me(member: dict = Depends(current_member)):
 
 
 @api_router.get("/quotes", response_model=List[Quote])
-async def list_quotes(_: dict = Depends(require_role("admin"))):
+async def list_quotes(_: dict = Depends(admin_only)):
     return await db.quotes.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
 
 
 @api_router.patch("/quotes/{quote_id}", response_model=Quote)
-async def update_quote(quote_id: str, payload: QuoteUpdate, _: dict = Depends(require_role("admin"))):
+async def update_quote(quote_id: str, payload: QuoteUpdate, _: dict = Depends(admin_only)):
     changes = payload.model_dump(exclude_none=True)
     if not changes:
         raise HTTPException(status_code=400, detail="Nada para actualizar")
@@ -154,6 +160,78 @@ async def update_quote(quote_id: str, payload: QuoteUpdate, _: dict = Depends(re
     if not doc:
         raise HTTPException(status_code=404, detail="Not found")
     return doc
+
+
+# ---------- Photos (real events gallery) ----------
+PHOTO_TYPES = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
+MAX_PHOTO_BYTES = 8 * 1024 * 1024
+
+
+class Photo(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    title: str
+    category: str
+    created_at: str
+
+
+def _storage_error(exc: Exception) -> HTTPException:
+    code = getattr(getattr(exc, "response", None), "status_code", None)
+    if code == 402:
+        return HTTPException(402, "El almacenamiento está sin crédito. Probá de nuevo en unos minutos.")
+    if code == 439:
+        return HTTPException(507, "Se alcanzó el límite de almacenamiento.")
+    if code == 403:
+        return HTTPException(503, "El almacenamiento de archivos está desactivado en la cuenta.")
+    logging.getLogger(__name__).error("storage error: %s", exc)
+    return HTTPException(503, "No se pudo acceder al almacenamiento. Probá de nuevo.")
+
+
+@api_router.get("/photos", response_model=List[Photo])
+async def list_photos():
+    return await db.photos.find({"is_deleted": False}, {"_id": 0}).sort("created_at", -1).to_list(500)
+
+
+@api_router.post("/photos", response_model=Photo)
+async def upload_photo(file: UploadFile = File(...), title: str = Form(..., min_length=2, max_length=120),
+                       category: str = Form(..., min_length=2, max_length=60), member: dict = Depends(admin_only)):
+    ext = PHOTO_TYPES.get(file.content_type or "")
+    if not ext:
+        raise HTTPException(415, "Solo se aceptan imágenes JPG, PNG o WEBP.")
+    data = await file.read()
+    if len(data) > MAX_PHOTO_BYTES:
+        raise HTTPException(413, "La imagen supera los 8 MB.")
+    try:
+        result = await run_in_threadpool(put_object, f"{APP_NAME}/photos/{uuid.uuid4()}.{ext}", data, file.content_type)
+    except Exception as exc:
+        raise _storage_error(exc)
+    record = {"id": uuid.uuid4().hex[:12], "title": title.strip(), "category": category.strip(),
+              "owner_id": member["user_id"], "storage_path": result["path"], "original_filename": file.filename,
+              "content_type": file.content_type, "size": len(data), "is_deleted": False,
+              "created_at": datetime.now(timezone.utc).isoformat()}
+    await db.photos.insert_one(record.copy())
+    return record
+
+
+@api_router.get("/photos/{photo_id}/file")
+async def photo_file(photo_id: str):
+    record = await db.photos.find_one({"id": photo_id, "is_deleted": False}, {"_id": 0})
+    if not record:
+        raise HTTPException(404, "Foto no encontrada")
+    try:
+        data, _ = await run_in_threadpool(get_object, record["storage_path"])
+    except Exception as exc:
+        raise _storage_error(exc)
+    return Response(content=data, media_type=record["content_type"],
+                    headers={"Cache-Control": "public, max-age=604800, immutable"})
+
+
+@api_router.delete("/photos/{photo_id}")
+async def remove_photo(photo_id: str, _: dict = Depends(admin_only)):
+    res = await db.photos.update_one({"id": photo_id, "is_deleted": False}, {"$set": {"is_deleted": True}})
+    if not res.matched_count:
+        raise HTTPException(404, "Foto no encontrada")
+    return {"ok": True}
 
 
 app.include_router(api_router)

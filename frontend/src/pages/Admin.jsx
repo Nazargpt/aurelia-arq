@@ -5,6 +5,7 @@ import { Show, UserButton, useAuth } from "@clerk/react";
 import { Lock } from "lucide-react";
 import { Wordmark } from "../site/Brand";
 import { QuoteCard, STATUS } from "../admin/QuoteCard";
+import { PhotoManager } from "../admin/PhotoManager";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -35,6 +36,7 @@ const Dashboard = () => {
   const [filter, setFilter] = useState("todos");
   const [owner, setOwner] = useState("todas");
   const [q, setQ] = useState("");
+  const [tab, setTab] = useState("pedidos");
 
   const auth = useCallback(async () => ({ headers: { Authorization: `Bearer ${await getToken()}` } }), [getToken]);
 
@@ -68,7 +70,13 @@ const Dashboard = () => {
   return (
     <div data-testid="admin-dashboard">
       <p className="eyebrow text-taupe mb-3">Panel del estudio</p>
-      <h1 className="font-display text-4xl sm:text-5xl text-plum font-light tracking-[0.12em] uppercase">Pedidos de presupuesto</h1>
+      <h1 className="font-display text-4xl sm:text-5xl text-plum font-light tracking-[0.12em] uppercase">{tab === "pedidos" ? "Pedidos de presupuesto" : "Fotos de eventos"}</h1>
+      <div className="flex gap-2 mt-8">
+        {[["pedidos", "Pedidos"], ["fotos", "Fotos"]].map(([k, label]) => (
+          <button key={k} data-testid={`admin-tab-${k}`} onClick={() => setTab(k)} className={`eyebrow px-5 py-3 rounded-full border ${tab === k ? "bg-plum text-ivory border-plum" : "border-sand"}`}>{label}</button>
+        ))}
+      </div>
+      {tab === "fotos" ? <div className="mt-10"><PhotoManager auth={auth} /></div> : <>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-sand mt-10">
         {Object.entries(STATUS).map(([k, s]) => (
           <button key={k} data-testid={`admin-stat-${k}`} onClick={() => setFilter(filter === k ? "todos" : k)} className={`p-5 text-left transition-colors ${filter === k ? "bg-plum text-ivory" : "bg-ivory hover:bg-cream"}`}>
@@ -87,6 +95,7 @@ const Dashboard = () => {
         {shown.length === 0 && <p data-testid="admin-empty" className="text-ink/70 py-12">Todavía no hay pedidos con estos filtros.</p>}
         {shown.map((x) => <QuoteCard key={x.id} quote={x} onUpdate={update} />)}
       </div>
+      </>}
     </div>
   );
 };

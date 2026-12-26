@@ -24,6 +24,13 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - Quote: nuevo campo `style` (API, WhatsApp, panel). Datos en frontend/src/site/content.js (EVENTS, STYLES).
 - Probado con Playwright en preview (desktop + 390px). Producción requiere re-publicar.
 
+## Implemented (2026-12-26, iteración 3)
+- Hero: "Arquitectura para eventos".
+- Ficha de estilo (diálogo): 3 imágenes IA por estilo, mobiliario incluido, detalles, paletas recomendadas, ideal para, "Quiero este estilo".
+- Mi moodboard: corazón en estilos, eventos y fotos; guardado en el navegador (localStorage); panel lateral y envío por WhatsApp a Guada o Juli.
+- Fotos reales: pestaña "Fotos" en /admin (subir con título y categoría, quitar = baja lógica). Emergent Object Storage (backend/storage.py). API: GET /api/photos (público), GET /api/photos/{id}/file (público), POST y DELETE /api/photos (admin). Si hay fotos propias, la galería "Atmósferas" las muestra en lugar de las de referencia.
+- Tests: backend/tests/test_photos.py. La pantalla de carga del panel no se probó con sesión real (ADMIN_EMAIL sin definir).
+
 ## Backlog
 - P0: definir ADMIN_EMAIL (emails de Guada y Juli) para habilitar el panel.
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.

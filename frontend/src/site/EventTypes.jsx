@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { EVENTS, STYLES } from "./content";
 import { SectionHead, scrollToId } from "./motion";
+import { HeartButton } from "./moodboard";
 
 const pickEvent = (name) => {
   window.dispatchEvent(new CustomEvent("pick-event", { detail: name }));
@@ -62,6 +63,7 @@ export const EventTypes = () => {
                 <AnimatePresence mode="popLayout">
                   <motion.img key={ev.id} data-testid="event-active-image" src={ev.img} alt={`Decoración para ${ev.name}`} initial={{ opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0 w-full h-full object-cover" />
                 </AnimatePresence>
+                <HeartButton item={{ key: `evento-${ev.id}`, type: "Evento", name: ev.name, img: ev.img }} className="absolute top-3 right-3" />
               </div>
               <div className="col-span-2 pb-2" data-testid="event-active-detail">
                 <Detail ev={ev} />
@@ -76,6 +78,7 @@ export const EventTypes = () => {
             <article key={e.id} data-testid={`event-card-${e.id}`} className="snap-start shrink-0 w-[82%] sm:w-[46%]">
               <div className="aspect-[3/4] overflow-hidden bg-ink relative">
                 <img src={e.img} alt={`Decoración para ${e.name}`} loading="lazy" className="w-full h-full object-cover" />
+                <HeartButton item={{ key: `evento-${e.id}`, type: "Evento", name: e.name, img: e.img }} className="absolute top-3 right-3" />
                 <span className="absolute top-4 left-4 font-mono-x text-xs text-ivory">{String(i + 1).padStart(2, "0")} / 10</span>
               </div>
               <h3 className="font-display uppercase tracking-[0.14em] text-2xl text-champagne mt-5 mb-3">{e.name}</h3>
