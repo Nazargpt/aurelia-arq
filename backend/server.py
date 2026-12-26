@@ -1,6 +1,7 @@
 import asyncio
 from contextlib import suppress
-from fastapi import FastAPI, APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
+import hmac
+from fastapi import BackgroundTasks, FastAPI, APIRouter, Depends, Header, File, Form, HTTPException, Query, Response, UploadFile
 from starlette.concurrency import run_in_threadpool
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
@@ -22,9 +23,11 @@ load_dotenv(ROOT_DIR / '.env')
 try:
     from backend.clerk_auth import clerk_router, require_user
     from backend.storage import APP_NAME, get_object, put_object
+    from backend.reminders import send_due_reminders
 except ModuleNotFoundError:
     from clerk_auth import clerk_router, require_user
     from storage import APP_NAME, get_object, put_object
+    from reminders import send_due_reminders
 
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
@@ -36,6 +39,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("created_at", DESCENDING)], name="created_desc"),
     ],
     "photos": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
+    "cron_runs": [IndexModel([("run_id", ASCENDING)], name="run_id", unique=True)],
     "blocks": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "testimonials": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "moodboards": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
@@ -328,6 +332,34 @@ async def get_moodboard(board_id: str):
     if not doc:
         raise HTTPException(404, "Moodboard no encontrado")
     return doc
+
+
+# ---------- Scheduled reminders ----------
+async def _run_reminders(run_id: str) -> None:
+    try:
+        sent = await send_due_reminders(db)
+        await db.cron_runs.update_one({"run_id": run_id}, {"$set": {"status": "done", "events": sent}})
+    except Exception as exc:
+        logging.getLogger(__name__).error("event reminders failed: %s", getattr(exc, "detail", exc))
+        await db.cron_runs.update_one({"run_id": run_id}, {"$set": {"status": "failed"}})
+
+
+@api_router.post("/cron/event-reminders", status_code=202)
+async def cron_event_reminders(background: BackgroundTasks, authorization: str = Header(default=""),
+                               x_webhook_id: str = Header(default="")):
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    secret = os.environ.get("WEBHOOK_CRON_SECRET", "")
+    token = authorization[7:] if authorization.lower().startswith("bearer ") else ""
+    if not secret or not token or not hmac.compare_digest(token.encode(), secret.encode()):
+        raise HTTPException(401, "Unauthorized")
+    run_id = x_webhook_id or uuid.uuid4().hex
+    try:
+        await db.cron_runs.insert_one({"run_id": run_id, "job": "event-reminders", "status": "queued",
+                                       "created_at": datetime.now(timezone.utc).isoformat()})
+    except DuplicateKeyError:
+        return {"status": "duplicate"}
+    background.add_task(_run_reminders, run_id)
+    return {"status": "accepted"}
 
 
 # ---------- Testimonials ----------

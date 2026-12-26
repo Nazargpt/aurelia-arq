@@ -51,6 +51,10 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - Bloqueo de fechas: en Agenda, formulario "Días no disponibles" (desde/hasta/motivo), días marcados en el calendario, lista y baja lógica. API: GET/POST/DELETE /api/blocks (admin). /api/availability devuelve `blocked` (sin motivo) y el formulario avisa "Fecha no disponible".
 - Tests: backend/tests (5 passed). Login real con los emails de las dueñas no probado (requiere su verificación de email).
 
+## Implemented (2026-12-26, iteración 8)
+- Recordatorio de evento: cron diario 09:00 (Buenos Aires) en .emergent/crons.yml → POST /api/cron/event-reminders (Bearer WEBHOOK_CRON_SECRET, idempotente por X-Webhook-Id, trabajo en segundo plano). backend/reminders.py envía un email resumen a ADMIN_EMAIL con los eventos "Señado" a 3 días o menos (aviso "3d") y a 1 día o menos (aviso "1d"), una sola vez por etapa (`reminders_sent` en el pedido). Email gestionado por Emergent (backend/emailer.py + email_guard.py), remitente "Guada & Juli".
+- Tests: backend/tests (6 passed); envío real probado a delivered@resend.dev (202). No se envió ningún email de prueba a las dueñas.
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.
