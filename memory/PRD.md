@@ -59,6 +59,13 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - Checklist del evento: en pedidos "Señado"/"Realizado" (admin/Checklist.jsx) lista de 11 tareas base (seña, relevamiento, proveedores, mobiliario, flores, tarjetería, luz, cronograma, montaje, desarme…), tildar, agregar y quitar tareas, progreso n/total; se guarda en `checklist` del pedido (PATCH /api/quotes/{id}). Progreso visible también en la Agenda.
 - Tests: backend/tests (7 passed).
 
+## Implemented (2026-12-26, iteración 10) — Rediseño visual completo
+- Nueva dirección: moderna, minimalista, joven. Tipografías Outfit (títulos, bold, sin mayúsculas ni tracking ancho) + Plus Jakarta Sans + JetBrains Mono. Se quitaron Cormorant/Space Mono, arco del hero, grilla blueprint, grano y filetes dorados.
+- Una paleta por sección mediante clases `.pal-*` en index.css que re-mapean los tokens (--c-ivory, --c-plum, …) usados por Tailwind: nav pizarra, hero blanco+cobalto, cinta cobalto, eventos manteca+mandarina, servicios oscuro+menta, catálogo lila+violeta, paletas zinc+rosa, galería aqua+teal, opiniones coral, estudio lima, cobertura índigo, presupuesto amarillo+verde WhatsApp, footer negro.
+- Hero nuevo: titular grande, dos fotos superpuestas inclinadas con parallax y etiquetas. Bordes redondeados (2xl/3xl), botones píldora, animaciones más rápidas. Nuevo isotipo/favicon "g&j".
+- La sección "Paletas" conserva los 6 colores originales de la marca (contenido, no estilo). Panel /admin hereda los tokens; no se revisó con sesión.
+- design_guidelines.json reemplazado por la nueva guía.
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.

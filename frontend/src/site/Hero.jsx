@@ -1,83 +1,71 @@
 import { useRef } from "react";
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDownRight } from "lucide-react";
-import { IMG } from "./content";
+import { EVENTS, IMG } from "./content";
 import { scrollToId } from "./motion";
 
 const LINES = ["Arquitectura", "para", "eventos"];
 const ease = [0.22, 1, 0.36, 1];
+const item = { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease } } };
 
 const Line = ({ children, i, className = "" }) => (
   <span className="block overflow-hidden pb-[0.08em]">
-    <motion.span className={`block ${className}`} initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: 1.2, delay: 0.25 + i * 0.14, ease }}>
+    <motion.span className={`block ${className}`} initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: 0.8, delay: 0.1 + i * 0.1, ease }}>
       {children}
     </motion.span>
   </span>
 );
 
-const Badge = () => (
-  <div className="absolute -left-10 bottom-10 w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-ivory/90 backdrop-blur-md flex items-center justify-center shadow-[0_20px_60px_-20px_rgba(62,30,40,0.35)]">
-    <svg viewBox="0 0 100 100" className="absolute inset-0 spin-slow">
-      <defs><path id="c" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0" /></defs>
-      <text fontFamily="Space Mono" fontSize="7.4" letterSpacing="2.6" fill="#3E1E28"><textPath href="#c">ARQUITECTURA UBA · ESTUDIO DE EVENTOS · </textPath></text>
-    </svg>
-    <span className="font-display text-2xl text-plum">G&J</span>
-  </div>
+const Tag = ({ children, className, delay }) => (
+  <motion.span initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay, type: "spring", stiffness: 260, damping: 18 }} className={`absolute z-20 eyebrow px-4 py-2.5 rounded-full shadow-lg ${className}`}>
+    {children}
+  </motion.span>
 );
 
-const ArchImage = () => {
+// Two layered, tilted photo cards with a light scroll parallax.
+const Stack = () => {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const rx = useSpring(useTransform(my, [-0.5, 0.5], [6, -6]), { stiffness: 80, damping: 18 });
-  const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-8, 8]), { stiffness: 80, damping: 18 });
-  const onMove = (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    mx.set((e.clientX - r.left) / r.width - 0.5);
-    my.set((e.clientY - r.top) / r.height - 0.5);
-  };
+  const up = useTransform(scrollYProgress, [0, 1], [0, -70]);
+  const down = useTransform(scrollYProgress, [0, 1], [0, 50]);
+  const card = "absolute overflow-hidden rounded-3xl ring-1 ring-black/5 shadow-2xl bg-sand";
   return (
-    <div ref={ref} onMouseMove={onMove} onMouseLeave={() => { mx.set(0); my.set(0); }} style={{ perspective: 1200 }} className="relative w-full max-w-[520px] ml-auto">
-      <motion.div style={{ rotateX: rx, rotateY: ry }} initial={{ clipPath: "inset(100% 0 0 0)" }} animate={{ clipPath: "inset(0% 0 0 0)" }} transition={{ duration: 1.6, delay: 0.4, ease }} className="relative aspect-[4/5] rounded-t-full overflow-hidden bg-sand">
-        <motion.img style={{ y, scale: 1.2 }} src={IMG.hero} alt="Mesa de casamiento ambientada con flores y velas" className="absolute inset-0 w-full h-full object-cover" data-testid="hero-image" />
-        <div className="absolute inset-0 bg-gradient-to-t from-plum/40 to-transparent" />
+    <div ref={ref} className="relative w-full max-w-[540px] ml-auto aspect-[5/6]">
+      <motion.div style={{ y: down }} initial={{ opacity: 0, rotate: 0, x: 40 }} animate={{ opacity: 1, rotate: 4, x: 0 }} transition={{ duration: 0.9, delay: 0.25, ease }} whileHover={{ rotate: 1, scale: 1.02 }} className={`${card} right-0 top-0 w-[62%] aspect-[3/4]`}>
+        <img src={EVENTS[0].img} alt="Mesa imperial de casamiento con instalación floral" className="w-full h-full object-cover" />
       </motion.div>
-      <div className="absolute -top-4 -right-4 w-full h-full rounded-t-full border border-gold/60 pointer-events-none -z-10" />
-      <Badge />
+      <motion.div style={{ y: up }} initial={{ opacity: 0, rotate: 0, x: -40 }} animate={{ opacity: 1, rotate: -3, x: 0 }} transition={{ duration: 0.9, delay: 0.4, ease }} whileHover={{ rotate: -1, scale: 1.02 }} className={`${card} left-0 bottom-0 w-[64%] aspect-[4/5]`}>
+        <img data-testid="hero-image" src={IMG.hero} alt="Mesa ambientada con flores y velas" className="w-full h-full object-cover" />
+      </motion.div>
+      <Tag delay={0.9} className="left-[4%] top-[14%] bg-plum text-ivory">Arquitectura · UBA</Tag>
+      <Tag delay={1.05} className="right-[2%] bottom-[10%] bg-[#FDE047] text-[#0F172A]">CABA + Provincia</Tag>
     </div>
   );
 };
 
 export const Hero = () => (
-  <section id="inicio" data-testid="hero-section" className="relative min-h-[100svh] pt-[110px] pb-16 blueprint overflow-hidden">
-    <div className="max-w-[1440px] mx-auto px-5 sm:px-10 grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-      <div className="lg:col-span-7">
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1, duration: 1 }} className="eyebrow text-taupe mb-8 flex items-center gap-4">
-          <span className="w-10 h-px bg-gold" /> Organización & decoración de eventos
+  <section id="inicio" data-testid="hero-section" className="relative min-h-[100svh] pt-[120px] pb-16 overflow-hidden bg-ivory">
+    <div aria-hidden className="absolute -top-40 -right-40 w-[560px] h-[560px] rounded-full bg-champagne/60 blur-3xl" />
+    <div className="relative max-w-[1440px] mx-auto px-5 sm:px-10 grid lg:grid-cols-12 gap-14 lg:gap-8 items-center">
+      <motion.div className="lg:col-span-7" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.1, delayChildren: 0.35 } } }}>
+        <motion.p variants={item} className="eyebrow inline-flex items-center gap-2 bg-ocean/10 text-ocean px-4 py-2 rounded-full mb-8">
+          <span className="w-2 h-2 rounded-full bg-ocean" /> Organización & decoración de eventos
         </motion.p>
-        <h1 data-testid="hero-title" className="font-display font-light uppercase text-plum tracking-[0.1em] text-[2.3rem] sm:text-6xl lg:text-[4.2rem] xl:text-[5rem] leading-[0.98]">
+        <h1 data-testid="hero-title" className="font-display !font-extrabold text-plum text-[3rem] sm:text-7xl lg:text-[5.2rem] xl:text-[6.4rem] leading-[0.95]">
           <Line i={0}>{LINES[0]}</Line>
-          <Line i={1} className="italic normal-case tracking-[0.04em] text-sage pl-[12%]">{LINES[1]}</Line>
-          <Line i={2}>{LINES[2]}</Line>
+          <Line i={1} className="text-ocean">{LINES[1]} {LINES[2]}</Line>
         </h1>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 1, ease }} className="mt-10 max-w-xl">
-          <p className="text-base md:text-lg font-light leading-relaxed text-ink/80">
-            Somos Guada y Juli, estudiantes de Arquitectura en la UBA. Diseñamos casamientos, cumpleaños, desfiles y eventos de marca como se proyecta un espacio: con planta, paleta y cada detalle pensado.
-          </p>
-          <div className="mt-10 flex flex-wrap items-center gap-4">
-            <button data-testid="hero-quote-btn" onClick={() => scrollToId("presupuesto")} className="group inline-flex items-center gap-3 bg-plum text-ivory eyebrow px-7 py-4 rounded-full hover:bg-ocean transition-colors duration-500">
-              Pedir presupuesto <ArrowDownRight size={16} className="transition-transform duration-500 group-hover:rotate-[-45deg]" />
-            </button>
-            <button data-testid="hero-services-btn" onClick={() => scrollToId("servicios")} className="eyebrow text-plum px-7 py-4 rounded-full border border-plum/30 hover:border-plum transition-colors duration-500">Ver servicios</button>
-          </div>
+        <motion.p variants={item} className="mt-8 max-w-xl text-base md:text-lg leading-relaxed text-ink/75">
+          Somos Guada y Juli, estudiantes de Arquitectura en la UBA. Diseñamos casamientos, cumpleaños, desfiles y eventos de marca como se proyecta un espacio: con planta, paleta y cada detalle pensado.
+        </motion.p>
+        <motion.div variants={item} className="mt-10 flex flex-wrap items-center gap-3">
+          <button data-testid="hero-quote-btn" onClick={() => scrollToId("presupuesto")} className="group inline-flex items-center gap-3 bg-ocean text-white eyebrow px-7 py-4 rounded-full shadow-sm hover:shadow-lg hover:-translate-y-0.5 active:scale-95 transition-[transform,box-shadow] duration-200">
+            Pedir presupuesto <ArrowDownRight size={16} className="transition-transform duration-300 group-hover:rotate-[-45deg]" />
+          </button>
+          <button data-testid="hero-services-btn" onClick={() => scrollToId("eventos")} className="eyebrow text-plum px-7 py-4 rounded-full border border-plum/20 hover:border-plum hover:-translate-y-0.5 active:scale-95 transition-[transform,border-color] duration-200">Ver eventos</button>
         </motion.div>
-      </div>
-      <div className="lg:col-span-5 px-6 sm:px-0"><ArchImage /></div>
+      </motion.div>
+      <div className="lg:col-span-5 px-2 sm:px-0"><Stack /></div>
     </div>
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }} className="hidden md:flex max-w-[1440px] mx-auto px-10 mt-16 justify-between eyebrow text-taupe">
-      <span>CABA — Provincia de Buenos Aires</span><span>Desde la arquitectura</span><span>Scroll ↓</span>
-    </motion.div>
   </section>
 );

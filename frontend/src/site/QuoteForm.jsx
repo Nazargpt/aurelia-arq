@@ -5,7 +5,7 @@ import { Check, Loader2 } from "lucide-react";
 import { EVENT_TYPES, OWNERS, PALETTES, SERVICES, STYLES, ZONES } from "./content";
 import { SectionHead } from "./motion";
 import { QuoteSuccess } from "./QuoteSuccess";
-import { useMoodboard } from "./moodboard";
+import { useMoodboard } from "./favorites";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const EMPTY = { name: "", phone: "", email: "", event_type: "", event_date: "", event_time: "", event_end: "", guests: "", zone: "", services: [], palette: "", style: "", message: "", responsable: "guada" };
@@ -90,7 +90,7 @@ export const QuoteForm = () => {
   };
 
   return (
-    <section id="presupuesto" data-testid="quote-section" className="max-w-[1440px] mx-auto px-5 sm:px-10 py-24 md:py-36">
+    <section id="presupuesto" data-testid="quote-section" className="pal-quote bg-ivory text-ink"><div className="max-w-[1440px] mx-auto px-5 sm:px-10 py-24 md:py-36">
       <div className="grid lg:grid-cols-12 gap-14">
         <div className="lg:col-span-4">
           <SectionHead eyebrow="Presupuesto" title="Contanos tu evento" testid="quote-title" />
@@ -118,13 +118,13 @@ export const QuoteForm = () => {
                   <input data-testid="quote-time-end" type="time" aria-label="Hora de fin" className={field} value={f.event_end} onChange={(e) => set("event_end", e.target.value)} />
                 </div></div>
                 {blocked && (
-                  <div data-testid="quote-date-blocked" role="status" className="sm:col-span-2 border border-plum/40 bg-plum/5 px-5 py-4 text-sm text-ink/85 leading-relaxed">
+                  <div data-testid="quote-date-blocked" role="status" className="sm:col-span-2 rounded-2xl border border-plum/40 bg-plum/5 px-5 py-4 text-sm text-ink/85 leading-relaxed">
                     <span className="eyebrow !text-[0.62rem] text-plum block mb-1">Fecha no disponible</span>
                     Ese día no estamos tomando eventos. Te sugerimos elegir otra fecha; si no podés cambiarla, envianos el pedido igual y vemos cómo ayudarte.
                   </div>
                 )}
                 {taken.length > 0 && (
-                  <div data-testid="quote-date-taken" role="status" className="sm:col-span-2 border border-gold/60 bg-champagne/25 px-5 py-4 text-sm text-ink/85 leading-relaxed">
+                  <div data-testid="quote-date-taken" role="status" className="sm:col-span-2 rounded-2xl border border-gold/60 bg-champagne/25 px-5 py-4 text-sm text-ink/85 leading-relaxed">
                     <span className="eyebrow !text-[0.62rem] text-plum block mb-1">Fecha con evento señado</span>
                     Ese día ya tenemos {taken.length === 1 ? "un evento" : `${taken.length} eventos`}: {taken.map(slotText).join(" · ")}. Podés elegir otro horario u otra fecha, o enviarnos el pedido igual y lo vemos juntos.
                   </div>
@@ -142,13 +142,13 @@ export const QuoteForm = () => {
               <label className="block"><Label>Ideas, lugar, referencias</Label><textarea data-testid="quote-message" rows={3} className={`${field} resize-none`} value={f.message} onChange={(e) => set("message", e.target.value)} placeholder="Contanos lo que imaginás" /></label>
               <div><Label>¿Con quién querés hablar?</Label><div className="flex flex-wrap gap-2">{Object.values(OWNERS).map((o) => <Chip key={o.key} testid={`quote-owner-${o.key}`} on={f.responsable === o.key} onClick={() => set("responsable", o.key)}>{o.name}</Chip>)}</div></div>
               {mood.length > 0 && <p data-testid="quote-moodboard-note" className="text-sm text-ink/75">Tu moodboard ({mood.length} {mood.length === 1 ? "idea" : "ideas"}) se adjunta al pedido para que Guada y Juli lo vean.</p>}
-              <button data-testid="quote-submit-btn" disabled={sending} className="w-full sm:w-auto inline-flex justify-center items-center gap-3 bg-plum text-ivory eyebrow px-10 py-5 rounded-full hover:bg-ocean transition-colors duration-500 disabled:opacity-60">
+              <button data-testid="quote-submit-btn" disabled={sending} className="w-full sm:w-auto inline-flex justify-center items-center gap-3 bg-ocean text-white eyebrow px-10 py-5 rounded-full hover:bg-plum hover:-translate-y-0.5 transition-colors duration-300 disabled:opacity-60">
                 {sending && <Loader2 size={16} className="animate-spin" />} Enviar por WhatsApp
               </button>
             </form>
           )}
         </div>
       </div>
-    </section>
+    </div></section>
   );
 };

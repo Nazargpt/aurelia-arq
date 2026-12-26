@@ -68,11 +68,11 @@ export const PhotoManager = ({ auth }) => {
     } catch { toast.error("No se pudo quitar la foto"); }
   };
 
-  const field = "w-full bg-white border border-sand px-4 py-3 text-sm outline-none focus:border-plum";
+  const field = "w-full bg-white border border-sand rounded-2xl px-4 py-3 text-sm outline-none focus:border-plum";
   return (
     <div data-testid="photo-manager">
       <p className="text-ink/75 max-w-2xl">Las fotos que subas acá reemplazan a las imágenes de referencia en la sección “Atmósferas” del sitio. Mientras no haya ninguna, se siguen mostrando las de referencia.</p>
-      <form data-testid="photo-form" onSubmit={submit} className="mt-8 bg-white border border-sand p-6 grid md:grid-cols-12 gap-4 items-end">
+      <form data-testid="photo-form" onSubmit={submit} className="mt-8 bg-white border border-sand rounded-2xl p-6 grid md:grid-cols-12 gap-4 items-end">
         <label className="md:col-span-4"><span className="eyebrow text-taupe block mb-2">Foto (JPG, PNG o WEBP)</span>
           <input ref={input} data-testid="photo-file" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setFile(e.target.files?.[0] || null)} className="text-sm w-full" /></label>
         <label className="md:col-span-4"><span className="eyebrow text-taupe block mb-2">Título</span>
@@ -86,8 +86,8 @@ export const PhotoManager = ({ auth }) => {
       {photos.length === 0 && <p data-testid="photo-empty" className="text-ink/70 py-12">Todavía no subieron fotos propias.</p>}
       <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4">
         {photos.map((p) => (
-          <figure key={p.id} data-testid={`photo-item-${p.id}`} className="bg-white border border-sand">
-            <div className="aspect-[4/5] overflow-hidden bg-sand"><img src={`${API}/photos/${p.id}/file`} alt={p.title} loading="lazy" className="w-full h-full object-cover" /></div>
+          <figure key={p.id} data-testid={`photo-item-${p.id}`} className="bg-white border border-sand rounded-2xl">
+            <div className="aspect-[4/5] overflow-hidden rounded-2xl bg-sand"><img src={`${API}/photos/${p.id}/file`} alt={p.title} loading="lazy" className="w-full h-full object-cover" /></div>
             <figcaption className="p-3 flex items-start justify-between gap-2">
               <span><span className="eyebrow !text-[0.6rem] text-taupe block">{p.category}</span><span className="text-sm text-plum">{p.title}</span></span>
               <button data-testid={`photo-delete-${p.id}`} onClick={() => remove(p)} aria-label={`Quitar ${p.title}`} className="p-2 text-taupe hover:text-plum"><Trash2 size={16} /></button>

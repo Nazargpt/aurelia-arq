@@ -3,16 +3,31 @@
 @tailwind utilities;
 
 :root {
-  --ivory: #FAF8F5;
-  --cream: #F4EFEA;
-  --sand: #D8CFBC;
-  --sage: #707A65;
-  --ocean: #2B3D41;
-  --plum: #3E1E28;
-  --taupe: #8C8275;
-  --gold: #C5A059;
-  --ink: #191816;
+  --c-ivory: 248 250 252;
+  --c-cream: 238 242 247;
+  --c-sand: 226 232 240;
+  --c-taupe: 100 116 139;
+  --c-ink: 15 23 42;
+  --c-plum: 15 23 42;
+  --c-ocean: 37 99 235;
+  --c-sage: 37 99 235;
+  --c-gold: 37 99 235;
+  --c-champagne: 191 219 254;
 }
+
+/* One colour palette per section: each class re-maps the shared tokens. */
+.pal-nav { --c-ivory: 15 23 42; --c-ink: 248 250 252; --c-plum: 248 250 252; --c-ocean: 56 189 248; --c-taupe: 148 163 184; --c-sand: 51 65 85; }
+.pal-ribbon { --c-plum: 37 99 235; --c-champagne: 255 255 255; --c-gold: 147 197 253; }
+.pal-events { --c-plum: 255 251 235; --c-ivory: 28 25 23; --c-champagne: 194 65 12; --c-ink: 28 25 23; }
+.pal-services { --c-ivory: 15 23 42; --c-plum: 241 245 249; --c-ink: 241 245 249; --c-taupe: 148 163 184; --c-cream: 30 41 59; --c-sand: 51 65 85; --c-champagne: 52 211 153; --c-ocean: 16 185 129; --c-sage: 56 189 248; --c-gold: 16 185 129; }
+.pal-catalog { --c-ivory: 250 245 255; --c-plum: 46 16 101; --c-ink: 46 16 101; --c-taupe: 109 91 168; --c-sand: 233 213 255; --c-cream: 243 232 255; --c-ocean: 124 58 237; --c-gold: 124 58 237; --c-champagne: 221 214 254; }
+.pal-palettes { --c-cream: 24 24 27; --c-plum: 250 250 250; --c-ink: 250 250 250; --c-taupe: 161 161 170; --c-gold: 244 63 94; --c-sand: 63 63 70; }
+.pal-gallery { --c-ocean: 240 253 250; --c-ivory: 4 47 46; --c-champagne: 15 118 110; --c-plum: 240 253 250; --c-ink: 4 47 46; }
+.pal-testimonials { --c-cream: 254 242 242; --c-plum: 69 10 10; --c-ink: 69 10 10; --c-taupe: 159 18 57; --c-gold: 225 29 72; --c-sand: 254 205 211; }
+.pal-studio { --c-ivory: 217 249 157; --c-plum: 26 46 5; --c-ink: 26 46 5; --c-taupe: 63 98 18; --c-gold: 77 124 15; --c-sand: 163 214 92; --c-cream: 236 252 203; }
+.pal-coverage { --c-sage: 30 27 75; --c-ivory: 238 242 255; --c-champagne: 129 140 248; }
+.pal-quote { --c-ivory: 254 249 195; --c-plum: 28 25 23; --c-ink: 28 25 23; --c-taupe: 87 83 78; --c-sand: 217 201 106; --c-ocean: 22 163 74; --c-gold: 161 98 7; --c-champagne: 253 230 138; --c-cream: 254 240 138; }
+.pal-footer { --c-ink: 9 9 11; --c-ivory: 250 250 250; --c-champagne: 56 189 248; --c-sand: 161 161 170; }
 
 html { -webkit-text-size-adjust: 100%; }
 html.lenis, html.lenis body { height: auto; }
@@ -20,41 +35,27 @@ html.lenis, html.lenis body { height: auto; }
 
 body {
   margin: 0;
-  background: var(--ivory);
-  color: var(--ink);
+  background: rgb(var(--c-ivory));
+  color: rgb(var(--c-ink));
   font-family: "Plus Jakarta Sans", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-::selection { background: var(--plum); color: #E6D3A3; }
+::selection { background: #2563EB; color: #fff; }
 
-.font-display { font-family: "Cormorant Garamond", serif; }
-.font-mono-x { font-family: "Space Mono", monospace; }
+.font-display { font-family: "Outfit", sans-serif; font-weight: 700; letter-spacing: -0.025em; }
+.font-mono-x { font-family: "JetBrains Mono", monospace; }
 
 .eyebrow {
-  font-family: "Space Mono", monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.72rem;
-  letter-spacing: 0.3em;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.07;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
 
-.blueprint {
-  background-image:
-    linear-gradient(to right, rgba(140,130,117,0.12) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(140,130,117,0.12) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
 
 .link-line { position: relative; }
 .link-line::after {
@@ -69,26 +70,26 @@ body {
 
 @layer base {
   :root {
-    --background: 36 33% 97%;
-    --foreground: 40 5% 9%;
-    --card: 36 33% 97%;
-    --card-foreground: 40 5% 9%;
-    --popover: 36 33% 97%;
-    --popover-foreground: 40 5% 9%;
-    --primary: 342 35% 18%;
-    --primary-foreground: 36 33% 97%;
-    --secondary: 40 24% 79%;
-    --secondary-foreground: 342 35% 18%;
-    --muted: 30 25% 94%;
-    --muted-foreground: 34 9% 40%;
-    --accent: 87 9% 44%;
-    --accent-foreground: 36 33% 97%;
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 222 47% 11%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 214 32% 91%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 40%;
+    --accent: 221 83% 53%;
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 60% 40%;
     --destructive-foreground: 0 0% 98%;
-    --border: 40 24% 82%;
-    --input: 40 24% 82%;
-    --ring: 342 35% 18%;
-    --radius: 0.25rem;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 221 83% 53%;
+    --radius: 0.75rem;
   }
 }
 

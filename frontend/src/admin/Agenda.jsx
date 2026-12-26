@@ -13,7 +13,7 @@ const shortDate = (d) => new Date(`${d}T12:00:00`).toLocaleDateString("es-AR", {
 const longDate = (d) => new Date(`${d}T12:00:00`).toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" });
 
 const EventRow = ({ q, showDate }) => (
-  <li data-testid={`agenda-event-${q.id}`} className="bg-white border border-sand p-5">
+  <li data-testid={`agenda-event-${q.id}`} className="bg-white border border-sand rounded-2xl p-5">
     {showDate && <p className="eyebrow !text-[0.62rem] text-taupe mb-2">{longDate(q.event_date)}</p>}
     <p className="font-mono-x text-sm text-plum">{hours(q)}</p>
     <p className="font-display text-2xl text-plum mt-1">{q.name}</p>

@@ -2,9 +2,9 @@ import { motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
 
 export const QuoteSuccess = ({ done, onReset }) => (
-  <motion.div data-testid="quote-success" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-plum text-ivory p-10 md:p-14 relative overflow-hidden grain">
+  <motion.div data-testid="quote-success" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-plum text-ivory p-10 md:p-14 relative overflow-hidden rounded-3xl">
     <p className="eyebrow text-champagne mb-6">Pedido registrado {done.id ? `· #${done.id}` : ""}</p>
-    <h3 className="font-display text-3xl md:text-4xl font-light leading-tight">¡Gracias! Ya casi está.</h3>
+    <h3 className="font-display text-3xl md:text-4xl leading-tight">¡Gracias! Ya casi está.</h3>
     <p className="mt-4 text-ivory/85 max-w-md">Se abrió WhatsApp con tu mensaje para {done.owner}. Si no se abrió, tocá el botón para enviarlo.</p>
     <div className="mt-10 flex flex-wrap gap-4">
       <a data-testid="quote-open-wa" href={done.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 bg-champagne text-plum eyebrow px-7 py-4 rounded-full hover:bg-ivory transition-colors">

@@ -13,14 +13,14 @@ export const Testimonials = () => {
   if (items.length === 0) return null;
   const [first, ...rest] = items;
   return (
-    <section id="opiniones" data-testid="testimonials-section" className="bg-cream py-24 md:py-36 relative grain">
+    <section id="opiniones" data-testid="testimonials-section" className="pal-testimonials bg-cream text-ink py-24 md:py-36 relative">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-10 relative">
         <SectionHead eyebrow="Opiniones" title="Lo que dicen quienes celebraron con nosotras" testid="testimonials-title" />
         <div className="grid lg:grid-cols-12 gap-x-14 gap-y-12">
           <Reveal className="lg:col-span-7">
             <figure data-testid={`testimonial-${first.id}`}>
               <span aria-hidden className="font-display text-7xl leading-none text-gold block h-10">“</span>
-              <blockquote className="font-display font-light text-plum text-3xl md:text-4xl leading-snug">{first.text}</blockquote>
+              <blockquote className="font-display text-plum text-3xl md:text-4xl leading-snug">{first.text}</blockquote>
               <figcaption className="mt-8 flex items-center gap-4"><span className="w-10 h-px bg-gold" /><span className="text-ink">{first.name}</span><span className="eyebrow !text-[0.62rem] text-taupe">{first.event}</span></figcaption>
             </figure>
           </Reveal>

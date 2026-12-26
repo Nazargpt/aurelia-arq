@@ -37,7 +37,7 @@ export const Checklist = ({ quote, onUpdate }) => {
         <p className="eyebrow !text-[0.62rem] text-taupe">Checklist del evento</p>
         <p data-testid={`checklist-progress-${quote.id}`} className="font-mono-x text-xs text-plum">{done}/{items.length}</p>
       </div>
-      <div className="h-px bg-sand mb-4"><div className="h-px bg-plum transition-[width] duration-500" style={{ width: `${(done / items.length) * 100}%` }} /></div>
+      <div className="h-px bg-sand mb-4"><div className="h-px bg-plum transition-[width] duration-300" style={{ width: `${(done / items.length) * 100}%` }} /></div>
       <ul className="grid sm:grid-cols-2 gap-x-8 gap-y-1">
         {items.map((it) => (
           <li key={it.id} className="group flex items-center gap-3 py-1.5">

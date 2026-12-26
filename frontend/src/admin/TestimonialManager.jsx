@@ -40,11 +40,11 @@ export const TestimonialManager = ({ auth }) => {
     } catch { toast.error("No se pudo quitar la opinión"); }
   };
 
-  const field = "w-full bg-white border border-sand px-4 py-3 text-sm outline-none focus:border-plum";
+  const field = "w-full bg-white border border-sand rounded-2xl px-4 py-3 text-sm outline-none focus:border-plum";
   return (
     <div data-testid="testimonial-manager">
       <p className="text-ink/75 max-w-2xl">Cargá acá las opiniones que les dejan sus clientes. La sección “Opiniones” aparece en el sitio cuando hay al menos una; la más reciente se muestra destacada.</p>
-      <form data-testid="testimonial-form" onSubmit={submit} className="mt-8 bg-white border border-sand p-6 grid md:grid-cols-12 gap-4 items-end">
+      <form data-testid="testimonial-form" onSubmit={submit} className="mt-8 bg-white border border-sand rounded-2xl p-6 grid md:grid-cols-12 gap-4 items-end">
         <label className="md:col-span-4"><span className="eyebrow text-taupe block mb-2">Nombre del cliente</span>
           <input data-testid="testimonial-name" value={f.name} onChange={(e) => set("name", e.target.value)} maxLength={80} placeholder="Ej: Sofía y Martín" className={field} /></label>
         <label className="md:col-span-3"><span className="eyebrow text-taupe block mb-2">Evento</span>
@@ -56,7 +56,7 @@ export const TestimonialManager = ({ auth }) => {
       {items.length === 0 && <p data-testid="testimonial-empty" className="text-ink/70 py-12">Todavía no cargaron opiniones.</p>}
       <ul className="mt-8 grid gap-4">
         {items.map((t) => (
-          <li key={t.id} data-testid={`testimonial-item-${t.id}`} className="bg-white border border-sand p-6 flex items-start justify-between gap-4">
+          <li key={t.id} data-testid={`testimonial-item-${t.id}`} className="bg-white border border-sand rounded-2xl p-6 flex items-start justify-between gap-4">
             <div>
               <p className="text-ink/85 italic">“{t.text}”</p>
               <p className="text-sm text-plum mt-3">{t.name} <span className="eyebrow !text-[0.6rem] text-taupe ml-2">{t.event}</span></p>

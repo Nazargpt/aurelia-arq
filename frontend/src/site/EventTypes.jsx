@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { EVENTS, STYLES } from "./content";
 import { SectionHead, scrollToId } from "./motion";
-import { HeartButton } from "./moodboard";
+import { HeartButton } from "./favorites";
 import { usePhotos } from "./photos";
 
 const pickEvent = (name) => {
@@ -20,8 +20,8 @@ const stylesFor = (id) => STYLES.filter((s) => s.para.includes(id)).map((s) => s
 
 const Actions = ({ ev, prefix }) => (
   <div className="flex flex-wrap gap-3 mt-6">
-    <button data-testid={`${prefix}-quote-${ev.id}`} onClick={() => pickEvent(ev.name)} className="eyebrow inline-flex items-center gap-2 bg-champagne text-plum px-6 py-3.5 rounded-full hover:bg-ivory transition-colors duration-500">Pedir presupuesto <ArrowUpRight size={14} /></button>
-    <button data-testid={`${prefix}-styles-${ev.id}`} onClick={() => seeStyles(ev.id)} className="eyebrow px-6 py-3.5 rounded-full border border-ivory/40 text-ivory hover:border-ivory transition-colors duration-500">Ver estilos</button>
+    <button data-testid={`${prefix}-quote-${ev.id}`} onClick={() => pickEvent(ev.name)} className="eyebrow inline-flex items-center gap-2 bg-ivory text-plum px-6 py-3.5 rounded-full hover:bg-champagne hover:-translate-y-0.5 transition-[background-color,transform] transition-colors duration-300">Pedir presupuesto <ArrowUpRight size={14} /></button>
+    <button data-testid={`${prefix}-styles-${ev.id}`} onClick={() => seeStyles(ev.id)} className="eyebrow px-6 py-3.5 rounded-full border border-ivory/40 text-ivory hover:border-ivory transition-colors duration-300">Ver estilos</button>
   </div>
 );
 
@@ -46,13 +46,13 @@ const Media = ({ ev, photos, prefix, corner }) => {
   const thumb = (on) => `shrink-0 w-16 h-16 overflow-hidden border-2 transition-colors duration-300 ${on ? "border-champagne" : "border-transparent opacity-80 hover:opacity-100"}`;
   return (
     <div>
-      <div className="aspect-[3/4] overflow-hidden bg-ink relative">
+      <div className="aspect-[3/4] overflow-hidden rounded-3xl bg-ink relative">
         <AnimatePresence mode="popLayout">
           <motion.img key={shown.key} data-testid={`${prefix}-image-${ev.id}`} src={shown.img} alt={real ? real.title : `Decoración para ${ev.name}`} initial={{ opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0 w-full h-full object-cover" />
         </AnimatePresence>
         <HeartButton item={{ key: shown.key, type: shown.type, name: shown.name, img: shown.img }} className="absolute top-3 right-3" />
-        {corner && <span className="absolute top-4 left-4 font-mono-x text-xs text-ivory">{corner}</span>}
-        <span data-testid={`${prefix}-image-label-${ev.id}`} className="absolute left-3 bottom-3 eyebrow !text-[0.6rem] bg-ink/55 backdrop-blur-md text-ivory px-3 py-1.5 rounded-full max-w-[85%] truncate">{shown.label}</span>
+        {corner && <span className="absolute top-4 left-4 font-mono-x text-xs text-white">{corner}</span>}
+        <span data-testid={`${prefix}-image-label-${ev.id}`} className="absolute left-3 bottom-3 eyebrow !text-[0.6rem] bg-black/55 backdrop-blur-md text-white px-3 py-1.5 rounded-full max-w-[85%] truncate">{shown.label}</span>
       </div>
       {photos.length > 0 && (
         <div data-testid={`${prefix}-real-photos-${ev.id}`} className="mt-3">
@@ -79,7 +79,7 @@ export const EventTypes = () => {
   const leave = () => clearTimeout(timer.current);
   const realFor = (e) => photos.filter((p) => p.cat === e.name);
   return (
-    <section id="eventos" data-testid="events-section" className="bg-plum text-ivory py-24 md:py-36 relative grain">
+    <section id="eventos" data-testid="events-section" className="pal-events bg-plum text-ivory py-24 md:py-36 relative">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-10 relative">
         <div className="grid lg:grid-cols-12 gap-8 items-end">
           <div className="lg:col-span-8"><SectionHead light eyebrow="Tipos de evento · 01—10" title="Una idea distinta para cada celebración" testid="events-title" /></div>
@@ -90,9 +90,9 @@ export const EventTypes = () => {
           <ul className="col-span-6 border-t border-ivory/15">
             {EVENTS.map((e, i) => (
               <li key={e.id}>
-                <button data-testid={`event-row-${e.id}`} onMouseEnter={() => hover(e.id)} onMouseLeave={leave} onFocus={() => setActive(e.id)} onClick={() => setActive(e.id)} className={`w-full flex items-baseline gap-6 py-5 border-b border-ivory/15 text-left transition-[color,padding] duration-500 ${active === e.id ? "text-champagne pl-4" : "text-ivory/60 hover:text-ivory"}`}>
+                <button data-testid={`event-row-${e.id}`} onMouseEnter={() => hover(e.id)} onMouseLeave={leave} onFocus={() => setActive(e.id)} onClick={() => setActive(e.id)} className={`w-full flex items-baseline gap-6 py-5 border-b border-ivory/15 text-left transition-[color,padding] duration-300 ${active === e.id ? "text-champagne pl-4" : "text-ivory/60 hover:text-ivory"}`}>
                   <span className="font-mono-x text-xs">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="font-display uppercase tracking-[0.14em] text-3xl xl:text-4xl font-light">{e.name}</span>
+                  <span className="font-display text-3xl xl:text-4xl">{e.name}</span>
                   {realFor(e).length > 0 && <span className="eyebrow !text-[0.6rem] ml-auto pr-2">{realFor(e).length} {realFor(e).length === 1 ? "foto real" : "fotos reales"}</span>}
                 </button>
               </li>
@@ -109,11 +109,11 @@ export const EventTypes = () => {
           </div>
         </div>
 
-        <div className="lg:hidden -mx-5 px-5 flex gap-4 overflow-x-auto snap-x snap-mandatory pb-4" data-testid="events-carousel">
+        <div className="lg:hidden -mx-5 px-5 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-pl-5 pb-4" data-testid="events-carousel">
           {EVENTS.map((e, i) => (
             <article key={e.id} data-testid={`event-card-${e.id}`} className="snap-start shrink-0 w-[82%] sm:w-[46%]">
               <Media ev={e} photos={realFor(e)} prefix="event-card" corner={`${String(i + 1).padStart(2, "0")} / 10`} />
-              <h3 className="font-display uppercase tracking-[0.14em] text-2xl text-champagne mt-5 mb-3">{e.name}</h3>
+              <h3 className="font-display text-2xl text-champagne mt-5 mb-3">{e.name}</h3>
               <Detail ev={e} />
               <Actions ev={e} prefix="event-card" />
             </article>

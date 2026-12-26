@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../components/ui/dialog";
 import { EVENTS, PALETTES } from "./content";
-import { HeartButton } from "./moodboard";
+import { HeartButton } from "./favorites";
 
 const Block = ({ label, children }) => (
   <div className="mt-7"><p className="eyebrow text-taupe mb-3">{label}</p>{children}</div>
@@ -14,15 +14,15 @@ export const StyleDetail = ({ style: s, onClose, onPick }) => {
   const events = EVENTS.filter((e) => s.para.includes(e.id));
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent data-testid="style-detail" data-lenis-prevent className="max-w-5xl w-[calc(100%-1.5rem)] max-h-[92vh] overflow-y-auto p-0 gap-0 bg-ivory border-sand sm:rounded-none grid md:grid-cols-2">
+      <DialogContent data-testid="style-detail" data-lenis-prevent className="max-w-5xl w-[calc(100%-1.5rem)] max-h-[92vh] overflow-y-auto p-0 gap-0 bg-ivory border-sand rounded-3xl sm:rounded-3xl grid md:grid-cols-2">
         <div className="p-3 md:p-4">
-          <div className="relative aspect-[4/5] overflow-hidden bg-sand">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sand">
             <img data-testid="style-detail-image" src={images[idx]} alt={`${s.name} — imagen ${idx + 1}`} className="w-full h-full object-cover" />
             <HeartButton item={{ key: `estilo-${s.id}`, type: "Estilo", name: s.name, img: s.img }} className="absolute top-3 left-3" />
           </div>
           <div className="grid grid-cols-3 gap-2 mt-2">
             {images.map((src, i) => (
-              <button key={src} data-testid={`style-detail-thumb-${i}`} onClick={() => setIdx(i)} aria-label={`Ver imagen ${i + 1}`} className={`aspect-square overflow-hidden border-2 transition-colors ${idx === i ? "border-plum" : "border-transparent"}`}>
+              <button key={src} data-testid={`style-detail-thumb-${i}`} onClick={() => setIdx(i)} aria-label={`Ver imagen ${i + 1}`} className={`aspect-square overflow-hidden rounded-xl border-2 transition-colors ${idx === i ? "border-plum" : "border-transparent"}`}>
                 <img src={src} alt="" className="w-full h-full object-cover" />
               </button>
             ))}
@@ -30,7 +30,7 @@ export const StyleDetail = ({ style: s, onClose, onPick }) => {
         </div>
         <div className="p-6 md:p-10 md:pl-6">
           <p className="eyebrow text-taupe mb-3">Ficha de estilo</p>
-          <DialogTitle className="font-display font-light uppercase tracking-[0.1em] md:tracking-[0.14em] text-2xl md:text-4xl text-plum leading-tight">{s.name}</DialogTitle>
+          <DialogTitle className="font-display text-2xl md:text-4xl text-plum leading-tight">{s.name}</DialogTitle>
           <DialogDescription className="text-ink/75 mt-3 text-base">{s.mood}</DialogDescription>
           <Block label="Mobiliario incluido">
             <ul data-testid="style-detail-furniture" className="space-y-2 text-sm text-ink/85">{s.furniture.map((x) => <li key={x} className="flex gap-3"><span className="text-gold">—</span>{x}</li>)}</ul>
@@ -46,7 +46,7 @@ export const StyleDetail = ({ style: s, onClose, onPick }) => {
             </div>
           </Block>
           <Block label="Ideal para"><p className="text-sm text-ink/80">{events.map((e) => e.name).join(" · ")}</p></Block>
-          <button data-testid="style-detail-pick" onClick={onPick} className="mt-9 w-full sm:w-auto eyebrow bg-plum text-ivory px-8 py-4 rounded-full hover:bg-ocean transition-colors duration-500">Quiero este estilo</button>
+          <button data-testid="style-detail-pick" onClick={onPick} className="mt-9 w-full sm:w-auto eyebrow bg-plum text-ivory px-8 py-4 rounded-full hover:bg-ocean transition-colors duration-300">Quiero este estilo</button>
           <p className="text-xs text-taupe mt-4">Imágenes de concepto creadas con IA. El mobiliario se ajusta al lugar y a la cantidad de invitados.</p>
         </div>
       </DialogContent>

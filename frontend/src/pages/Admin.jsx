@@ -13,7 +13,7 @@ import { useCatalog } from "../site/catalog";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const Shell = ({ children }) => (
-  <div className="min-h-screen bg-ivory blueprint">
+  <div className="min-h-screen bg-ivory">
     <header className="border-b border-sand bg-ivory/90 backdrop-blur-xl sticky top-0 z-40">
       <div className="max-w-[1280px] mx-auto px-5 sm:px-8 h-[72px] flex items-center justify-between">
         <Link to="/" data-testid="admin-home-link"><Wordmark /></Link>
@@ -27,7 +27,7 @@ const Shell = ({ children }) => (
 const NoAccess = () => (
   <div data-testid="admin-no-access" className="max-w-lg mx-auto text-center py-24">
     <Lock className="mx-auto text-gold mb-6" />
-    <h1 className="font-display text-4xl text-plum font-light tracking-[0.1em] uppercase">Acceso restringido</h1>
+    <h1 className="font-display text-4xl text-plum">Acceso restringido</h1>
     <p className="mt-4 text-ink/75">Esta cuenta todavía no tiene permiso para ver el panel. El acceso se habilita solo para los emails de Guada y Juli.</p>
   </div>
 );
@@ -74,7 +74,7 @@ const Dashboard = () => {
   return (
     <div data-testid="admin-dashboard">
       <p className="eyebrow text-taupe mb-3">Panel del estudio</p>
-      <h1 className="font-display text-4xl sm:text-5xl text-plum font-light tracking-[0.12em] uppercase">{{ pedidos: "Pedidos de presupuesto", agenda: "Agenda de eventos", fotos: "Fotos de eventos", opiniones: "Opiniones de clientes" }[tab]}</h1>
+      <h1 className="font-display text-4xl sm:text-5xl text-plum">{{ pedidos: "Pedidos de presupuesto", agenda: "Agenda de eventos", fotos: "Fotos de eventos", opiniones: "Opiniones de clientes" }[tab]}</h1>
       <div className="flex flex-wrap gap-2 mt-8">
         {[["pedidos", "Pedidos"], ["agenda", "Agenda"], ["fotos", "Fotos"], ["opiniones", "Opiniones"]].map(([k, label]) => (
           <button key={k} data-testid={`admin-tab-${k}`} onClick={() => setTab(k)} className={`eyebrow px-5 py-3 rounded-full border ${tab === k ? "bg-plum text-ivory border-plum" : "border-sand"}`}>{label}</button>

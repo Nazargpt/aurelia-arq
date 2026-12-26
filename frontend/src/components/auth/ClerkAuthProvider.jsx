@@ -5,15 +5,15 @@ import { esES } from "@clerk/localizations";
 
 const appearance = {
   variables: {
-    colorPrimary: "#3E1E28",
-    colorPrimaryForeground: "#FAF8F5",
-    colorBackground: "#FAF8F5",
-    colorForeground: "#191816",
+    colorPrimary: "#2563EB",
+    colorPrimaryForeground: "#F8FAFC",
+    colorBackground: "#F8FAFC",
+    colorForeground: "#0F172A",
     colorInput: "#FFFFFF",
-    colorInputForeground: "#191816",
-    colorBorder: "#D8CFBC",
+    colorInputForeground: "#0F172A",
+    colorBorder: "#E2E8F0",
     fontFamily: "'Plus Jakarta Sans', sans-serif",
-    borderRadius: "2px",
+    borderRadius: "12px",
   },
 };
 

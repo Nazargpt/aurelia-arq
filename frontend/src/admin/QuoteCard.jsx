@@ -33,7 +33,7 @@ export const QuoteCard = ({ quote: x, onUpdate, resolve }) => {
   const pal = PALETTES.find((p) => p.id === x.palette);
 
   return (
-    <article data-testid={`quote-card-${x.id}`} className="bg-white border border-sand p-6 md:p-8 grid lg:grid-cols-12 gap-6">
+    <article data-testid={`quote-card-${x.id}`} className="bg-white border border-sand rounded-2xl p-6 md:p-8 grid lg:grid-cols-12 gap-6">
       <div className="lg:col-span-7">
         <div className="flex flex-wrap items-center gap-3 mb-3">
           <span className="font-mono-x text-xs text-taupe">#{x.id}</span>
@@ -52,7 +52,7 @@ export const QuoteCard = ({ quote: x, onUpdate, resolve }) => {
             <ul className="flex gap-3 overflow-x-auto pb-1">
               {mood.map((m) => (
                 <li key={m.key} className="shrink-0 w-24">
-                  <a href={m.img} target="_blank" rel="noreferrer" className="block aspect-[4/5] overflow-hidden bg-sand"><img src={m.img} alt={m.name} loading="lazy" className="w-full h-full object-cover" /></a>
+                  <a href={m.img} target="_blank" rel="noreferrer" className="block aspect-[4/5] overflow-hidden rounded-2xl bg-sand"><img src={m.img} alt={m.name} loading="lazy" className="w-full h-full object-cover" /></a>
                   <span className="block text-[0.7rem] text-taupe mt-1">{m.type}</span>
                   <span className="block text-xs text-plum leading-tight">{m.name}</span>
                 </li>

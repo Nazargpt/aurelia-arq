@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Wordmark } from "../site/Brand";
 import { useCatalog } from "../site/catalog";
 import { OWNERS } from "../site/content";
-import { addMood } from "../site/moodboard";
+import { addMood } from "../site/favorites";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -28,7 +28,7 @@ export default function SharedMoodboard() {
   ].join("\n"))}`;
 
   return (
-    <main data-testid="shared-moodboard-page" className="min-h-screen bg-ivory blueprint">
+    <main data-testid="shared-moodboard-page" className="min-h-screen bg-ivory">
       <header className="border-b border-sand bg-ivory/90 backdrop-blur-xl">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10 h-[72px] flex items-center justify-between">
           <Link to="/" data-testid="shared-home-link" aria-label="Inicio"><Wordmark /></Link>
@@ -37,7 +37,7 @@ export default function SharedMoodboard() {
       </header>
       <div className="max-w-[1280px] mx-auto px-5 sm:px-10 py-16 md:py-24">
         <p className="eyebrow text-taupe mb-5">Moodboard compartido</p>
-        <h1 data-testid="shared-title" className="font-display font-light uppercase tracking-[0.14em] text-4xl sm:text-5xl lg:text-6xl text-plum leading-[1.05] max-w-3xl">Ideas para nuestro evento</h1>
+        <h1 data-testid="shared-title" className="font-display text-4xl sm:text-5xl lg:text-6xl text-plum leading-[1.05] max-w-3xl">Ideas para nuestro evento</h1>
         {missing && <p data-testid="shared-missing" className="mt-10 text-ink/75">Este moodboard no existe o el link está incompleto.</p>}
         {!missing && keys === null && <p className="eyebrow text-taupe mt-10">Cargando…</p>}
         {!missing && keys !== null && (
@@ -46,16 +46,16 @@ export default function SharedMoodboard() {
             <ul className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-10">
               {items.map((x, i) => (
                 <li key={x.key} data-testid={`shared-item-${x.key}`} className={i % 2 === 1 ? "lg:mt-12" : ""}>
-                  <div className="aspect-[3/4] overflow-hidden bg-sand"><img src={x.img} alt={x.name} loading="lazy" className="w-full h-full object-cover" /></div>
+                  <div className="aspect-[3/4] overflow-hidden rounded-3xl bg-sand"><img src={x.img} alt={x.name} loading="lazy" className="w-full h-full object-cover" /></div>
                   <p className="eyebrow !text-[0.62rem] text-taupe mt-4">{x.type}</p>
                   <p className="font-display text-xl sm:text-2xl text-plum leading-tight">{x.name}</p>
                 </li>
               ))}
             </ul>
             <div className="mt-16 pt-10 border-t border-sand flex flex-wrap items-center gap-3">
-              <button data-testid="shared-save" onClick={() => { addMood(items); toast.success("Ideas guardadas en tu moodboard"); }} className="eyebrow border border-plum/30 text-plum px-7 py-4 rounded-full hover:border-plum transition-colors duration-500">Guardar en mi moodboard</button>
+              <button data-testid="shared-save" onClick={() => { addMood(items); toast.success("Ideas guardadas en tu moodboard"); }} className="eyebrow border border-plum/30 text-plum px-7 py-4 rounded-full hover:border-plum transition-colors duration-300">Guardar en mi moodboard</button>
               {Object.values(OWNERS).map((o) => (
-                <a key={o.key} data-testid={`shared-send-${o.key}`} href={wa(o)} target="_blank" rel="noreferrer" className="eyebrow bg-plum text-ivory px-7 py-4 rounded-full hover:bg-ocean transition-colors duration-500">Pedir presupuesto a {o.short}</a>
+                <a key={o.key} data-testid={`shared-send-${o.key}`} href={wa(o)} target="_blank" rel="noreferrer" className="eyebrow bg-plum text-ivory px-7 py-4 rounded-full hover:bg-ocean transition-colors duration-300">Pedir presupuesto a {o.short}</a>
               ))}
             </div>
           </>

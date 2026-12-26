@@ -11,7 +11,7 @@ export const scrollToId = (id) => {
 
 export const useLenis = () => {
   useEffect(() => {
-    const lenis = new Lenis({ duration: 1.2, smoothWheel: true });
+    const lenis = new Lenis({ duration: 1, smoothWheel: true });
     window.__lenis = lenis;
     let raf;
     const loop = (t) => { lenis.raf(t); raf = requestAnimationFrame(loop); };
@@ -20,13 +20,13 @@ export const useLenis = () => {
   }, []);
 };
 
-export const Reveal = ({ children, delay = 0, className = "", y = 28 }) => (
+export const Reveal = ({ children, delay = 0, className = "", y = 20 }) => (
   <motion.div
     className={className}
     initial={{ opacity: 0, y }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true, amount: 0.12 }}
-    transition={{ duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] }}
+    transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
   >
     {children}
   </motion.div>
@@ -35,7 +35,7 @@ export const Reveal = ({ children, delay = 0, className = "", y = 28 }) => (
 export const SectionHead = ({ eyebrow, title, light = false, testid }) => (
   <Reveal className="mb-12 md:mb-16 max-w-3xl">
     <p className={`eyebrow mb-5 ${light ? "text-champagne" : "text-taupe"}`}>{eyebrow}</p>
-    <h2 data-testid={testid} className={`font-display font-light uppercase tracking-[0.16em] text-3xl sm:text-4xl lg:text-5xl leading-[1.1] ${light ? "text-ivory" : "text-plum"}`}>
+    <h2 data-testid={testid} className={`font-display text-3xl sm:text-4xl lg:text-5xl leading-[1.08] ${light ? "text-ivory" : "text-plum"}`}>
       {title}
     </h2>
   </Reveal>

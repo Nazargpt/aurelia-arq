@@ -52,7 +52,7 @@ export const HeartButton = ({ item, className = "" }) => {
       aria-label={on ? "Quitar del moodboard" : "Guardar en el moodboard"}
       aria-pressed={on}
       onClick={(e) => { e.stopPropagation(); toggleMood(item); }}
-      className={`w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md transition-[background-color,transform] duration-300 active:scale-90 ${on ? "bg-champagne text-plum" : "bg-ink/40 text-ivory hover:bg-ink/60"} ${className}`}
+      className={`w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md transition-[background-color,transform] duration-300 active:scale-90 ${on ? "bg-white text-rose-600" : "bg-black/40 text-white hover:bg-black/60"} ${className}`}
     >
       <Heart size={16} fill={on ? "currentColor" : "none"} />
     </button>
