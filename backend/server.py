@@ -1,6 +1,6 @@
 import asyncio
 from contextlib import suppress
-from fastapi import FastAPI, APIRouter, Depends, File, Form, HTTPException, Response, UploadFile
+from fastapi import FastAPI, APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 from starlette.concurrency import run_in_threadpool
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
@@ -111,12 +111,18 @@ def check_mood_keys(keys: List[str]) -> None:
 STATUSES = ["nuevo", "en_contacto", "presupuesto_enviado", "senado", "realizado", "descartado"]
 
 
+TIME_RE = r"^$|^([01]\d|2[0-3]):[0-5]\d$"
+DATE_RE = r"^\d{4}-\d{2}-\d{2}$"
+
+
 class QuoteCreate(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     phone: str = Field(min_length=6, max_length=40)
     email: Optional[str] = Field(default="", max_length=160)
     event_type: str = Field(max_length=60)
     event_date: Optional[str] = Field(default="", max_length=40)
+    event_time: Optional[str] = Field(default="", pattern=TIME_RE)
+    event_end: Optional[str] = Field(default="", pattern=TIME_RE)
     guests: Optional[int] = Field(default=None, ge=1, le=100000)
     zone: str = Field(max_length=60)
     services: List[str] = Field(default_factory=list, max_length=20)
@@ -138,6 +144,9 @@ class Quote(QuoteCreate):
 class QuoteUpdate(BaseModel):
     status: Optional[Literal["nuevo", "en_contacto", "presupuesto_enviado", "senado", "realizado", "descartado"]] = None
     notes: Optional[str] = Field(default=None, max_length=4000)
+    event_date: Optional[str] = Field(default=None, pattern=r"^$|" + DATE_RE[1:])
+    event_time: Optional[str] = Field(default=None, pattern=TIME_RE)
+    event_end: Optional[str] = Field(default=None, pattern=TIME_RE)
 
 
 @api_router.get("/")
@@ -151,6 +160,16 @@ async def create_quote(payload: QuoteCreate):
     quote = Quote(**payload.model_dump())
     await db.quotes.insert_one(quote.model_dump())
     return quote
+
+
+@api_router.get("/availability")
+async def availability(date: str = Query(pattern=DATE_RE)):
+    """Public: whether a date already has a confirmed (señado) event, with its schedule only."""
+    docs = await db.quotes.find({"status": "senado", "event_date": date},
+                                {"_id": 0, "event_time": 1, "event_end": 1}).to_list(50)
+    slots = sorted(({"start": d.get("event_time") or "", "end": d.get("event_end") or ""} for d in docs),
+                   key=lambda x: x["start"] or "99")
+    return {"date": date, "taken": bool(slots), "slots": slots}
 
 
 @api_router.get("/me")

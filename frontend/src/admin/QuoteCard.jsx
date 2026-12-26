@@ -19,6 +19,11 @@ const waClient = (phone) => {
 
 export const QuoteCard = ({ quote: x, onUpdate, resolve }) => {
   const [notes, setNotes] = useState(x.notes || "");
+  const [when, setWhen] = useState({ event_date: x.event_date || "", event_time: x.event_time || "", event_end: x.event_end || "" });
+  const whenInput = (k, type, label) => (
+    <label className="flex-1 min-w-[96px]"><span className="block text-[0.7rem] text-taupe mb-1">{label}</span>
+      <input data-testid={`quote-${k}-${x.id}`} type={type} value={when[k]} onChange={(e) => setWhen((w) => ({ ...w, [k]: e.target.value }))} className="w-full border border-sand bg-ivory px-2 py-2 text-sm outline-none focus:border-plum" /></label>
+  );
   const save = async (changes, msg) => {
     try { await onUpdate(x.id, changes); toast.success(msg); } catch { toast.error("No se pudo guardar"); }
   };
@@ -35,7 +40,7 @@ export const QuoteCard = ({ quote: x, onUpdate, resolve }) => {
           <span className="text-xs text-taupe">Para {OWNERS[x.responsable]?.short} · {new Date(x.created_at).toLocaleDateString("es-AR")}</span>
         </div>
         <h3 className="font-display text-2xl text-plum">{x.name}</h3>
-        <p className="text-sm text-ink/80 mt-1">{x.event_type} · {x.zone}{x.event_date ? ` · ${x.event_date}` : ""}{x.guests ? ` · ${x.guests} invitados` : ""}</p>
+        <p className="text-sm text-ink/80 mt-1">{x.event_type} · {x.zone}{x.event_date ? ` · ${x.event_date}` : ""}{x.event_time ? ` · ${x.event_time}${x.event_end ? ` a ${x.event_end}` : ""} hs` : ""}{x.guests ? ` · ${x.guests} invitados` : ""}</p>
         {svc && <p className="text-sm text-ink/70 mt-2">{svc}</p>}
         {x.style && <p data-testid={`quote-style-${x.id}`} className="text-sm text-ink/70 mt-2">Estilo {STYLES.find((s) => s.id === x.style)?.name || x.style}</p>}
         {pal && <p className="text-sm text-ink/70 mt-2 flex items-center gap-2"><span className="w-4 h-4 rounded-full inline-block" style={{ background: pal.hex }} />Paleta {pal.name}</p>}
@@ -60,6 +65,10 @@ export const QuoteCard = ({ quote: x, onUpdate, resolve }) => {
         <select data-testid={`quote-status-${x.id}`} value={x.status} onChange={(e) => save({ status: e.target.value }, "Estado actualizado")} className="border border-sand bg-ivory px-3 py-3 text-sm outline-none focus:border-plum">
           {Object.entries(STATUS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
         </select>
+        <div className="flex flex-wrap items-end gap-2">
+          {whenInput("event_date", "date", "Fecha")}{whenInput("event_time", "time", "Desde")}{whenInput("event_end", "time", "Hasta")}
+          <button data-testid={`quote-save-when-${x.id}`} onClick={() => save(when, "Fecha y horario guardados")} className="eyebrow !text-[0.62rem] px-3 py-2.5 border border-plum/30 rounded-full hover:border-plum">Guardar</button>
+        </div>
         <textarea data-testid={`quote-notes-${x.id}`} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notas internas" className="border border-sand bg-ivory px-3 py-2 text-sm outline-none focus:border-plum resize-none" />
         <div className="flex flex-wrap gap-2">
           <button data-testid={`quote-save-notes-${x.id}`} onClick={() => save({ notes }, "Notas guardadas")} className="eyebrow px-4 py-3 border border-plum/30 rounded-full hover:border-plum">Guardar notas</button>

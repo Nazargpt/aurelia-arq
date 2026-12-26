@@ -8,7 +8,7 @@ import { QuoteSuccess } from "./QuoteSuccess";
 import { useMoodboard } from "./moodboard";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
-const EMPTY = { name: "", phone: "", email: "", event_type: "", event_date: "", guests: "", zone: "", services: [], palette: "", style: "", message: "", responsable: "guada" };
+const EMPTY = { name: "", phone: "", email: "", event_type: "", event_date: "", event_time: "", event_end: "", guests: "", zone: "", services: [], palette: "", style: "", message: "", responsable: "guada" };
 const field = "w-full bg-transparent border-0 border-b border-plum/25 focus:border-plum focus:ring-0 outline-none py-3 text-base placeholder:text-taupe transition-colors";
 
 export const buildWhatsApp = (q) => {
@@ -20,6 +20,7 @@ export const buildWhatsApp = (q) => {
     `¡Hola ${o.short}! Soy ${q.name}. Les escribo desde la web para pedir presupuesto.`,
     `• Evento: ${q.event_type}`,
     q.event_date && `• Fecha: ${q.event_date}`,
+    q.event_time && `• Horario: ${q.event_time}${q.event_end ? ` a ${q.event_end}` : ""}`,
     q.guests && `• Invitados: ${q.guests}`,
     `• Zona: ${q.zone}`,
     svc && `• Servicios: ${svc}`,
@@ -31,6 +32,8 @@ export const buildWhatsApp = (q) => {
   ].filter(Boolean);
   return `https://wa.me/${o.phone}?text=${encodeURIComponent(lines.join("\n"))}`;
 };
+
+const slotText = (s) => (s.start ? `de ${s.start}${s.end ? ` a ${s.end}` : ""} hs` : "horario a confirmar");
 
 const Chip = ({ on, onClick, children, testid }) => (
   <button type="button" data-testid={testid} onClick={onClick} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full border text-sm transition-colors duration-300 ${on ? "bg-plum text-ivory border-plum" : "border-plum/25 text-ink/80 hover:border-plum"}`}>
@@ -54,6 +57,17 @@ export const QuoteForm = () => {
     Object.keys(keys).forEach((k) => window.addEventListener(k, h));
     return () => Object.keys(keys).forEach((k) => window.removeEventListener(k, h));
   }, []);
+
+  const [taken, setTaken] = useState([]);
+  useEffect(() => {
+    setTaken([]);
+    if (!f.event_date) return undefined;
+    let alive = true;
+    axios.get(`${API}/availability`, { params: { date: f.event_date } })
+      .then((res) => alive && setTaken(Array.isArray(res.data?.slots) ? res.data.slots : []))
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [f.event_date]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -96,6 +110,17 @@ export const QuoteForm = () => {
                 <label><Label>WhatsApp / teléfono *</Label><input data-testid="quote-phone" className={field} value={f.phone} onChange={(e) => set("phone", e.target.value)} placeholder="11 1234-5678" inputMode="tel" /></label>
                 <label><Label>Email</Label><input data-testid="quote-email" type="email" className={field} value={f.email} onChange={(e) => set("email", e.target.value)} placeholder="opcional" /></label>
                 <label><Label>Fecha estimada</Label><input data-testid="quote-date" type="date" className={field} value={f.event_date} onChange={(e) => set("event_date", e.target.value)} /></label>
+                <div><Label>Horario del evento</Label><div className="flex items-center gap-3">
+                  <input data-testid="quote-time" type="time" aria-label="Hora de inicio" className={field} value={f.event_time} onChange={(e) => set("event_time", e.target.value)} />
+                  <span className="text-taupe text-sm">a</span>
+                  <input data-testid="quote-time-end" type="time" aria-label="Hora de fin" className={field} value={f.event_end} onChange={(e) => set("event_end", e.target.value)} />
+                </div></div>
+                {taken.length > 0 && (
+                  <div data-testid="quote-date-taken" role="status" className="sm:col-span-2 border border-gold/60 bg-champagne/25 px-5 py-4 text-sm text-ink/85 leading-relaxed">
+                    <span className="eyebrow !text-[0.62rem] text-plum block mb-1">Fecha con evento señado</span>
+                    Ese día ya tenemos {taken.length === 1 ? "un evento" : `${taken.length} eventos`}: {taken.map(slotText).join(" · ")}. Podés elegir otro horario u otra fecha, o enviarnos el pedido igual y lo vemos juntos.
+                  </div>
+                )}
                 <label><Label>Invitados aprox.</Label><input data-testid="quote-guests" type="number" min="1" className={field} value={f.guests} onChange={(e) => set("guests", e.target.value)} placeholder="120" /></label>
                 <div><Label>Zona *</Label><div className="flex flex-wrap gap-2 pt-1">{ZONES.map((z) => <Chip key={z} testid={`quote-zone-${z === "CABA" ? "caba" : "pba"}`} on={f.zone === z} onClick={() => set("zone", z)}>{z}</Chip>)}</div></div>
               </div>

@@ -41,6 +41,11 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - Opiniones: pestaña "Opiniones" en /admin (alta y baja lógica); sección pública "Opiniones" visible solo si hay al menos una. API: GET /api/testimonials (público), POST y DELETE (admin).
 - Tests: backend/tests (3 passed). Pantallas del panel verificadas con una vista temporal sin sesión (ya eliminada); login real pendiente de ADMIN_EMAIL.
 
+## Implemented (2026-12-26, iteración 6)
+- Agenda: pestaña "Agenda" en /admin con calendario mensual de pedidos "Señado" (horario y nombre por día, próximos eventos, señados sin fecha). Fecha y horario (desde/hasta) editables en cada pedido (PATCH /api/quotes/{id}).
+- Formulario: nuevos campos de horario (event_time, event_end). GET /api/availability?date=YYYY-MM-DD (público, solo horarios) → aviso al cliente "ese día ya tenemos un evento de HH:MM a HH:MM"; no bloquea el envío.
+- Tests: backend/tests (4 passed).
+
 ## Backlog
 - P0: definir ADMIN_EMAIL (emails de Guada y Juli) para habilitar el panel.
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
