@@ -15,6 +15,16 @@ module.exports = {
         sm: 'calc(var(--radius) - 4px)'
       },
       colors: {
+        ivory: '#FAF8F5',
+        cream: '#F4EFEA',
+        sand: '#D8CFBC',
+        sage: '#707A65',
+        ocean: '#2B3D41',
+        plum: '#3E1E28',
+        taupe: '#8C8275',
+        gold: '#C5A059',
+        champagne: '#E6D3A3',
+        ink: '#191816',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

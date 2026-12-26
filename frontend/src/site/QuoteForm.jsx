@@ -1,0 +1,113 @@
+import { useEffect, useState } from "react";
+import axios from "axios";
+import { toast } from "sonner";
+import { Check, Loader2 } from "lucide-react";
+import { EVENT_TYPES, OWNERS, PALETTES, SERVICES, ZONES } from "./content";
+import { SectionHead } from "./motion";
+import { QuoteSuccess } from "./QuoteSuccess";
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const EMPTY = { name: "", phone: "", email: "", event_type: "", event_date: "", guests: "", zone: "", services: [], palette: "", message: "", responsable: "guada" };
+const field = "w-full bg-transparent border-0 border-b border-plum/25 focus:border-plum focus:ring-0 outline-none py-3 text-base placeholder:text-taupe transition-colors";
+
+export const buildWhatsApp = (q) => {
+  const o = OWNERS[q.responsable];
+  const pal = PALETTES.find((p) => p.id === q.palette)?.name;
+  const svc = q.services.map((id) => SERVICES.find((s) => s.id === id)?.title).filter(Boolean).join(", ");
+  const lines = [
+    `¡Hola ${o.short}! Soy ${q.name}. Les escribo desde la web para pedir presupuesto.`,
+    `• Evento: ${q.event_type}`,
+    q.event_date && `• Fecha: ${q.event_date}`,
+    q.guests && `• Invitados: ${q.guests}`,
+    `• Zona: ${q.zone}`,
+    svc && `• Servicios: ${svc}`,
+    pal && `• Paleta: ${pal}`,
+    q.message && `• Ideas: ${q.message}`,
+    q.id && `Ref: #${q.id}`,
+  ].filter(Boolean);
+  return `https://wa.me/${o.phone}?text=${encodeURIComponent(lines.join("\n"))}`;
+};
+
+const Chip = ({ on, onClick, children, testid }) => (
+  <button type="button" data-testid={testid} onClick={onClick} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full border text-sm transition-colors duration-300 ${on ? "bg-plum text-ivory border-plum" : "border-plum/25 text-ink/80 hover:border-plum"}`}>
+    {on && <Check size={14} />}{children}
+  </button>
+);
+
+const Label = ({ children }) => <span className="eyebrow text-taupe block mb-2">{children}</span>;
+
+export const QuoteForm = () => {
+  const [f, setF] = useState(EMPTY);
+  const [sending, setSending] = useState(false);
+  const [done, setDone] = useState(null);
+  const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
+  const toggle = (id) => set("services", f.services.includes(id) ? f.services.filter((x) => x !== id) : [...f.services, id]);
+
+  useEffect(() => {
+    const h = (e) => set("palette", e.detail);
+    window.addEventListener("pick-palette", h);
+    return () => window.removeEventListener("pick-palette", h);
+  }, []);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!f.name || !f.phone || !f.event_type || !f.zone) return toast.error("Completá nombre, teléfono, tipo de evento y zona.");
+    setSending(true);
+    const payload = { ...f, guests: f.guests ? Number(f.guests) : null };
+    let saved = payload;
+    try {
+      saved = (await axios.post(`${API}/quotes`, payload)).data ?? payload;
+    } catch {
+      toast.message("Te abrimos WhatsApp igual para que no pierdas tu pedido.");
+    }
+    const url = buildWhatsApp({ ...payload, id: saved?.id });
+    window.open(url, "_blank", "noopener");
+    setDone({ url, id: saved?.id, owner: OWNERS[f.responsable].short });
+    setSending(false);
+    setF(EMPTY);
+  };
+
+  return (
+    <section id="presupuesto" data-testid="quote-section" className="max-w-[1440px] mx-auto px-5 sm:px-10 py-24 md:py-36">
+      <div className="grid lg:grid-cols-12 gap-14">
+        <div className="lg:col-span-4">
+          <SectionHead eyebrow="Presupuesto" title="Contanos tu evento" testid="quote-title" />
+          <p className="text-ink/75 leading-relaxed">Completá el formulario y se abre WhatsApp con tu pedido listo para enviar. Respondemos con una propuesta a medida.</p>
+          <div className="mt-10 space-y-4">
+            {Object.values(OWNERS).map((o) => (
+              <a key={o.key} data-testid={`direct-wa-${o.key}`} href={`https://wa.me/${o.phone}`} target="_blank" rel="noreferrer" className="flex justify-between border-b border-sand pb-3 group">
+                <span className="font-display text-xl text-plum">{o.name}</span>
+                <span className="font-mono-x text-sm text-taupe group-hover:text-plum transition-colors">{o.display}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+        <div className="lg:col-span-7 lg:col-start-6">
+          {done ? <QuoteSuccess done={done} onReset={() => setDone(null)} /> : (
+            <form data-testid="quote-form" onSubmit={submit} className="space-y-10">
+              <div className="grid sm:grid-cols-2 gap-8">
+                <label><Label>Nombre y apellido *</Label><input data-testid="quote-name" className={field} value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="Tu nombre" /></label>
+                <label><Label>WhatsApp / teléfono *</Label><input data-testid="quote-phone" className={field} value={f.phone} onChange={(e) => set("phone", e.target.value)} placeholder="11 1234-5678" inputMode="tel" /></label>
+                <label><Label>Email</Label><input data-testid="quote-email" type="email" className={field} value={f.email} onChange={(e) => set("email", e.target.value)} placeholder="opcional" /></label>
+                <label><Label>Fecha estimada</Label><input data-testid="quote-date" type="date" className={field} value={f.event_date} onChange={(e) => set("event_date", e.target.value)} /></label>
+                <label><Label>Invitados aprox.</Label><input data-testid="quote-guests" type="number" min="1" className={field} value={f.guests} onChange={(e) => set("guests", e.target.value)} placeholder="120" /></label>
+                <div><Label>Zona *</Label><div className="flex flex-wrap gap-2 pt-1">{ZONES.map((z) => <Chip key={z} testid={`quote-zone-${z === "CABA" ? "caba" : "pba"}`} on={f.zone === z} onClick={() => set("zone", z)}>{z}</Chip>)}</div></div>
+              </div>
+              <div><Label>Tipo de evento *</Label><div className="flex flex-wrap gap-2">{EVENT_TYPES.map((t, i) => <Chip key={t} testid={`quote-type-${i}`} on={f.event_type === t} onClick={() => set("event_type", t)}>{t}</Chip>)}</div></div>
+              <div><Label>Servicios</Label><div className="flex flex-wrap gap-2">{SERVICES.map((s) => <Chip key={s.id} testid={`quote-service-${s.id}`} on={f.services.includes(s.id)} onClick={() => toggle(s.id)}>{s.title}</Chip>)}</div></div>
+              <div><Label>Paleta</Label><div className="flex flex-wrap gap-3">{PALETTES.map((p) => (
+                <button type="button" key={p.id} data-testid={`quote-palette-${p.id}`} onClick={() => set("palette", f.palette === p.id ? "" : p.id)} className={`flex items-center gap-2 pr-4 rounded-full border transition-colors ${f.palette === p.id ? "border-plum" : "border-transparent"}`}>
+                  <span className="w-9 h-9 rounded-full border border-sand" style={{ background: p.hex }} /><span className="text-sm">{p.name}</span>
+                </button>))}</div></div>
+              <label className="block"><Label>Ideas, lugar, referencias</Label><textarea data-testid="quote-message" rows={3} className={`${field} resize-none`} value={f.message} onChange={(e) => set("message", e.target.value)} placeholder="Contanos lo que imaginás" /></label>
+              <div><Label>¿Con quién querés hablar?</Label><div className="flex flex-wrap gap-2">{Object.values(OWNERS).map((o) => <Chip key={o.key} testid={`quote-owner-${o.key}`} on={f.responsable === o.key} onClick={() => set("responsable", o.key)}>{o.name}</Chip>)}</div></div>
+              <button data-testid="quote-submit-btn" disabled={sending} className="w-full sm:w-auto inline-flex justify-center items-center gap-3 bg-plum text-ivory eyebrow px-10 py-5 rounded-full hover:bg-ocean transition-colors duration-500 disabled:opacity-60">
+                {sending && <Loader2 size={16} className="animate-spin" />} Enviar por WhatsApp
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};

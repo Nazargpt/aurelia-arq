@@ -1,0 +1,55 @@
+import { useState } from "react";
+import { toast } from "sonner";
+import { MessageCircle } from "lucide-react";
+import { OWNERS, PALETTES, SERVICES } from "../site/content";
+
+export const STATUS = {
+  nuevo: { label: "Nuevo", cls: "bg-gold/20 text-plum" },
+  en_contacto: { label: "En contacto", cls: "bg-sage/20 text-sage" },
+  presupuesto_enviado: { label: "Presupuesto enviado", cls: "bg-ocean/15 text-ocean" },
+  senado: { label: "Señado", cls: "bg-plum text-ivory" },
+  realizado: { label: "Realizado", cls: "bg-sage text-ivory" },
+  descartado: { label: "Descartado", cls: "bg-sand text-ink/70" },
+};
+
+const waClient = (phone) => {
+  const digits = (phone || "").replace(/\D/g, "");
+  return `https://wa.me/${digits.startsWith("54") ? digits : `549${digits}`}`;
+};
+
+export const QuoteCard = ({ quote: x, onUpdate }) => {
+  const [notes, setNotes] = useState(x.notes || "");
+  const save = async (changes, msg) => {
+    try { await onUpdate(x.id, changes); toast.success(msg); } catch { toast.error("No se pudo guardar"); }
+  };
+  const svc = (x.services || []).map((id) => SERVICES.find((s) => s.id === id)?.title || id).join(" · ");
+  const pal = PALETTES.find((p) => p.id === x.palette);
+
+  return (
+    <article data-testid={`quote-card-${x.id}`} className="bg-white border border-sand p-6 md:p-8 grid lg:grid-cols-12 gap-6">
+      <div className="lg:col-span-7">
+        <div className="flex flex-wrap items-center gap-3 mb-3">
+          <span className="font-mono-x text-xs text-taupe">#{x.id}</span>
+          <span className={`text-xs px-3 py-1 rounded-full ${STATUS[x.status]?.cls}`}>{STATUS[x.status]?.label}</span>
+          <span className="text-xs text-taupe">Para {OWNERS[x.responsable]?.short} · {new Date(x.created_at).toLocaleDateString("es-AR")}</span>
+        </div>
+        <h3 className="font-display text-2xl text-plum">{x.name}</h3>
+        <p className="text-sm text-ink/80 mt-1">{x.event_type} · {x.zone}{x.event_date ? ` · ${x.event_date}` : ""}{x.guests ? ` · ${x.guests} invitados` : ""}</p>
+        {svc && <p className="text-sm text-ink/70 mt-2">{svc}</p>}
+        {pal && <p className="text-sm text-ink/70 mt-2 flex items-center gap-2"><span className="w-4 h-4 rounded-full inline-block" style={{ background: pal.hex }} />Paleta {pal.name}</p>}
+        {x.message && <p className="text-sm text-ink/80 mt-3 italic">“{x.message}”</p>}
+        <p className="text-sm text-ink/70 mt-3">{x.phone}{x.email ? ` · ${x.email}` : ""}</p>
+      </div>
+      <div className="lg:col-span-5 flex flex-col gap-3">
+        <select data-testid={`quote-status-${x.id}`} value={x.status} onChange={(e) => save({ status: e.target.value }, "Estado actualizado")} className="border border-sand bg-ivory px-3 py-3 text-sm outline-none focus:border-plum">
+          {Object.entries(STATUS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
+        </select>
+        <textarea data-testid={`quote-notes-${x.id}`} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notas internas" className="border border-sand bg-ivory px-3 py-2 text-sm outline-none focus:border-plum resize-none" />
+        <div className="flex flex-wrap gap-2">
+          <button data-testid={`quote-save-notes-${x.id}`} onClick={() => save({ notes }, "Notas guardadas")} className="eyebrow px-4 py-3 border border-plum/30 rounded-full hover:border-plum">Guardar notas</button>
+          <a data-testid={`quote-wa-${x.id}`} href={waClient(x.phone)} target="_blank" rel="noreferrer" className="eyebrow inline-flex items-center gap-2 px-4 py-3 bg-plum text-ivory rounded-full hover:bg-ocean transition-colors"><MessageCircle size={14} /> WhatsApp</a>
+        </div>
+      </div>
+    </article>
+  );
+};

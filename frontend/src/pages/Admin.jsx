@@ -1,0 +1,101 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Navigate, Link } from "react-router-dom";
+import axios from "axios";
+import { Show, UserButton, useAuth } from "@clerk/react";
+import { Lock } from "lucide-react";
+import { Wordmark } from "../site/Brand";
+import { QuoteCard, STATUS } from "../admin/QuoteCard";
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+
+const Shell = ({ children }) => (
+  <div className="min-h-screen bg-ivory blueprint">
+    <header className="border-b border-sand bg-ivory/90 backdrop-blur-xl sticky top-0 z-40">
+      <div className="max-w-[1280px] mx-auto px-5 sm:px-8 h-[72px] flex items-center justify-between">
+        <Link to="/" data-testid="admin-home-link"><Wordmark /></Link>
+        <UserButton />
+      </div>
+    </header>
+    <main className="max-w-[1280px] mx-auto px-5 sm:px-8 py-12">{children}</main>
+  </div>
+);
+
+const NoAccess = () => (
+  <div data-testid="admin-no-access" className="max-w-lg mx-auto text-center py-24">
+    <Lock className="mx-auto text-gold mb-6" />
+    <h1 className="font-display text-4xl text-plum font-light tracking-[0.1em] uppercase">Acceso restringido</h1>
+    <p className="mt-4 text-ink/75">Esta cuenta todavía no tiene permiso para ver el panel. El acceso se habilita solo para los emails de Guada y Juli.</p>
+  </div>
+);
+
+const Dashboard = () => {
+  const { getToken } = useAuth();
+  const [role, setRole] = useState(null);
+  const [quotes, setQuotes] = useState([]);
+  const [filter, setFilter] = useState("todos");
+  const [owner, setOwner] = useState("todas");
+  const [q, setQ] = useState("");
+
+  const auth = useCallback(async () => ({ headers: { Authorization: `Bearer ${await getToken()}` } }), [getToken]);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const me = (await axios.get(`${API}/me`, await auth())).data;
+        setRole(me?.role ?? "member");
+        if (me?.role === "admin") {
+          const res = await axios.get(`${API}/quotes`, await auth());
+          setQuotes(Array.isArray(res.data) ? res.data : []);
+        }
+      } catch { setRole("member"); }
+    })();
+  }, [auth]);
+
+  const update = async (id, changes) => {
+    const res = await axios.patch(`${API}/quotes/${id}`, changes, await auth());
+    setQuotes((all) => all.map((x) => (x.id === id ? res.data : x)));
+  };
+
+  const shown = useMemo(() => quotes.filter((x) =>
+    (filter === "todos" || x.status === filter) &&
+    (owner === "todas" || x.responsable === owner) &&
+    (!q || `${x.name} ${x.phone} ${x.event_type}`.toLowerCase().includes(q.toLowerCase()))
+  ), [quotes, filter, owner, q]);
+
+  if (role === null) return <p className="eyebrow text-taupe">Cargando…</p>;
+  if (role !== "admin") return <NoAccess />;
+
+  return (
+    <div data-testid="admin-dashboard">
+      <p className="eyebrow text-taupe mb-3">Panel del estudio</p>
+      <h1 className="font-display text-4xl sm:text-5xl text-plum font-light tracking-[0.12em] uppercase">Pedidos de presupuesto</h1>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-sand mt-10">
+        {Object.entries(STATUS).map(([k, s]) => (
+          <button key={k} data-testid={`admin-stat-${k}`} onClick={() => setFilter(filter === k ? "todos" : k)} className={`p-5 text-left transition-colors ${filter === k ? "bg-plum text-ivory" : "bg-ivory hover:bg-cream"}`}>
+            <span className="font-display text-3xl block">{quotes.filter((x) => x.status === k).length}</span>
+            <span className="eyebrow !text-[0.62rem] opacity-80">{s.label}</span>
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-3 mt-8 items-center">
+        <input data-testid="admin-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre, teléfono o evento" className="flex-1 min-w-[220px] bg-white border border-sand px-4 py-3 text-sm outline-none focus:border-plum" />
+        {["todas", "guada", "juli"].map((o) => (
+          <button key={o} data-testid={`admin-owner-${o}`} onClick={() => setOwner(o)} className={`eyebrow px-4 py-3 rounded-full border ${owner === o ? "bg-plum text-ivory border-plum" : "border-sand"}`}>{o === "todas" ? "Todas" : o === "guada" ? "Guada" : "Juli"}</button>
+        ))}
+      </div>
+      <div className="mt-8 grid gap-4">
+        {shown.length === 0 && <p data-testid="admin-empty" className="text-ink/70 py-12">Todavía no hay pedidos con estos filtros.</p>}
+        {shown.map((x) => <QuoteCard key={x.id} quote={x} onUpdate={update} />)}
+      </div>
+    </div>
+  );
+};
+
+export default function Admin() {
+  return (
+    <>
+      <Show when="signed-in"><Shell><Dashboard /></Shell></Show>
+      <Show when="signed-out"><Navigate to="/sign-in" replace /></Show>
+    </>
+  );
+}

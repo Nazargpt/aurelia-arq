@@ -1,0 +1,257 @@
+{
+  "project_name": "Guada & Juli — Arquitectura de Eventos & Ambientación",
+  "brand_identity": {
+    "name": "Guada & Juli",
+    "sub_brand": "Event Architecture & Styling",
+    "founders": [
+      {
+        "name": "Guadalupe Blanco",
+        "role": "Co-Fundadora & Directora de Diseño Espacial",
+        "background": "Estudiante avanzada de Arquitectura en FADU - UBA. Especializada en morfología efímera, iluminación sensorial y escenografías contemporáneas."
+      },
+      {
+        "name": "Julieta Rodríguez",
+        "role": "Co-Fundadora & Directora de Producción y Ambientación",
+        "background": "Estudiante avanzada de Arquitectura en FADU - UBA. Enfocada en curaduría de mobiliario, diseño botánico, materialidades nobles y tarjetería editorial."
+      }
+    ],
+    "tagline": "El rigor de la arquitectura de la UBA al servicio de la emoción efímera.",
+    "location_coverage": "Ciudad Autónoma de Buenos Aires (CABA) & Provincia de Buenos Aires (GBA Norte, Sur, Oeste y Zona Campo)"
+  },
+  "app_type": "hybrid_fullstack",
+  "target_audience": "Parejas para bodas arquitectónicas, marcas de moda para desfiles y lanzamientos, eventos corporativos de alto nivel, recepciones privadas y aniversarios que buscan una estética editorial, refinada y contemporánea.",
+  "emotional_tone": "Editorial, arquitectónico, etéreo, minimalista de alto contraste, sereno pero con tensión visual deliberada.",
+  "theme_and_mode": {
+    "default_theme": "light",
+    "aesthetic": "High-End Architectural Minimalist (FADU/UBA precision mixed with editorial warmth)",
+    "support_dark_mode": true
+  },
+  "color_palette": {
+    "archetype": "Architectural Earth & Deep Jewel (Custom Pinterest Palette from Brief)",
+    "colors": {
+      "sage": {
+        "name": "Olive Sage (Verde Oliva Apagado)",
+        "hex": "#707A65",
+        "light_hex": "#8A947E",
+        "bg_soft": "#F2F4EE",
+        "tailwind": "sage-600",
+        "usage": "Acentos de marca, etiquetas de arquitectura botánica, micro-badges y badges de servicios."
+      },
+      "sand": {
+        "name": "Warm Sand (Arena Cálido)",
+        "hex": "#D8CFBC",
+        "light_hex": "#EFECE4",
+        "tailwind": "sand-300",
+        "usage": "Bordes arquitectónicos, fondos secundarios, módulos bento alternativos y líneas de cota de plano."
+      },
+      "ocean": {
+        "name": "Deep Ocean Slate (Azul Petróleo Apagado)",
+        "hex": "#2B3D41",
+        "tailwind": "ocean-900",
+        "usage": "Títulos en modo oscuro o acento sobrio para producción técnica y desfiles."
+      },
+      "plum": {
+        "name": "Imperial Plum (Bordó / Ciruela Profundo)",
+        "hex": "#3E1E28",
+        "tailwind": "plum-950",
+        "usage": "Tono hero para botones de alta conversión, monogramas, sellos de cera digital y contrastes de lujo."
+      },
+      "ivory_cream": {
+        "name": "Ivory / Alabaster Cream",
+        "hex": "#FAF8F5",
+        "surface": "#F4EFEA",
+        "tailwind": "stone-50",
+        "usage": "Fondo principal de la app y del sitio cliente, proporcionando respiración y calidez papel arte."
+      },
+      "taupe": {
+        "name": "Warm Taupe (Piedra)",
+        "hex": "#8C8275",
+        "tailwind": "taupe-500",
+        "usage": "Textos secundarios, subtítulos, especificaciones técnicas de mobiliario y cotas de proyecto."
+      },
+      "gold_accent": {
+        "name": "Champagne Gold Leaf",
+        "hex": "#C5A059",
+        "soft_gold": "#E6D3A3",
+        "usage": "Bordes luminosos 1px, monograma G&J, detalles de lacre digital en tarjetería y botones VIP."
+      },
+      "obsidian_text": {
+        "name": "Architect Charcoal",
+        "hex": "#191816",
+        "usage": "Tipografía principal para máxima legibilidad según estándares APCA (nunca negro #000 puro)."
+      }
+    }
+  },
+  "typography": {
+    "headline_font": {
+      "family": "Cormorant Garamond, Bodoni Moda, serif",
+      "google_font_url": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap",
+      "style": "Alto contraste didone/cormorant, mayúsculas con tracking muy amplio (tracking-[0.25em] a tracking-[0.35em]), finura arquitectónica y jerarquía de peso ligero.",
+      "banned_fonts": ["Inter for headings", "Space Grotesk", "Comic Sans", "Lobster"]
+    },
+    "body_font": {
+      "family": "Plus Jakarta Sans, sans-serif",
+      "weight": "300, 400, 500",
+      "style": "Limpia, neutra, altamente legible y contemporánea para especificaciones de eventos y fichas técnicas."
+    },
+    "mono_accent_font": {
+      "family": "Space Mono, monospace",
+      "style": "Para detalles de planos, números de cota, coordenadas CABA/GBA, códigos de pedido y metrajes de ambientación."
+    },
+    "scale_hierarchy": {
+      "hero_h1": "text-4xl sm:text-5xl lg:text-6xl font-light tracking-[0.2em] uppercase",
+      "section_h2": "text-2xl sm:text-3xl lg:text-4xl font-light tracking-[0.18em] uppercase",
+      "subsection_h3": "text-xl sm:text-2xl font-normal tracking-[0.12em]",
+      "card_title_h4": "text-lg sm:text-xl font-medium tracking-[0.08em]",
+      "eyebrow_overline": "text-xs sm:text-sm font-mono tracking-[0.3em] uppercase text-[#8C8275]",
+      "body": "text-sm sm:text-base font-light leading-relaxed text-[#2C2A27]"
+    }
+  },
+  "brand_visual_enhancers": {
+    "monogram_svg": {
+      "description": "Monograma entrelazado minimalista G&J (Guadalupe & Julieta) con líneas geométricas finas y un círculo orbital que simboliza la planta arquitectónica y la unión de eventos. Utilizado como favicon, watermark de fotos y sello en el nav.",
+      "rendered_component": "MonogramGJ"
+    },
+    "architectural_grid_lines": "Líneas de fondo sutiles de 1px color arena/taupe con opacidad 0.15 simulando papel milimetrado de croquis de FADU.",
+    "masked_line_reveal": "Efecto kinetic en el hero donde cada línea de texto emerge desde una máscara de overflow oculto con framer-motion stagger.",
+    "editorial_ribbon_marquee": "Marquee pausado con fondo sage/ivory suave con palabras clave: 'DISEÑO ESPACIAL · FADU UBA · AMBIENTACIÓN · DESFILES · MOBILIARIO PROPIO · TARJETERÍA EDITORIAL · CABA & GBA · ILUMINACIÓN SENSORIAL'.",
+    "glassmorphism_nav": "Nav superior flotante con backdrop-blur-xl bg-[#FAF8F5]/80 dark:bg-[#191816]/80 border border-[#D8CFBC]/40 con sombra difusa y logo SVG centrado o a la izquierda."
+  },
+  "media_and_assets": {
+    "image_urls": [
+      {
+        "category": "hero_and_featured_wedding",
+        "url": "https://images.unsplash.com/photo-1751257547111-9641cb540f4d?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "description": "Mesa principal de boda con diseño floral orgánico, velos etéreos y velas arquitectónicas.",
+        "usage": "Hero background / slide principal y portada de Bodas & Galas."
+      },
+      {
+        "category": "fashion_runway_desfiles",
+        "url": "https://images.pexels.com/photos/9509647/pexels-photo-9509647.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Pasarela minimalista contemporánea con trigo seco y luz rasante escenográfica.",
+        "usage": "Servicio de Desfiles de Moda & Escenografías, Portfolio Runway."
+      },
+      {
+        "category": "fashion_runway_alt",
+        "url": "https://images.pexels.com/photos/9511240/pexels-photo-9511240.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Modelos en pasarela sobria con iluminación difusa y composición simétrica.",
+        "usage": "Ficha de Desfiles y Eventos Corporativos de Moda."
+      },
+      {
+        "category": "architectural_furniture_spaces",
+        "url": "https://images.pexels.com/photos/17056974/pexels-photo-17056974.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Espacio interior elegante con grandes ventanales, mesas redondas, sillas de madera y lámparas colgantes.",
+        "usage": "Servicio de Amoblamiento, Mobiliario Exclusivo y Distribución en Planta."
+      },
+      {
+        "category": "outdoor_ceremony_structure",
+        "url": "https://images.unsplash.com/photo-1772127822562-a898d9f5733c?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "description": "Estructura exterior con cúpula arquitectónica y sillas transparentes con paisaje de fondo.",
+        "usage": "Bodas campestres y quintas en Provincia de Buenos Aires (Pilar, Cañuelas, San Isidro)."
+      },
+      {
+        "category": "table_lighting_intimacy",
+        "url": "https://images.pexels.com/photos/36873712/pexels-photo-36873712.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Cena íntima con candelabros, cristalería de corte fino y vajilla curada.",
+        "usage": "Ambientación de Mesas, Mesas Dulces y Cenas Privadas."
+      },
+      {
+        "category": "pastry_sweet_table",
+        "url": "https://images.pexels.com/photos/41416165/pexels-photo-41416165.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Mesa dulce sofisticada de pastel y botánica colgante.",
+        "usage": "Servicio de Mesas Dulces y Barras Temáticas de Diseño."
+      }
+    ]
+  },
+  "key_features_and_modules": {
+    "public_client_site": [
+      {
+        "module": "Navigation & Brand Bar",
+        "details": "Header sticky glass con Monograma G&J, links a Servicios, Portfolio, El Estudio (Guada & Juli), Cotizador / Presupuesto, y botón de acceso Admin."
+      },
+      {
+        "module": "Hero Kinetic & Masked Reveal",
+        "details": "Tipografía display Cormorant, revelado escalonado, tag 'Estudiantes de Arquitectura UBA / FADU', CTAs dobles: 'Solicitar Presupuesto' (scroll/modal) y 'Explorar Obras'."
+      },
+      {
+        "module": "Services Grid (Tetris Bento Mode A)",
+        "items": [
+          "Ambientación & Decoración Integral",
+          "Mobiliario & Amoblamientos Arquitectónicos",
+          "Desfiles de Moda & Escenografía Efímera",
+          "Tarjetería, Papelería Editorial & Lacre",
+          "Diseño de Iluminación & Paisajismo Botánico",
+          "Mesas Dulces, Barras Esculturales & Styling Gastronómico"
+        ]
+      },
+      {
+        "module": "Interactive Budget Calculator & WhatsApp Dispatcher",
+        "description": "Cotizador guiado en 3 pasos con cálculo estimado paramétrico. Al finalizar guarda el presupuesto en backend FastAPI (/api/quotes) y abre WhatsApp directo con Guadalupe (+54911...) o Julieta (+54911...) con el texto del presupuesto ya formateado en español rioplatense.",
+        "fields": [
+          "Nombre y Apellido",
+          "Email y Teléfono",
+          "Tipo de Evento (Boda, Desfile, Cumpleaños/Gala, Corporativo, Lanzamiento)",
+          "Fecha estimada y Cantidad de invitados",
+          "Zona (CABA, GBA Norte, GBA Sur, GBA Oeste, Campo/Provincia)",
+          "Servicios requeridos (multi-select checkboxes)",
+          "Estilo estético deseado (Sage Botanical, Ivory Minimalist, Plum & Gold Couture, Monocromo Arquitectónico)",
+          "Mensaje o ideas adicionales",
+          "Preferencia de contacto: Guadalupe Blanco o Julieta Rodríguez"
+        ]
+      },
+      {
+        "module": "Sobre el Estudio (Guada & Juli)",
+        "details": "Perfil fotográfico con bio editorial de Guadalupe Blanco y Julieta Rodríguez, mención a la Universidad de Buenos Aires (FADU), método de trabajo proyectual: 1. Diagnóstico de Espacio y Planta, 2. Moodboard y Paleta Táctil, 3. Render / Croquis de Iluminación, 4. Montaje Efímero y Coordinación."
+      },
+      {
+        "module": "Portfolio Gallery con Filtro Interactivo",
+        "details": "Filtros por categoría (Todos, Bodas & Galas, Desfiles & Moda, Amoblamientos, Tarjetería). Modal de detalle con especificaciones arquitectónicas de cada montaje."
+      },
+      {
+        "module": "Cobertura Territorial",
+        "details": "Mapa interactivo o visualizador interactivo de zonas CABA (Palermo, Recoleta, Puerto Madero, etc.) y GBA / Provincia con tiempos de despliegue y logística propia."
+      },
+      {
+        "module": "Editorial Marquee & Testimonials",
+        "details": "Cintas de texto sutiles con comentarios reales de clientes, diseñadores de indumentaria de BAFWEEK y parejas de Buenos Aires."
+      }
+    ],
+    "admin_dashboard": [
+      {
+        "path": "/admin",
+        "description": "Panel privado para Guada y Juli para gestionar solicitudes de presupuesto, estados (Nuevo, En Contacto, Presupuesto Enviado, Señado, Completado, Rechazado), métricas de eventos y notas internas.",
+        "authentication": "Login con clave segura (demo default para revisión o auth mock/fastapi jwt)",
+        "components": [
+          "Kanban o Tabla interactiva de Cotizaciones con filtros por fecha, tipo y responsable asignado (Guada / Juli)",
+          "Botón directo de 'Abrir Chat WhatsApp' para cada cliente desde la tabla",
+          "Cambiador de estado instantáneo con Toast Sonner",
+          "Editor rápido de servicios y catálogo de mobiliario",
+          "Descarga/Exportar resumen en formato imprimible/CSV"
+        ]
+      }
+    ]
+  },
+  "whatsapp_integration_logic": {
+    "guada_phone": "5491123456789",
+    "juli_phone": "5491198765432",
+    "format_template": "¡Hola {responsable}! Mi nombre es {nombre}. Les escribo desde la web de Guada & Juli para solicitar presupuesto de ambientación para un/a {tipo_evento} el {fecha} en {zona} para aprox {invitados} invitados. Servicios de interés: {servicios}. Estilo: {estilo}. Mensaje: {mensaje} (Ref ID: #{id})"
+  },
+  "instructions_to_main_agent": [
+    "1. Setup font link in public/index.html with Cormorant Garamond, Plus Jakarta Sans, and Space Mono.",
+    "2. Configure color variables in src/index.css and tailwind.config.js for sage (#707A65), sand (#D8CFBC), ocean (#2B3D41), plum (#3E1E28), ivory (#FAF8F5) and gold (#C5A059).",
+    "3. Use lenis for buttery smooth scrolling throughout the public landing page.",
+    "4. Ensure ALL interactive buttons, links, inputs, and state badges have meaningful data-testid attributes (e.g. data-testid='budget-submit-btn', data-testid='whatsapp-guada-btn', data-testid='filter-desfiles', etc.).",
+    "5. Implement both client-side storage & FastAPI persistence for quotes so when user submits, it saves to DB and immediately allows opening WhatsApp.",
+    "6. Include the Admin Panel (/admin) with intuitive state transitions for quotes, searchable table, filters, and direct WhatsApp buttons.",
+    "7. Create the bespoke G&J SVG Monogram component and set it as favicon in index.html as well as top-left brand mark.",
+    "8. Keep typography uppercase tracking-[0.2em] for all primary headlines, never use standard bold Inter."
+  ],
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "Never use full transparent headers over images; use backdrop-blur-xl with bg-[#FAF8F5]/85 or dark equivalent.",
+    "Do not center-align the whole app. Respect architectural left-aligned layout with asymmetric whitespace and generous padding (p-8, p-12, p-16).",
+    "Ensure color contrast APCA/WCAG compliant for light sand backgrounds with dark plum/charcoal text.",
+    "Avoid AI slop, generic blue gradients or boring equal-sized cards; use the Tetris Bento protocol for services.",
+    "Use sonner for toast notifications on quote submissions and admin status updates.",
+    "Make mobile experience immaculate with max-h-[80vh] for hero media and sticky WhatsApp contact bar."
+  ]
+}
