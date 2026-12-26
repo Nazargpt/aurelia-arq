@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { EVENTS, STYLES } from "./content";
+import { Media } from "./media";
 import { SectionHead, scrollToId } from "./motion";
 import { HeartButton } from "./favorites";
 import { StyleDetail } from "./StyleDetail";
@@ -15,7 +16,7 @@ const StyleCard = ({ s, i, onOpen }) => (
     <div className="relative aspect-[3/4] overflow-hidden rounded-3xl bg-ink">
       <button data-testid={`style-open-${s.id}`} onClick={onOpen} aria-label={`Ver ficha de ${s.name}`} className="absolute inset-0 z-10" />
       <HeartButton item={{ key: `estilo-${s.id}`, type: "Estilo", name: s.name, img: s.img }} className="absolute top-3 right-3 z-20" />
-      <img src={s.img} alt={`Estilo ${s.name}`} loading="lazy" className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105" />
+      <Media slot={`estilo-${s.id}-0`} src={s.img} alt={`Estilo ${s.name}`} className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-black/85 via-black/40 to-transparent text-white lg:translate-y-4 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 transition-[transform,opacity] duration-300">
         <ul className="text-sm space-y-1">{s.items.map((x) => <li key={x}>— {x}</li>)}</ul>
       </div>

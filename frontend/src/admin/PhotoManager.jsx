@@ -9,7 +9,7 @@ const CATEGORIES = [...EVENTS.map((e) => e.name), "Desfiles", "Tarjetería", "Ot
 const MAX_SIDE = 2000;
 
 // Resize in the browser so phone photos upload fast and stay under the server limit.
-const compress = (file) => new Promise((resolve, reject) => {
+export const compress = (file) => new Promise((resolve, reject) => {
   const img = new Image();
   const url = URL.createObjectURL(file);
   img.onload = () => {

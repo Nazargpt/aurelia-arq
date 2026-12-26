@@ -1,8 +1,7 @@
-export const Monogram = ({ className = "w-10 h-10", stroke = "#FDE047", fill = "#2563EB", ink = "#FFFFFF" }) => (
+export const Monogram = ({ className = "w-10 h-10", fill = "#4A1E24", ink = "#E6D9C6" }) => (
   <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-    <rect width="64" height="64" rx="18" fill={fill} />
-    <circle cx="48" cy="16" r="6" fill={stroke} />
-    <text x="30" y="43" textAnchor="middle" fontFamily="Outfit, Arial, sans-serif" fontSize="22" fontWeight="800" letterSpacing="-1" fill={ink}>g&amp;j</text>
+    <rect width="64" height="64" rx="32" fill={fill} />
+    <text x="32" y="41" textAnchor="middle" fontFamily="Outfit, Arial, sans-serif" fontSize="21" fontWeight="400" letterSpacing="-1" fill={ink}>g&amp;j</text>
   </svg>
 );
 

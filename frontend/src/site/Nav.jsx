@@ -18,7 +18,7 @@ export const Nav = () => {
   const go = (id) => { setOpen(false); scrollToId(id); };
 
   return (
-    <header data-testid="site-nav" className={`pal-nav fixed top-0 inset-x-0 z-50 text-ink border-b border-sand/60 backdrop-blur-xl transition-[background-color] duration-300 ${scrolled || open ? "bg-ivory/90" : "bg-ivory/75"}`}>
+    <header data-testid="site-nav" className={`fixed top-0 inset-x-0 z-50 text-ink border-b border-sand/60 backdrop-blur-xl transition-[background-color] duration-300 ${scrolled || open ? "bg-ivory/90" : "bg-ivory/75"}`}>
       <div className="max-w-[1440px] mx-auto px-5 sm:px-10 h-[72px] flex items-center justify-between">
         <button data-testid="nav-logo" onClick={() => go("inicio")} aria-label="Inicio"><Wordmark /></button>
         <nav className="hidden lg:flex items-center gap-6 xl:gap-10">

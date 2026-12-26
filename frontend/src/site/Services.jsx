@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { SERVICES } from "./content";
+import { Media } from "./media";
 import { SectionHead } from "./motion";
 
 const TONES = {
@@ -17,11 +18,11 @@ const Card = ({ s, i }) => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
       transition={{ duration: 0.9, delay: (i % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
-      className={`group relative overflow-hidden min-h-[260px] p-7 md:p-8 flex flex-col justify-between rounded-3xl hover:-translate-y-1 transition-transform duration-300 ${s.span} ${s.img ? "bg-black text-white" : TONES[s.tone || "default"]}`}
+      className={`group relative overflow-hidden min-h-[260px] p-7 md:p-8 flex flex-col justify-between rounded-2xl hover:-translate-y-1 transition-transform duration-300 ${s.span} ${s.img ? "bg-black text-white" : TONES[s.tone || "default"]}`}
     >
       {s.img && (
         <>
-          <img src={s.img} alt={s.title} className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105" />
+          <Media slot={`servicio-${s.id}`} src={s.img} alt={s.title} className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
         </>
       )}

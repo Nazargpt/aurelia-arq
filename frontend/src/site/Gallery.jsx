@@ -3,9 +3,10 @@ import { motion } from "framer-motion";
 import { GALLERY } from "./content";
 import { SectionHead } from "./motion";
 import { HeartButton } from "./favorites";
+import { Media } from "./media";
 import { usePhotos } from "./photos";
 
-export const REFERENCE = GALLERY.map((g) => ({ ...g, key: `ref-${g.title}` }));
+export const REFERENCE = GALLERY.map((g, i) => ({ ...g, key: `ref-${g.title}`, slot: `galeria-${i}` }));
 
 export const Gallery = () => {
   const real = usePhotos();
@@ -30,7 +31,7 @@ export const Gallery = () => {
           {items.map((g, i) => (
             <motion.figure layout key={g.key} data-testid={`gallery-item-${i}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }} className={`group relative overflow-hidden rounded-3xl bg-black text-white ${i % 3 === 1 ? "lg:translate-y-12" : ""}`}>
               <div className="aspect-[4/5] overflow-hidden rounded-2xl">
-                <img src={g.img} alt={g.title} loading="lazy" className="w-full h-full object-cover opacity-90 transition-[transform,opacity] duration-300 ease-out group-hover:scale-105 group-hover:opacity-100" />
+                <Media slot={g.slot} src={g.img} alt={g.title} className="w-full h-full object-cover opacity-90 transition-[transform,opacity] duration-300 ease-out group-hover:scale-105 group-hover:opacity-100" />
               </div>
               <HeartButton item={{ key: g.key, type: "Foto", name: g.title, img: g.img }} className="absolute top-4 right-4" />
               <figcaption className="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/85 to-transparent">

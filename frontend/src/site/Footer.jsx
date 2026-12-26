@@ -6,7 +6,7 @@ import { OWNERS } from "./content";
 export const Footer = () => (
   <footer data-testid="footer" className="pal-footer bg-ink text-ivory">
     <div className="max-w-[1440px] mx-auto px-5 sm:px-10 pt-24 pb-10">
-      <p className="font-display text-5xl sm:text-7xl lg:text-8xl font-extrabold text-ivory leading-none">guada <span className="text-champagne">&</span> juli</p>
+      <p className="font-display text-5xl sm:text-7xl lg:text-8xl text-ivory leading-none">guada <span className="text-champagne">&</span> juli</p>
       <div className="mt-16 grid sm:grid-cols-2 lg:grid-cols-4 gap-10 border-t border-ivory/15 pt-10">
         <div><Wordmark light /></div>
         <div>
@@ -26,7 +26,7 @@ export const Footer = () => (
       </div>
       <div className="mt-16 flex flex-wrap justify-between gap-4 text-xs text-ivory/60">
         <span>© {new Date().getFullYear()} Guada & Juli · Estudio de eventos</span>
-        <Link data-testid="footer-admin-link" to="/admin" className="hover:text-champagne transition-colors">Acceso estudio</Link>
+        <Link data-testid="footer-admin-link" to="/admin" className="hover:text-champagne transition-colors md:mr-56">Acceso estudio</Link>
       </div>
     </div>
   </footer>

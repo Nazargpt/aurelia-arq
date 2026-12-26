@@ -1,5 +1,6 @@
 import { MapPin } from "lucide-react";
 import { IMG } from "./content";
+import { Media } from "./media";
 import { Reveal } from "./motion";
 
 export const Coverage = () => (
@@ -23,7 +24,7 @@ export const Coverage = () => (
         </div>
       </div>
       <div className="relative min-h-[360px] lg:min-h-full">
-        <img src={IMG.outdoor} alt="Ceremonia al aire libre en provincia" className="absolute inset-0 w-full h-full object-cover" />
+        <Media slot="cobertura" src={IMG.outdoor} alt="Ceremonia al aire libre en provincia" className="absolute inset-0 w-full h-full object-cover" />
       </div>
     </div>
   </section>

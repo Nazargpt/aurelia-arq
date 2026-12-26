@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../components/ui/dialog";
 import { EVENTS, PALETTES } from "./content";
+import { Media } from "./media";
 import { HeartButton } from "./favorites";
 
 const Block = ({ label, children }) => (
@@ -17,13 +18,13 @@ export const StyleDetail = ({ style: s, onClose, onPick }) => {
       <DialogContent data-testid="style-detail" data-lenis-prevent className="max-w-5xl w-[calc(100%-1.5rem)] max-h-[92vh] overflow-y-auto p-0 gap-0 bg-ivory border-sand rounded-3xl sm:rounded-3xl grid md:grid-cols-2">
         <div className="p-3 md:p-4">
           <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sand">
-            <img data-testid="style-detail-image" src={images[idx]} alt={`${s.name} — imagen ${idx + 1}`} className="w-full h-full object-cover" />
+            <Media key={idx} testid="style-detail-image" slot={`estilo-${s.id}-${idx}`} src={images[idx]} alt={`${s.name} — imagen ${idx + 1}`} lazy={false} className="w-full h-full object-cover" />
             <HeartButton item={{ key: `estilo-${s.id}`, type: "Estilo", name: s.name, img: s.img }} className="absolute top-3 left-3" />
           </div>
           <div className="grid grid-cols-3 gap-2 mt-2">
             {images.map((src, i) => (
               <button key={src} data-testid={`style-detail-thumb-${i}`} onClick={() => setIdx(i)} aria-label={`Ver imagen ${i + 1}`} className={`aspect-square overflow-hidden rounded-xl border-2 transition-colors ${idx === i ? "border-plum" : "border-transparent"}`}>
-                <img src={src} alt="" className="w-full h-full object-cover" />
+                <Media slot={`estilo-${s.id}-${i}`} src={src} className="w-full h-full object-cover" />
               </button>
             ))}
           </div>

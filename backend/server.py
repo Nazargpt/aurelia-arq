@@ -1,7 +1,8 @@
 import asyncio
 from contextlib import suppress
 import hmac
-from fastapi import BackgroundTasks, FastAPI, APIRouter, Depends, Header, File, Form, HTTPException, Query, Response, UploadFile
+import re
+from fastapi import BackgroundTasks, FastAPI, APIRouter, Depends, Header, File, Form, HTTPException, Path as ApiPath, Query, Request, Response, UploadFile
 from starlette.concurrency import run_in_threadpool
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
@@ -42,6 +43,8 @@ INDEXES: dict[str, list[IndexModel]] = {
     "cron_runs": [IndexModel([("run_id", ASCENDING)], name="run_id", unique=True)],
     "blocks": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "testimonials": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
+    "media": [IndexModel([("id", ASCENDING)], name="id", unique=True), IndexModel([("slot", ASCENDING)], name="slot")],
+    "media_chunks": [IndexModel([("upload_id", ASCENDING), ("index", ASCENDING)], name="upload_chunk", unique=True)],
     "moodboards": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "users": [IndexModel([("user_id", ASCENDING)], name="user_id", unique=True)],
 }
@@ -313,6 +316,104 @@ async def remove_photo(photo_id: str, _: dict = Depends(admin_only)):
     if not res.matched_count:
         raise HTTPException(404, "Foto no encontrada")
     return {"ok": True}
+
+
+# ---------- Section media (images / videos the owners replace from the panel) ----------
+MEDIA_TYPES = {**PHOTO_TYPES, "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov"}
+MAX_IMAGE_BYTES = 8 * 1024 * 1024
+MAX_VIDEO_BYTES = 40 * 1024 * 1024
+MAX_CHUNK_BYTES = 4 * 1024 * 1024
+SLOT_RE = r"^[a-z0-9]+(-[a-z0-9]+)*$"
+_media_cache: dict = {}
+
+
+class MediaItem(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    slot: str
+    kind: Literal["image", "video"]
+    created_at: str
+
+
+@api_router.get("/media", response_model=List[MediaItem])
+async def list_media():
+    return await db.media.find({"is_deleted": False}, {"_id": 0}).to_list(500)
+
+
+@api_router.post("/media/{slot}/chunk")
+async def upload_media_chunk(slot: str = ApiPath(pattern=SLOT_RE, max_length=60), file: UploadFile = File(...),
+                             upload_id: str = Form(..., pattern=r"^[a-f0-9]{32}$"), index: int = Form(..., ge=0, le=20),
+                             total: int = Form(..., ge=1, le=20), content_type: str = Form(...),
+                             member: dict = Depends(admin_only)):
+    """Chunked upload (keeps each request small). The last chunk assembles the file and replaces the slot."""
+    ext = MEDIA_TYPES.get(content_type)
+    if not ext:
+        raise HTTPException(415, "Solo se aceptan imágenes JPG, PNG o WEBP y videos MP4, WEBM o MOV.")
+    kind = "video" if content_type.startswith("video/") else "image"
+    limit = MAX_VIDEO_BYTES if kind == "video" else MAX_IMAGE_BYTES
+    data = await file.read()
+    if len(data) > MAX_CHUNK_BYTES or index >= total or total * MAX_CHUNK_BYTES > limit + MAX_CHUNK_BYTES:
+        raise HTTPException(413, f"El archivo supera el máximo de {limit // (1024 * 1024)} MB.")
+    await db.media_chunks.update_one({"upload_id": upload_id, "index": index},
+                                     {"$set": {"data": data, "owner_id": member["user_id"],
+                                               "created_at": datetime.now(timezone.utc)}}, upsert=True)
+    if index < total - 1:
+        return {"done": False}
+    parts = await db.media_chunks.find({"upload_id": upload_id, "owner_id": member["user_id"]}).sort("index", 1).to_list(total)
+    await db.media_chunks.delete_many({"upload_id": upload_id})  # temporary upload pieces only
+    if [p["index"] for p in parts] != list(range(total)):
+        raise HTTPException(400, "La subida quedó incompleta. Probá de nuevo.")
+    blob = b"".join(p["data"] for p in parts)
+    if len(blob) > limit:
+        raise HTTPException(413, f"El archivo supera el máximo de {limit // (1024 * 1024)} MB.")
+    try:
+        result = await run_in_threadpool(put_object, f"{APP_NAME}/media/{uuid.uuid4()}.{ext}", blob, content_type)
+    except Exception as exc:
+        raise _storage_error(exc)
+    await db.media.update_many({"slot": slot, "is_deleted": False}, {"$set": {"is_deleted": True}})
+    record = {"id": uuid.uuid4().hex[:12], "slot": slot, "kind": kind, "storage_path": result["path"],
+              "content_type": content_type, "size": len(blob), "owner_id": member["user_id"], "is_deleted": False,
+              "created_at": datetime.now(timezone.utc).isoformat()}
+    await db.media.insert_one(record.copy())
+    return {"done": True, "item": MediaItem(**record)}
+
+
+@api_router.delete("/media/{slot}")
+async def restore_media(slot: str = ApiPath(pattern=SLOT_RE, max_length=60), _: dict = Depends(admin_only)):
+    """Back to the original image of the slot (soft delete of the replacement)."""
+    res = await db.media.update_many({"slot": slot, "is_deleted": False}, {"$set": {"is_deleted": True}})
+    if not res.modified_count:
+        raise HTTPException(404, "Ese lugar ya usa la imagen original")
+    return {"ok": True}
+
+
+@api_router.get("/media/{media_id}/file")
+async def media_file(media_id: str, request: Request):
+    record = await db.media.find_one({"id": media_id, "is_deleted": False}, {"_id": 0})
+    if not record:
+        raise HTTPException(404, "Archivo no encontrado")
+    data = _media_cache.get(media_id)
+    if data is None:
+        try:
+            data, _ = await run_in_threadpool(get_object, record["storage_path"])
+        except Exception as exc:
+            raise _storage_error(exc)
+        if len(_media_cache) >= 3:  # tiny cache so video range requests do not re-download the object
+            _media_cache.pop(next(iter(_media_cache)))
+        _media_cache[media_id] = data
+    headers = {"Cache-Control": "public, max-age=604800, immutable", "Accept-Ranges": "bytes"}
+    match = re.fullmatch(r"bytes=(\d*)-(\d*)", request.headers.get("range", ""))
+    if match and (match.group(1) or match.group(2)):
+        size = len(data)
+        if match.group(1):
+            start, end = int(match.group(1)), min(int(match.group(2) or size - 1), size - 1)
+        else:
+            start, end = max(size - int(match.group(2)), 0), size - 1
+        if start > end:
+            return Response(status_code=416, headers={"Content-Range": f"bytes */{size}"})
+        headers["Content-Range"] = f"bytes {start}-{end}/{size}"
+        return Response(content=data[start:end + 1], status_code=206, media_type=record["content_type"], headers=headers)
+    return Response(content=data, media_type=record["content_type"], headers=headers)
 
 
 # ---------- Shared moodboards ----------

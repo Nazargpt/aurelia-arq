@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { EVENTS, STYLES } from "./content";
 import { SectionHead, scrollToId } from "./motion";
 import { HeartButton } from "./favorites";
+import { Media as SlotMedia, useMedia } from "./media";
 import { usePhotos } from "./photos";
 
 const pickEvent = (name) => {
@@ -39,16 +40,19 @@ const Detail = ({ ev }) => (
 // Concept image plus the real photos uploaded for this event type; thumbnails switch the main image.
 const Media = ({ ev, photos, prefix, corner }) => {
   const [sel, setSel] = useState(null);
+  const own = !!useMedia()[`evento-${ev.id}`];
   const real = photos.find((p) => p.key === sel);
   const shown = real
     ? { key: real.key, type: "Foto", name: real.title, img: real.img, label: `Foto real · ${real.title}` }
-    : { key: `evento-${ev.id}`, type: "Evento", name: ev.name, img: ev.img, label: "Concepto · IA" };
+    : { key: `evento-${ev.id}`, type: "Evento", name: ev.name, img: ev.img, label: own ? "Nuestro trabajo" : "Concepto · IA" };
   const thumb = (on) => `shrink-0 w-16 h-16 overflow-hidden border-2 transition-colors duration-300 ${on ? "border-champagne" : "border-transparent opacity-80 hover:opacity-100"}`;
   return (
     <div>
       <div className="aspect-[3/4] overflow-hidden rounded-3xl bg-ink relative">
         <AnimatePresence mode="popLayout">
-          <motion.img key={shown.key} data-testid={`${prefix}-image-${ev.id}`} src={shown.img} alt={real ? real.title : `Decoración para ${ev.name}`} initial={{ opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0 w-full h-full object-cover" />
+          <motion.div key={shown.key} initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0">
+            <SlotMedia testid={`${prefix}-image-${ev.id}`} slot={real ? undefined : `evento-${ev.id}`} src={shown.img} alt={real ? real.title : `Decoración para ${ev.name}`} className="w-full h-full object-cover" />
+          </motion.div>
         </AnimatePresence>
         <HeartButton item={{ key: shown.key, type: shown.type, name: shown.name, img: shown.img }} className="absolute top-3 right-3" />
         {corner && <span className="absolute top-4 left-4 font-mono-x text-xs text-white">{corner}</span>}

@@ -3,31 +3,30 @@
 @tailwind utilities;
 
 :root {
-  --c-ivory: 248 250 252;
-  --c-cream: 238 242 247;
-  --c-sand: 226 232 240;
-  --c-taupe: 100 116 139;
-  --c-ink: 15 23 42;
-  --c-plum: 15 23 42;
-  --c-ocean: 37 99 235;
-  --c-sage: 37 99 235;
-  --c-gold: 37 99 235;
-  --c-champagne: 191 219 254;
+  --c-ivory: 246 241 233;
+  --c-cream: 230 217 198;
+  --c-sand: 201 172 144;
+  --c-taupe: 132 110 87;
+  --c-ink: 36 20 22;
+  --c-plum: 74 30 36;
+  --c-ocean: 75 99 101;
+  --c-sage: 85 85 61;
+  --c-gold: 168 132 92;
+  --c-champagne: 230 217 198;
 }
 
-/* One colour palette per section: each class re-maps the shared tokens. */
-.pal-nav { --c-ivory: 15 23 42; --c-ink: 248 250 252; --c-plum: 248 250 252; --c-ocean: 56 189 248; --c-taupe: 148 163 184; --c-sand: 51 65 85; }
-.pal-ribbon { --c-plum: 37 99 235; --c-champagne: 255 255 255; --c-gold: 147 197 253; }
-.pal-events { --c-plum: 255 251 235; --c-ivory: 28 25 23; --c-champagne: 194 65 12; --c-ink: 28 25 23; }
-.pal-services { --c-ivory: 15 23 42; --c-plum: 241 245 249; --c-ink: 241 245 249; --c-taupe: 148 163 184; --c-cream: 30 41 59; --c-sand: 51 65 85; --c-champagne: 52 211 153; --c-ocean: 16 185 129; --c-sage: 56 189 248; --c-gold: 16 185 129; }
-.pal-catalog { --c-ivory: 250 245 255; --c-plum: 46 16 101; --c-ink: 46 16 101; --c-taupe: 109 91 168; --c-sand: 233 213 255; --c-cream: 243 232 255; --c-ocean: 124 58 237; --c-gold: 124 58 237; --c-champagne: 221 214 254; }
-.pal-palettes { --c-cream: 24 24 27; --c-plum: 250 250 250; --c-ink: 250 250 250; --c-taupe: 161 161 170; --c-gold: 244 63 94; --c-sand: 63 63 70; }
-.pal-gallery { --c-ocean: 240 253 250; --c-ivory: 4 47 46; --c-champagne: 15 118 110; --c-plum: 240 253 250; --c-ink: 4 47 46; }
-.pal-testimonials { --c-cream: 254 242 242; --c-plum: 69 10 10; --c-ink: 69 10 10; --c-taupe: 159 18 57; --c-gold: 225 29 72; --c-sand: 254 205 211; }
-.pal-studio { --c-ivory: 217 249 157; --c-plum: 26 46 5; --c-ink: 26 46 5; --c-taupe: 63 98 18; --c-gold: 77 124 15; --c-sand: 163 214 92; --c-cream: 236 252 203; }
-.pal-coverage { --c-sage: 30 27 75; --c-ivory: 238 242 255; --c-champagne: 129 140 248; }
-.pal-quote { --c-ivory: 254 249 195; --c-plum: 28 25 23; --c-ink: 28 25 23; --c-taupe: 87 83 78; --c-sand: 217 201 106; --c-ocean: 22 163 74; --c-gold: 161 98 7; --c-champagne: 253 230 138; --c-cream: 254 240 138; }
-.pal-footer { --c-ink: 9 9 11; --c-ivory: 250 250 250; --c-champagne: 56 189 248; --c-sand: 161 161 170; }
+/* Reference palette (sage, sand, ocean, plum, taupe, cream): one combination per section. */
+.pal-ribbon { --c-gold: 201 172 144; }
+.pal-events { --c-plum: 217 196 172; --c-ivory: 61 22 24; --c-champagne: 74 30 36; --c-ink: 61 22 24; }
+.pal-services { --c-ivory: 237 227 212; --c-cream: 246 241 233; }
+.pal-catalog { --c-gold: 75 99 101; }
+.pal-palettes { --c-cream: 132 110 87; --c-plum: 246 241 233; --c-ink: 246 241 233; --c-taupe: 230 217 198; --c-gold: 230 217 198; --c-sand: 163 144 119; }
+.pal-gallery { --c-champagne: 230 217 198; }
+.pal-testimonials { --c-cream: 85 85 61; --c-plum: 246 241 233; --c-ink: 246 241 233; --c-taupe: 217 196 172; --c-gold: 201 172 144; --c-sand: 119 119 92; }
+.pal-studio { --c-gold: 85 85 61; --c-taupe: 85 85 61; }
+.pal-coverage { --c-sage: 74 30 36; --c-champagne: 201 172 144; }
+.pal-quote { --c-ivory: 230 217 198; --c-sand: 179 154 126; --c-cream: 246 241 233; --c-taupe: 107 88 70; --c-champagne: 246 241 233; }
+.pal-footer { --c-ink: 36 20 22; --c-champagne: 201 172 144; --c-sand: 181 165 147; }
 
 html { -webkit-text-size-adjust: 100%; }
 html.lenis, html.lenis body { height: auto; }
@@ -42,9 +41,9 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-::selection { background: #2563EB; color: #fff; }
+::selection { background: #4A1E24; color: #F6F1E9; }
 
-.font-display { font-family: "Outfit", sans-serif; font-weight: 700; letter-spacing: -0.025em; }
+.font-display { font-family: "Outfit", sans-serif; font-weight: 400; letter-spacing: -0.03em; }
 .font-mono-x { font-family: "JetBrains Mono", monospace; }
 
 .eyebrow {
@@ -70,26 +69,26 @@ body {
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 222 47% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 222 47% 11%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 214 32% 91%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 40%;
-    --accent: 221 83% 53%;
-    --accent-foreground: 0 0% 100%;
+    --background: 37 42% 94%;
+    --foreground: 353 29% 11%;
+    --card: 37 42% 97%;
+    --card-foreground: 353 29% 11%;
+    --popover: 37 42% 97%;
+    --popover-foreground: 353 29% 11%;
+    --primary: 352 42% 20%;
+    --primary-foreground: 37 42% 94%;
+    --secondary: 36 39% 84%;
+    --secondary-foreground: 353 29% 11%;
+    --muted: 36 39% 90%;
+    --muted-foreground: 31 21% 34%;
+    --accent: 185 15% 35%;
+    --accent-foreground: 37 42% 94%;
     --destructive: 0 60% 40%;
     --destructive-foreground: 0 0% 98%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 221 83% 53%;
-    --radius: 0.75rem;
+    --border: 36 30% 82%;
+    --input: 36 30% 82%;
+    --ring: 352 42% 20%;
+    --radius: 0.5rem;
   }
 }
 

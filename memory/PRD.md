@@ -73,6 +73,14 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 ## Implemented (2026-12-26, iteración 12)
 - Catálogo: 2 estilos nuevos con ficha completa e imágenes IA (3 c/u): "Fiesta temática infantil" (id infantil) y "Civil al aire libre" (id civil). Total 10 estilos.
 
+## Implemented (2026-12-26, iteración 13) — Rediseño minimalista con la paleta de referencia + medios editables
+- Estilo: minimalista, tipografía Outfit liviana (300/400), mucho aire. Colores tomados de las dos imágenes adjuntas por la usuaria (Sage #55553D, Sand #C9AC90, Ocean #4B6365, Plum #4A1E24, Taupe #846E57, Cream #E6D9C6, marfil #F6F1E9), combinados por sección con las clases `.pal-*` de index.css: portada marfil+plum, cinta plum, eventos sand, servicios crema, catálogo marfil+ocean, paletas taupe, galería ocean, opiniones sage, estudio marfil+sage, cobertura plum, presupuesto cream, pie casi negro.
+- Hero nuevo: titular grande liviano + imagen/video panorámico con parallax. Isotipo circular plum "g&j".
+- Medios editables: pestaña "Imágenes del sitio" en /admin (admin/MediaManager.jsx) con 54 lugares (portada, 10 eventos, 4 servicios, 30 del catálogo, 8 de galería, cobertura). Acepta JPG/PNG/WEBP (se comprimen) y MP4/WEBM/MOV hasta 40 MB, subida por partes de 3 MB con progreso; "Original" restaura. Los videos se reproducen en silencio y en bucle.
+- API: GET /api/media (público), POST /api/media/{slot}/chunk y DELETE /api/media/{slot} (admin, baja lógica), GET /api/media/{id}/file con soporte Range. Front: site/media.jsx (useMedia, <Media/>, MEDIA_SLOTS).
+- Tests: backend/tests (8 passed). Panel no probado con sesión real.
+- Nota: las 6 paletas que se ofrecen al cliente (celeste, durazno, lima…) siguen siendo las vivas de la iteración 11; contrastan con el sitio. design_guidelines.json quedó desactualizado respecto de este estilo.
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.

@@ -5,13 +5,13 @@ import { esES } from "@clerk/localizations";
 
 const appearance = {
   variables: {
-    colorPrimary: "#2563EB",
-    colorPrimaryForeground: "#F8FAFC",
-    colorBackground: "#F8FAFC",
-    colorForeground: "#0F172A",
+    colorPrimary: "#4A1E24",
+    colorPrimaryForeground: "#F6F1E9",
+    colorBackground: "#F6F1E9",
+    colorForeground: "#241416",
     colorInput: "#FFFFFF",
-    colorInputForeground: "#0F172A",
-    colorBorder: "#E2E8F0",
+    colorInputForeground: "#241416",
+    colorBorder: "#E6D9C6",
     fontFamily: "'Plus Jakarta Sans', sans-serif",
     borderRadius: "12px",
   },
