@@ -25,7 +25,7 @@ export const Hero = () => {
     <section id="inicio" ref={ref} data-testid="hero-section" className="bg-ivory pt-[120px] md:pt-[150px]">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
         <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.12, delayChildren: 0.5 } } }} className="grid lg:grid-cols-12 gap-x-8 gap-y-10 items-end">
-          <h1 data-testid="hero-title" className="lg:col-span-8 font-display !font-light text-plum text-[3.2rem] sm:text-7xl lg:text-[6.5rem] xl:text-[7.5rem] leading-[0.95]">
+          <h1 data-testid="hero-title" className="lg:col-span-8 font-display !font-light !tracking-[0.08em] text-plum text-[2rem] sm:text-6xl lg:text-[4.6rem] xl:text-[5.4rem] !leading-[1.1]">
             <Line i={0}><T k="hero.titulo1" /></Line>
             <Line i={1} className="text-taupe"><T k="hero.titulo2" /></Line>
           </h1>

@@ -35,7 +35,7 @@ export const Reveal = ({ children, delay = 0, className = "", y = 20 }) => (
 export const SectionHead = ({ eyebrow, title, light = false, testid }) => (
   <Reveal className="mb-12 md:mb-16 max-w-3xl">
     <p className={`eyebrow mb-5 ${light ? "text-champagne" : "text-taupe"}`}>{eyebrow}</p>
-    <h2 data-testid={testid} className={`font-display text-3xl sm:text-4xl lg:text-5xl leading-[1.08] ${light ? "text-ivory" : "text-plum"}`}>
+    <h2 data-testid={testid} className={`font-display text-2xl sm:text-3xl lg:text-[2.6rem] !leading-[1.25] ${light ? "text-ivory" : "text-plum"}`}>
       {title}
     </h2>
   </Reveal>

@@ -87,6 +87,10 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - Paletas acordes: PALETTES ahora son 6 combinaciones en los tonos del sitio (ids sage, sand, ocean, plum, taupe, ivory); estilos re-mapeados; sección Paletas con fondo oscuro para que todas resalten.
 - Tests: backend/tests (9 passed). Panel no probado con sesión real.
 
+## Implemented (2026-12-26, iteración 15) — Tipografía de la referencia
+- Todo el sitio (y panel / login) en Cormorant Garamond, la serif de alto contraste más cercana a la de las imágenes de paleta adjuntas (SAGE / SAND / OCEAN / PLUM / IVORY en mayúsculas espaciadas). Títulos (.font-display): mayúsculas, peso 400, tracking 0.14em. Rótulos, menú y botones (.eyebrow): mayúsculas 600, tracking 0.24em. Texto corrido: peso 500 con font-size-adjust 0.46 y números alineados. Se quitaron Outfit, Plus Jakarta Sans y JetBrains Mono. Isotipo "G&J" en la misma serif.
+- Se mantiene el layout minimalista y las paletas por sección de la iteración 13.
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.

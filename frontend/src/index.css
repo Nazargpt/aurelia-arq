@@ -36,22 +36,27 @@ body {
   margin: 0;
   background: rgb(var(--c-ivory));
   color: rgb(var(--c-ink));
-  font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 500;
+  /* The serif has a small x-height: render running text a bit larger without touching the layout. */
+  font-size-adjust: 0.46;
+  font-variant-numeric: lining-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection { background: #4A1E24; color: #F6F1E9; }
 
-.font-display { font-family: "Outfit", sans-serif; font-weight: 400; letter-spacing: -0.03em; }
-.font-mono-x { font-family: "JetBrains Mono", monospace; }
+.font-display { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase; font-size-adjust: none; }
+.font-mono-x { font-family: "Cormorant Garamond", Georgia, serif; font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0.08em; }
 
 .eyebrow {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
+  font-size-adjust: none;
 }
 
 

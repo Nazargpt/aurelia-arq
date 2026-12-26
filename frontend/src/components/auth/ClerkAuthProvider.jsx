@@ -12,7 +12,7 @@ const appearance = {
     colorInput: "#FFFFFF",
     colorInputForeground: "#241416",
     colorBorder: "#E6D9C6",
-    fontFamily: "'Plus Jakarta Sans', sans-serif",
+    fontFamily: "'Cormorant Garamond', Georgia, serif",
     borderRadius: "12px",
   },
 };
