@@ -17,12 +17,13 @@ const waClient = (phone) => {
   return `https://wa.me/${digits.startsWith("54") ? digits : `549${digits}`}`;
 };
 
-export const QuoteCard = ({ quote: x, onUpdate }) => {
+export const QuoteCard = ({ quote: x, onUpdate, resolve }) => {
   const [notes, setNotes] = useState(x.notes || "");
   const save = async (changes, msg) => {
     try { await onUpdate(x.id, changes); toast.success(msg); } catch { toast.error("No se pudo guardar"); }
   };
   const svc = (x.services || []).map((id) => SERVICES.find((s) => s.id === id)?.title || id).join(" · ");
+  const mood = resolve(x.moodboard || []);
   const pal = PALETTES.find((p) => p.id === x.palette);
 
   return (
@@ -39,6 +40,20 @@ export const QuoteCard = ({ quote: x, onUpdate }) => {
         {x.style && <p data-testid={`quote-style-${x.id}`} className="text-sm text-ink/70 mt-2">Estilo {STYLES.find((s) => s.id === x.style)?.name || x.style}</p>}
         {pal && <p className="text-sm text-ink/70 mt-2 flex items-center gap-2"><span className="w-4 h-4 rounded-full inline-block" style={{ background: pal.hex }} />Paleta {pal.name}</p>}
         {x.message && <p className="text-sm text-ink/80 mt-3 italic">“{x.message}”</p>}
+        {mood.length > 0 && (
+          <div data-testid={`quote-moodboard-${x.id}`} className="mt-5">
+            <p className="eyebrow !text-[0.62rem] text-taupe mb-2">Moodboard del cliente · {mood.length}</p>
+            <ul className="flex gap-3 overflow-x-auto pb-1">
+              {mood.map((m) => (
+                <li key={m.key} className="shrink-0 w-24">
+                  <a href={m.img} target="_blank" rel="noreferrer" className="block aspect-[4/5] overflow-hidden bg-sand"><img src={m.img} alt={m.name} loading="lazy" className="w-full h-full object-cover" /></a>
+                  <span className="block text-[0.7rem] text-taupe mt-1">{m.type}</span>
+                  <span className="block text-xs text-plum leading-tight">{m.name}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <p className="text-sm text-ink/70 mt-3">{x.phone}{x.email ? ` · ${x.email}` : ""}</p>
       </div>
       <div className="lg:col-span-5 flex flex-col gap-3">

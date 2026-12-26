@@ -36,6 +36,11 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - Fotos por evento: en "Tipos de evento" las fotos reales cuya categoría coincide con el evento aparecen como miniaturas junto a la imagen de concepto (etiquetas "Concepto · IA" / "Foto real"); contador por evento en la lista. Hook compartido site/photos.js.
 - Tests: backend/tests/test_moodboards.py, test_photos.py (2 passed).
 
+## Implemented (2026-12-26, iteración 5)
+- Moodboard en panel: el formulario adjunta las claves del moodboard al pedido (`moodboard` en Quote, validadas); QuoteCard muestra miniaturas con tipo y nombre (resolver compartido site/catalog.js).
+- Opiniones: pestaña "Opiniones" en /admin (alta y baja lógica); sección pública "Opiniones" visible solo si hay al menos una. API: GET /api/testimonials (público), POST y DELETE (admin).
+- Tests: backend/tests (3 passed). Pantallas del panel verificadas con una vista temporal sin sesión (ya eliminada); login real pendiente de ADMIN_EMAIL.
+
 ## Backlog
 - P0: definir ADMIN_EMAIL (emails de Guada y Juli) para habilitar el panel.
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.

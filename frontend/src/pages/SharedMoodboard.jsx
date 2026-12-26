@@ -1,18 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import axios from "axios";
 import { toast } from "sonner";
 import { Wordmark } from "../site/Brand";
-import { EVENTS, OWNERS, STYLES } from "../site/content";
-import { REFERENCE } from "../site/Gallery";
+import { useCatalog } from "../site/catalog";
+import { OWNERS } from "../site/content";
 import { addMood } from "../site/moodboard";
-import { usePhotos } from "../site/photos";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 export default function SharedMoodboard() {
   const { id } = useParams();
-  const photos = usePhotos();
+  const resolve = useCatalog();
   const [keys, setKeys] = useState(null);
   const [missing, setMissing] = useState(false);
 
@@ -20,14 +19,7 @@ export default function SharedMoodboard() {
     axios.get(`${API}/moodboards/${id}`).then((res) => setKeys(res.data?.keys ?? [])).catch(() => setMissing(true));
   }, [id]);
 
-  const items = useMemo(() => {
-    const catalog = [
-      ...STYLES.map((s) => ({ key: `estilo-${s.id}`, type: "Estilo", name: s.name, img: s.img })),
-      ...EVENTS.map((e) => ({ key: `evento-${e.id}`, type: "Evento", name: e.name, img: e.img })),
-      ...[...REFERENCE, ...photos].map((g) => ({ key: g.key, type: "Foto", name: g.title, img: g.img })),
-    ];
-    return (keys || []).map((k) => catalog.find((c) => c.key === k)).filter(Boolean);
-  }, [keys, photos]);
+  const items = resolve(keys || []);
 
   const wa = (o) => `https://wa.me/${o.phone}?text=${encodeURIComponent([
     `¡Hola ${o.short}! Quiero pedir presupuesto con las ideas de este moodboard:`,

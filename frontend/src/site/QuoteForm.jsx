@@ -5,6 +5,7 @@ import { Check, Loader2 } from "lucide-react";
 import { EVENT_TYPES, OWNERS, PALETTES, SERVICES, STYLES, ZONES } from "./content";
 import { SectionHead } from "./motion";
 import { QuoteSuccess } from "./QuoteSuccess";
+import { useMoodboard } from "./moodboard";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const EMPTY = { name: "", phone: "", email: "", event_type: "", event_date: "", guests: "", zone: "", services: [], palette: "", style: "", message: "", responsable: "guada" };
@@ -25,6 +26,7 @@ export const buildWhatsApp = (q) => {
     sty && `• Estilo: ${sty}`,
     pal && `• Paleta: ${pal}`,
     q.message && `• Ideas: ${q.message}`,
+    q.moodboard?.length > 0 && `• Moodboard: ${q.moodboard.length} ${q.moodboard.length === 1 ? "idea guardada" : "ideas guardadas"} (las ven en el panel)`,
     q.id && `Ref: #${q.id}`,
   ].filter(Boolean);
   return `https://wa.me/${o.phone}?text=${encodeURIComponent(lines.join("\n"))}`;
@@ -42,6 +44,7 @@ export const QuoteForm = () => {
   const [f, setF] = useState(EMPTY);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(null);
+  const mood = useMoodboard();
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
   const toggle = (id) => set("services", f.services.includes(id) ? f.services.filter((x) => x !== id) : [...f.services, id]);
 
@@ -56,7 +59,7 @@ export const QuoteForm = () => {
     e.preventDefault();
     if (!f.name || !f.phone || !f.event_type || !f.zone) return toast.error("Completá nombre, teléfono, tipo de evento y zona.");
     setSending(true);
-    const payload = { ...f, guests: f.guests ? Number(f.guests) : null };
+    const payload = { ...f, guests: f.guests ? Number(f.guests) : null, moodboard: mood.map((x) => x.key) };
     let saved = payload;
     try {
       saved = (await axios.post(`${API}/quotes`, payload)).data ?? payload;
@@ -105,6 +108,7 @@ export const QuoteForm = () => {
                 </button>))}</div></div>
               <label className="block"><Label>Ideas, lugar, referencias</Label><textarea data-testid="quote-message" rows={3} className={`${field} resize-none`} value={f.message} onChange={(e) => set("message", e.target.value)} placeholder="Contanos lo que imaginás" /></label>
               <div><Label>¿Con quién querés hablar?</Label><div className="flex flex-wrap gap-2">{Object.values(OWNERS).map((o) => <Chip key={o.key} testid={`quote-owner-${o.key}`} on={f.responsable === o.key} onClick={() => set("responsable", o.key)}>{o.name}</Chip>)}</div></div>
+              {mood.length > 0 && <p data-testid="quote-moodboard-note" className="text-sm text-ink/75">Tu moodboard ({mood.length} {mood.length === 1 ? "idea" : "ideas"}) se adjunta al pedido para que Guada y Juli lo vean.</p>}
               <button data-testid="quote-submit-btn" disabled={sending} className="w-full sm:w-auto inline-flex justify-center items-center gap-3 bg-plum text-ivory eyebrow px-10 py-5 rounded-full hover:bg-ocean transition-colors duration-500 disabled:opacity-60">
                 {sending && <Loader2 size={16} className="animate-spin" />} Enviar por WhatsApp
               </button>

@@ -6,6 +6,7 @@ import { EventTypes } from "../site/EventTypes";
 import { StyleCatalog } from "../site/StyleCatalog";
 import { Palettes } from "../site/Palettes";
 import { Gallery } from "../site/Gallery";
+import { Testimonials } from "../site/Testimonials";
 import { Studio } from "../site/Studio";
 import { Coverage } from "../site/Coverage";
 import { QuoteForm } from "../site/QuoteForm";
@@ -25,6 +26,7 @@ export default function Home() {
       <StyleCatalog />
       <Palettes />
       <Gallery />
+      <Testimonials />
       <Studio />
       <Coverage />
       <QuoteForm />

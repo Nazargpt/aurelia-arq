@@ -36,6 +36,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("created_at", DESCENDING)], name="created_desc"),
     ],
     "photos": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
+    "testimonials": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "moodboards": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "users": [IndexModel([("user_id", ASCENDING)], name="user_id", unique=True)],
 }
@@ -97,6 +98,15 @@ def require_role(*roles: str):
 
 admin_only = require_role("admin")
 
+MOOD_PREFIXES = ("estilo-", "evento-", "ref-", "foto-")
+
+
+def check_mood_keys(keys: List[str]) -> None:
+    # Only catalogue keys are stored; the site resolves them to its own images and names.
+    if any(not (0 < len(k) <= 140) or not k.startswith(MOOD_PREFIXES) for k in keys):
+        raise HTTPException(422, "Moodboard inválido")
+
+
 # ---------- Quotes ----------
 STATUSES = ["nuevo", "en_contacto", "presupuesto_enviado", "senado", "realizado", "descartado"]
 
@@ -112,6 +122,7 @@ class QuoteCreate(BaseModel):
     services: List[str] = Field(default_factory=list, max_length=20)
     palette: Optional[str] = Field(default="", max_length=40)
     style: Optional[str] = Field(default="", max_length=40)
+    moodboard: List[str] = Field(default_factory=list, max_length=60)
     message: Optional[str] = Field(default="", max_length=2000)
     responsable: Literal["guada", "juli"]
 
@@ -136,6 +147,7 @@ async def root():
 
 @api_router.post("/quotes", response_model=Quote)
 async def create_quote(payload: QuoteCreate):
+    check_mood_keys(payload.moodboard)
     quote = Quote(**payload.model_dump())
     await db.quotes.insert_one(quote.model_dump())
     return quote
@@ -237,7 +249,6 @@ async def remove_photo(photo_id: str, _: dict = Depends(admin_only)):
 
 # ---------- Shared moodboards ----------
 class MoodboardCreate(BaseModel):
-    # Only catalogue keys are stored; the site resolves them to its own images and names.
     keys: List[str] = Field(min_length=1, max_length=60)
 
 
@@ -249,8 +260,7 @@ class Moodboard(MoodboardCreate):
 
 @api_router.post("/moodboards", response_model=Moodboard)
 async def create_moodboard(payload: MoodboardCreate):
-    if any(not (0 < len(k) <= 140) or not k.startswith(("estilo-", "evento-", "ref-", "foto-")) for k in payload.keys):
-        raise HTTPException(422, "Moodboard inválido")
+    check_mood_keys(payload.keys)
     board = Moodboard(keys=list(dict.fromkeys(payload.keys)))
     await db.moodboards.insert_one(board.model_dump())
     return board
@@ -262,6 +272,39 @@ async def get_moodboard(board_id: str):
     if not doc:
         raise HTTPException(404, "Moodboard no encontrado")
     return doc
+
+
+# ---------- Testimonials ----------
+class TestimonialCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    event: str = Field(min_length=2, max_length=80)
+    text: str = Field(min_length=10, max_length=600)
+
+
+class Testimonial(TestimonialCreate):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: uuid.uuid4().hex[:10])
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+
+@api_router.get("/testimonials", response_model=List[Testimonial])
+async def list_testimonials():
+    return await db.testimonials.find({"is_deleted": False}, {"_id": 0}).sort("created_at", -1).to_list(200)
+
+
+@api_router.post("/testimonials", response_model=Testimonial)
+async def create_testimonial(payload: TestimonialCreate, _: dict = Depends(admin_only)):
+    item = Testimonial(**{k: v.strip() for k, v in payload.model_dump().items()})
+    await db.testimonials.insert_one({**item.model_dump(), "is_deleted": False})
+    return item
+
+
+@api_router.delete("/testimonials/{item_id}")
+async def remove_testimonial(item_id: str, _: dict = Depends(admin_only)):
+    res = await db.testimonials.update_one({"id": item_id, "is_deleted": False}, {"$set": {"is_deleted": True}})
+    if not res.matched_count:
+        raise HTTPException(404, "Opinión no encontrada")
+    return {"ok": True}
 
 
 app.include_router(api_router)
