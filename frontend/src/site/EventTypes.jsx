@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { EVENTS, STYLES } from "./content";
+import { T } from "./texts";
 import { SectionHead, scrollToId } from "./motion";
 import { HeartButton } from "./favorites";
 import { Media as SlotMedia, useMedia } from "./media";
@@ -86,8 +87,8 @@ export const EventTypes = () => {
     <section id="eventos" data-testid="events-section" className="pal-events bg-plum text-ivory py-24 md:py-36 relative">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-10 relative">
         <div className="grid lg:grid-cols-12 gap-8 items-end">
-          <div className="lg:col-span-8"><SectionHead light eyebrow="Tipos de evento · 01—10" title="Una idea distinta para cada celebración" testid="events-title" /></div>
-          <p className="lg:col-span-4 text-ivory/80 leading-relaxed mb-12 md:mb-16">Elegí tu evento y mirá cómo lo imaginamos. Las imágenes de concepto están creadas con IA; cuando hay fotos reales de nuestros eventos, las ves al lado.</p>
+          <div className="lg:col-span-8"><SectionHead light eyebrow={<T k="eventos.rotulo" />} title={<T k="eventos.titulo" />} testid="events-title" /></div>
+          <p className="lg:col-span-4 text-ivory/80 leading-relaxed mb-12 md:mb-16"><T k="eventos.texto" /></p>
         </div>
 
         <div className="hidden lg:grid grid-cols-12 gap-14">

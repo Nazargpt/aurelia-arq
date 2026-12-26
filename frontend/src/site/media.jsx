@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import axios from "axios";
+import { Volume2, X } from "lucide-react";
 import { EVENTS, GALLERY, IMG, SERVICES, STYLES } from "./content";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -30,11 +32,40 @@ export const useMedia = () => {
   return media;
 };
 
+// Full-screen player with sound and controls for a video uploaded from the panel.
+const VideoLightbox = ({ url, label, onClose }) => {
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    window.__lenis?.stop();
+    return () => { window.removeEventListener("keydown", onKey); window.__lenis?.start(); };
+  }, [onClose]);
+  return createPortal(
+    <div data-testid="video-lightbox" role="dialog" aria-modal="true" aria-label={label || "Video"} onClick={onClose} className="fixed inset-0 z-[200] bg-black/90 flex items-center justify-center p-4 sm:p-10">
+      <button data-testid="video-lightbox-close" autoFocus onClick={onClose} aria-label="Cerrar video" className="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/30 transition-colors"><X size={20} /></button>
+      <video data-testid="video-lightbox-player" src={url} controls autoPlay playsInline onClick={(e) => e.stopPropagation()} className="max-w-full max-h-full rounded-xl bg-black" />
+    </div>,
+    document.body,
+  );
+};
+
 // Shows the slot's replacement (image or silent looping video) or the original image.
-export const Media = ({ slot, src, alt = "", className = "", testid, lazy = true }) => {
+// Videos get a button to watch them large and with sound; `expand={false}` hides it (thumbnails).
+export const Media = ({ slot, src, alt = "", className = "", testid, lazy = true, expand = true, expandClassName = "right-3 bottom-3" }) => {
   const item = useMedia()[slot];
+  const [open, setOpen] = useState(false);
   if (item?.kind === "video") {
-    return <video data-testid={testid} key={item.url} src={item.url} aria-label={alt} autoPlay muted loop playsInline preload="metadata" className={className} />;
+    return (
+      <>
+        <video data-testid={testid} key={item.url} src={item.url} aria-label={alt} autoPlay muted loop playsInline preload="metadata" className={className} />
+        {expand && (
+          <button type="button" data-testid={`media-expand-${slot}`} onClick={(e) => { e.stopPropagation(); setOpen(true); }} aria-label="Ver el video en grande y con sonido" className={`absolute ${expandClassName} z-20 inline-flex items-center gap-2 eyebrow !text-[0.6rem] bg-black/60 backdrop-blur-md text-white px-3 py-2 rounded-full hover:bg-black/85 transition-colors`}>
+            <Volume2 size={13} /> Ver con sonido
+          </button>
+        )}
+        {open && <VideoLightbox url={item.url} label={alt} onClose={() => setOpen(false)} />}
+      </>
+    );
   }
   return <img data-testid={testid} src={item?.url || src} alt={alt} loading={lazy ? "lazy" : undefined} className={className} />;
 };

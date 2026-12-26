@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { GALLERY } from "./content";
+import { T } from "./texts";
 import { SectionHead } from "./motion";
 import { HeartButton } from "./favorites";
 import { Media } from "./media";
@@ -21,7 +22,7 @@ export const Gallery = () => {
   return (
     <section id="atmosferas" data-testid="gallery-section" className="pal-gallery bg-ocean text-ivory py-24 md:py-36">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
-        <SectionHead light eyebrow={isReal ? "Nuestros eventos" : "Atmósferas de referencia"} title={isReal ? "Espacios que proyectamos" : "Espacios que nos inspiran"} testid="gallery-title" />
+        <SectionHead light eyebrow={<T k={isReal ? "galeria.rotuloreal" : "galeria.rotulo"} />} title={<T k={isReal ? "galeria.tituloreal" : "galeria.titulo"} />} testid="gallery-title" />
         <div className="flex flex-wrap gap-2 mb-10">
           {cats.map((c) => (
             <button key={c} data-testid={`gallery-filter-${c.toLowerCase()}`} onClick={() => setCat(c)} className={`eyebrow px-5 py-2.5 rounded-full border transition-colors duration-300 ${active === c ? "bg-champagne text-plum border-champagne" : "border-ivory/30 text-ivory/85 hover:border-ivory"}`}>{c}</button>

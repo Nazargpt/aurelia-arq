@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { SERVICES } from "./content";
 import { Media } from "./media";
+import { T } from "./texts";
 import { SectionHead } from "./motion";
 
 const TONES = {
@@ -39,8 +40,8 @@ const Card = ({ s, i }) => {
 export const Services = () => (
   <section id="servicios" data-testid="services-section" className="pal-services bg-ivory text-ink"><div className="max-w-[1440px] mx-auto px-5 sm:px-10 py-24 md:py-36">
     <div className="grid lg:grid-cols-12 gap-8 items-end">
-      <div className="lg:col-span-8"><SectionHead eyebrow="Servicios · 01—09" title="Todo lo que un evento necesita, proyectado" testid="services-title" /></div>
-      <p className="lg:col-span-4 text-ink/75 leading-relaxed mb-12 md:mb-16">Contratá un servicio puntual o la producción completa. Cada propuesta se arma a medida del lugar, la fecha y la cantidad de invitados.</p>
+      <div className="lg:col-span-8"><SectionHead eyebrow={<T k="servicios.rotulo" />} title={<T k="servicios.titulo" />} testid="services-title" /></div>
+      <p className="lg:col-span-4 text-ink/75 leading-relaxed mb-12 md:mb-16"><T k="servicios.texto" /></p>
     </div>
     <div className="grid grid-cols-1 md:grid-cols-6 md:auto-rows-[280px] gap-3">
       {SERVICES.map((s, i) => <Card key={s.id} s={s} i={i} />)}

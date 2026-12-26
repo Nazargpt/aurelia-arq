@@ -3,6 +3,7 @@ import axios from "axios";
 import { toast } from "sonner";
 import { Check, Loader2 } from "lucide-react";
 import { EVENT_TYPES, OWNERS, PALETTES, SERVICES, STYLES, ZONES } from "./content";
+import { T } from "./texts";
 import { SectionHead } from "./motion";
 import { QuoteSuccess } from "./QuoteSuccess";
 import { useMoodboard } from "./favorites";
@@ -93,8 +94,8 @@ export const QuoteForm = () => {
     <section id="presupuesto" data-testid="quote-section" className="pal-quote bg-ivory text-ink"><div className="max-w-[1440px] mx-auto px-5 sm:px-10 py-24 md:py-36">
       <div className="grid lg:grid-cols-12 gap-14">
         <div className="lg:col-span-4">
-          <SectionHead eyebrow="Presupuesto" title="Contanos tu evento" testid="quote-title" />
-          <p className="text-ink/75 leading-relaxed">Completá el formulario y se abre WhatsApp con tu pedido listo para enviar. Respondemos con una propuesta a medida.</p>
+          <SectionHead eyebrow={<T k="presupuesto.rotulo" />} title={<T k="presupuesto.titulo" />} testid="quote-title" />
+          <p className="text-ink/75 leading-relaxed"><T k="presupuesto.texto" /></p>
           <div className="mt-10 space-y-4">
             {Object.values(OWNERS).map((o) => (
               <a key={o.key} data-testid={`direct-wa-${o.key}`} href={`https://wa.me/${o.phone}`} target="_blank" rel="noreferrer" className="flex justify-between border-b border-sand pb-3 group">

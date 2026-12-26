@@ -24,7 +24,7 @@ export const StyleDetail = ({ style: s, onClose, onPick }) => {
           <div className="grid grid-cols-3 gap-2 mt-2">
             {images.map((src, i) => (
               <button key={src} data-testid={`style-detail-thumb-${i}`} onClick={() => setIdx(i)} aria-label={`Ver imagen ${i + 1}`} className={`aspect-square overflow-hidden rounded-xl border-2 transition-colors ${idx === i ? "border-plum" : "border-transparent"}`}>
-                <Media slot={`estilo-${s.id}-${i}`} src={src} className="w-full h-full object-cover" />
+                <Media slot={`estilo-${s.id}-${i}`} src={src} expand={false} className="w-full h-full object-cover" />
               </button>
             ))}
           </div>

@@ -45,6 +45,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     "testimonials": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "media": [IndexModel([("id", ASCENDING)], name="id", unique=True), IndexModel([("slot", ASCENDING)], name="slot")],
     "media_chunks": [IndexModel([("upload_id", ASCENDING), ("index", ASCENDING)], name="upload_chunk", unique=True)],
+    "texts": [IndexModel([("key", ASCENDING)], name="key", unique=True)],
     "moodboards": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "users": [IndexModel([("user_id", ASCENDING)], name="user_id", unique=True)],
 }
@@ -414,6 +415,44 @@ async def media_file(media_id: str, request: Request):
         headers["Content-Range"] = f"bytes {start}-{end}/{size}"
         return Response(content=data[start:end + 1], status_code=206, media_type=record["content_type"], headers=headers)
     return Response(content=data, media_type=record["content_type"], headers=headers)
+
+
+# ---------- Site texts (titles and copy the owners change from the panel) ----------
+TEXT_KEY_RE = r"^[a-z0-9]+(\.[a-z0-9]+)+$"
+
+
+class TextValue(BaseModel):
+    value: str = Field(min_length=1, max_length=400)
+
+
+class SiteText(TextValue):
+    model_config = ConfigDict(extra="ignore")
+    key: str
+
+
+@api_router.get("/texts", response_model=List[SiteText])
+async def list_texts():
+    return await db.texts.find({"is_deleted": False}, {"_id": 0}).to_list(500)
+
+
+@api_router.put("/texts/{key}", response_model=SiteText)
+async def set_text(payload: TextValue, key: str = ApiPath(pattern=TEXT_KEY_RE, max_length=60),
+                   member: dict = Depends(admin_only)):
+    value = payload.value.strip()
+    if not value:
+        raise HTTPException(422, "El texto no puede quedar vacío")
+    await db.texts.update_one({"key": key}, {"$set": {"value": value, "is_deleted": False, "updated_by": member["user_id"],
+                                                     "updated_at": datetime.now(timezone.utc).isoformat()}}, upsert=True)
+    return SiteText(key=key, value=value)
+
+
+@api_router.delete("/texts/{key}")
+async def restore_text(key: str = ApiPath(pattern=TEXT_KEY_RE, max_length=60), _: dict = Depends(admin_only)):
+    """Back to the site's original text (soft delete of the edited one)."""
+    res = await db.texts.update_one({"key": key, "is_deleted": False}, {"$set": {"is_deleted": True}})
+    if not res.modified_count:
+        raise HTTPException(404, "Ese texto ya es el original")
+    return {"ok": True}
 
 
 # ---------- Shared moodboards ----------

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { T } from "./texts";
 import { Reveal, SectionHead } from "./motion";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -15,7 +16,7 @@ export const Testimonials = () => {
   return (
     <section id="opiniones" data-testid="testimonials-section" className="pal-testimonials bg-cream text-ink py-24 md:py-36 relative">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-10 relative">
-        <SectionHead eyebrow="Opiniones" title="Lo que dicen quienes celebraron con nosotras" testid="testimonials-title" />
+        <SectionHead eyebrow={<T k="opiniones.rotulo" />} title={<T k="opiniones.titulo" />} testid="testimonials-title" />
         <div className="grid lg:grid-cols-12 gap-x-14 gap-y-12">
           <Reveal className="lg:col-span-7">
             <figure data-testid={`testimonial-${first.id}`}>

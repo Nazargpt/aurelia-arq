@@ -79,7 +79,13 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - Medios editables: pestaña "Imágenes del sitio" en /admin (admin/MediaManager.jsx) con 54 lugares (portada, 10 eventos, 4 servicios, 30 del catálogo, 8 de galería, cobertura). Acepta JPG/PNG/WEBP (se comprimen) y MP4/WEBM/MOV hasta 40 MB, subida por partes de 3 MB con progreso; "Original" restaura. Los videos se reproducen en silencio y en bucle.
 - API: GET /api/media (público), POST /api/media/{slot}/chunk y DELETE /api/media/{slot} (admin, baja lógica), GET /api/media/{id}/file con soporte Range. Front: site/media.jsx (useMedia, <Media/>, MEDIA_SLOTS).
 - Tests: backend/tests (8 passed). Panel no probado con sesión real.
-- Nota: las 6 paletas que se ofrecen al cliente (celeste, durazno, lima…) siguen siendo las vivas de la iteración 11; contrastan con el sitio. design_guidelines.json quedó desactualizado respecto de este estilo.
+- Nota: design_guidelines.json quedó desactualizado respecto de este estilo.
+
+## Implemented (2026-12-26, iteración 14)
+- Textos editables: pestaña "Textos" en /admin (admin/TextManager.jsx) con 32 textos (rótulo, título y texto de cada sección + portada). Front: site/texts.jsx (TEXT_SLOTS, <T k/>, useTexts). API: GET /api/texts (público), PUT y DELETE /api/texts/{key} (admin, baja lógica = volver al original). No incluye los textos de cada servicio/evento/estilo individual (siguen en content.js).
+- Video con sonido: los videos subidos desde el panel muestran el botón "Ver con sonido" que abre un reproductor grande con controles y audio (site/media.jsx VideoLightbox; Esc o clic afuera cierra). Miniaturas sin botón.
+- Paletas acordes: PALETTES ahora son 6 combinaciones en los tonos del sitio (ids sage, sand, ocean, plum, taupe, ivory); estilos re-mapeados; sección Paletas con fondo oscuro para que todas resalten.
+- Tests: backend/tests (9 passed). Panel no probado con sesión real.
 
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.

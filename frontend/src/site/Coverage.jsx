@@ -1,6 +1,7 @@
 import { MapPin } from "lucide-react";
 import { IMG } from "./content";
 import { Media } from "./media";
+import { T } from "./texts";
 import { Reveal } from "./motion";
 
 export const Coverage = () => (
@@ -8,8 +9,8 @@ export const Coverage = () => (
     <div className="max-w-[1440px] mx-auto grid lg:grid-cols-2">
       <div className="px-5 sm:px-10 py-24 md:py-32">
         <Reveal>
-          <p className="eyebrow text-ivory/85 mb-6">Cobertura</p>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl leading-[1.1]">Donde sea<br />tu evento</h2>
+          <p className="eyebrow text-ivory/85 mb-6"><T k="cobertura.rotulo" /></p>
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl leading-[1.1] max-w-[9ch]"><T k="cobertura.titulo" /></h2>
         </Reveal>
         <div className="mt-14 grid sm:grid-cols-2 gap-8">
           {[{ t: "CABA", d: "Salones, terrazas, estudios, galerías y casas en toda la Ciudad." }, { t: "Provincia de Buenos Aires", d: "Quintas, estancias y espacios al aire libre. Logística coordinada." }].map((z, i) => (
