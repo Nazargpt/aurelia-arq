@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../components/ui/dialog";
-import { EVENTS, PALETTES } from "./content";
+import { useContent, usePalettes } from "./live";
 import { Media } from "./media";
 import { HeartButton } from "./favorites";
 
@@ -11,8 +11,8 @@ const Block = ({ label, children }) => (
 export const StyleDetail = ({ style: s, onClose, onPick }) => {
   const images = [s.img, ...s.more];
   const [idx, setIdx] = useState(0);
-  const palettes = PALETTES.filter((p) => s.palettes.includes(p.id));
-  const events = EVENTS.filter((e) => s.para.includes(e.id));
+  const palettes = usePalettes().filter((p) => s.palettes.includes(p.id));
+  const events = useContent().events.filter((e) => s.para.includes(e.id));
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent data-testid="style-detail" data-lenis-prevent className="max-w-5xl w-[calc(100%-1.5rem)] max-h-[92vh] overflow-y-auto p-0 gap-0 bg-ivory border-sand rounded-3xl sm:rounded-3xl grid md:grid-cols-2">

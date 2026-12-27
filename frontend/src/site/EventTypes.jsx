@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { EVENTS, STYLES } from "./content";
+import { useContent } from "./live";
 import { T } from "./texts";
 import { SectionHead, scrollToId } from "./motion";
 import { HeartButton } from "./favorites";
@@ -18,7 +18,7 @@ export const seeStyles = (eventId) => {
   scrollToId("catalogo");
 };
 
-const stylesFor = (id) => STYLES.filter((s) => s.para.includes(id)).map((s) => s.name).join(" · ");
+const StylesFor = ({ id }) => useContent().styles.filter((s) => s.para.includes(id)).map((s) => s.name).join(" · ");
 
 const Actions = ({ ev, prefix }) => (
   <div className="flex flex-wrap gap-3 mt-6">
@@ -34,7 +34,7 @@ const Detail = ({ ev }) => (
       {ev.ideas.map((x) => <span key={x} className="text-xs px-3 py-1.5 rounded-full border border-ivory/25 text-ivory/85">{x}</span>)}
     </div>
     <p className="eyebrow text-champagne mt-6 leading-relaxed">Estilos sugeridos</p>
-    <p className="text-sm text-ivory/85 mt-2">{stylesFor(ev.id)}</p>
+    <p className="text-sm text-ivory/85 mt-2"><StylesFor id={ev.id} /></p>
   </>
 );
 
@@ -75,6 +75,7 @@ const Media = ({ ev, photos, prefix, corner }) => {
 };
 
 export const EventTypes = () => {
+  const { events: EVENTS } = useContent();
   const [active, setActive] = useState(EVENTS[0].id);
   const ev = EVENTS.find((e) => e.id === active);
   const photos = usePhotos();
@@ -82,7 +83,7 @@ export const EventTypes = () => {
   const timer = useRef(null);
   const hover = (id) => { clearTimeout(timer.current); timer.current = setTimeout(() => setActive(id), 180); };
   const leave = () => clearTimeout(timer.current);
-  const realFor = (e) => photos.filter((p) => p.cat === e.name);
+  const realFor = (e) => photos.filter((p) => p.cat === e.cat);
   return (
     <section id="eventos" data-testid="events-section" className="pal-events bg-plum text-ivory py-24 md:py-36 relative">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-10 relative">

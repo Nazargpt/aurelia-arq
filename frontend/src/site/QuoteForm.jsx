@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import { Check, Loader2 } from "lucide-react";
-import { EVENT_TYPES, OWNERS, PALETTES, SERVICES, STYLES, ZONES } from "./content";
+import { OWNERS, ZONES } from "./content";
+import { useContent, usePalettes } from "./live";
 import { T } from "./texts";
 import { SectionHead } from "./motion";
 import { QuoteSuccess } from "./QuoteSuccess";
@@ -12,7 +13,7 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const EMPTY = { name: "", phone: "", email: "", event_type: "", event_date: "", event_time: "", event_end: "", guests: "", zone: "", services: [], palette: "", style: "", message: "", responsable: "guada" };
 const field = "w-full bg-transparent border-0 border-b border-plum/25 focus:border-plum focus:ring-0 outline-none py-3 text-base placeholder:text-taupe transition-colors";
 
-export const buildWhatsApp = (q) => {
+const buildWhatsApp = (q, { PALETTES, STYLES, SERVICES }) => {
   const o = OWNERS[q.responsable];
   const pal = PALETTES.find((p) => p.id === q.palette)?.name;
   const sty = STYLES.find((x) => x.id === q.style)?.name;
@@ -49,6 +50,9 @@ export const QuoteForm = () => {
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(null);
   const mood = useMoodboard();
+  const { events, services: SERVICES, styles: STYLES } = useContent();
+  const PALETTES = usePalettes();
+  const EVENT_TYPES = [...new Set([...events.map((e) => e.name), "Desfile", "Otro"])];
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
   const toggle = (id) => set("services", f.services.includes(id) ? f.services.filter((x) => x !== id) : [...f.services, id]);
 
@@ -83,7 +87,7 @@ export const QuoteForm = () => {
     } catch {
       toast.message("Te abrimos WhatsApp igual para que no pierdas tu pedido.");
     }
-    const url = buildWhatsApp({ ...payload, id: saved?.id });
+    const url = buildWhatsApp({ ...payload, id: saved?.id }, { PALETTES, STYLES, SERVICES });
     window.open(url, "_blank", "noopener");
     setDone({ url, id: saved?.id, owner: OWNERS[f.responsable].short });
     setSending(false);

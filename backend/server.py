@@ -13,8 +13,8 @@ import os
 import logging
 import requests
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List, Literal, Optional
+from pydantic import BaseModel, Field, ConfigDict, StringConstraints
+from typing import Annotated, List, Literal, Optional
 import uuid
 from datetime import datetime, timezone
 
@@ -46,6 +46,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     "media": [IndexModel([("id", ASCENDING)], name="id", unique=True), IndexModel([("slot", ASCENDING)], name="slot")],
     "media_chunks": [IndexModel([("upload_id", ASCENDING), ("index", ASCENDING)], name="upload_chunk", unique=True)],
     "texts": [IndexModel([("key", ASCENDING)], name="key", unique=True)],
+    "palettes": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "moodboards": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "users": [IndexModel([("user_id", ASCENDING)], name="user_id", unique=True)],
 }
@@ -457,6 +458,53 @@ async def restore_text(key: str = ApiPath(pattern=TEXT_KEY_RE, max_length=60), _
     res = await db.texts.update_one({"key": key, "is_deleted": False}, {"$set": {"is_deleted": True}})
     if not res.modified_count:
         raise HTTPException(404, "Ese texto ya es el original")
+    return {"ok": True}
+
+
+# ---------- Palettes (the owners edit the site's palettes and add their own) ----------
+MAX_PALETTES = 30
+
+
+class PaletteIn(BaseModel):
+    name: str = Field(min_length=2, max_length=40)
+    colors: List[Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")]] = Field(min_length=3, max_length=3)
+    mood: str = Field(default="", max_length=120)
+
+
+class Palette(PaletteIn):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+
+
+@api_router.get("/palettes", response_model=List[Palette])
+async def list_palettes():
+    return await db.palettes.find({"is_deleted": False}, {"_id": 0}).sort("created_at", 1).to_list(MAX_PALETTES * 2)
+
+
+@api_router.put("/palettes/{palette_id}", response_model=Palette)
+async def set_palette(payload: PaletteIn, palette_id: str = ApiPath(pattern=r"^[a-z0-9]{1,24}$"),
+                      member: dict = Depends(admin_only)):
+    """Creates a palette, or replaces one of the site's own palettes with the same id."""
+    name = payload.name.strip()
+    if len(name) < 2:
+        raise HTTPException(422, "La paleta necesita un nombre")
+    exists = await db.palettes.find_one({"id": palette_id, "is_deleted": False}, {"_id": 1})
+    if not exists and await db.palettes.count_documents({"is_deleted": False}) >= MAX_PALETTES:
+        raise HTTPException(422, f"Se pueden guardar hasta {MAX_PALETTES} paletas")
+    now = datetime.now(timezone.utc).isoformat()
+    data = {"name": name, "colors": payload.colors, "mood": payload.mood.strip()}
+    await db.palettes.update_one({"id": palette_id},
+                                 {"$set": {**data, "is_deleted": False, "updated_by": member["user_id"], "updated_at": now},
+                                  "$setOnInsert": {"created_at": now}}, upsert=True)
+    return Palette(id=palette_id, **data)
+
+
+@api_router.delete("/palettes/{palette_id}")
+async def remove_palette(palette_id: str = ApiPath(pattern=r"^[a-z0-9]{1,24}$"), _: dict = Depends(admin_only)):
+    """Removes an added palette, or brings back the site's original one (soft delete)."""
+    res = await db.palettes.update_one({"id": palette_id, "is_deleted": False}, {"$set": {"is_deleted": True}})
+    if not res.modified_count:
+        raise HTTPException(404, "Paleta no encontrada")
     return {"ok": True}
 
 

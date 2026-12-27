@@ -34,7 +34,7 @@ const Field = ({ s, saved, auth }) => {
         {saved !== undefined && <span data-testid={`text-badge-${s.key}`} className="eyebrow !text-[0.58rem] bg-plum text-ivory px-2 py-0.5 rounded-full ml-2">Editado</span>}
       </label>
       <div className="md:col-span-6">
-        <Tag id={`text-${s.key}`} data-testid={`text-input-${s.key}`} value={value} onChange={(e) => setValue(e.target.value)} maxLength={s.long ? 400 : 120} rows={s.long ? 3 : undefined} className={`${field} ${s.long ? "resize-none" : ""}`} />
+        <Tag id={`text-${s.key}`} data-testid={`text-input-${s.key}`} value={value} onChange={(e) => setValue(e.target.value)} maxLength={s.max ?? (s.long ? 400 : 120)} rows={s.long ? 3 : undefined} className={`${field} ${s.long ? "resize-none" : ""}`} />
       </div>
       <div className="md:col-span-3 flex items-center gap-2">
         <button data-testid={`text-save-${s.key}`} onClick={save} disabled={!dirty || busy} className="eyebrow !text-[0.62rem] bg-plum text-ivory px-4 py-2.5 rounded-full hover:bg-ocean transition-colors disabled:opacity-30">Guardar</button>

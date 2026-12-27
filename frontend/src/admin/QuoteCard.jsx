@@ -2,7 +2,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { MessageCircle } from "lucide-react";
 import { Checklist } from "./Checklist";
-import { OWNERS, PALETTES, SERVICES, STYLES } from "../site/content";
+import { OWNERS } from "../site/content";
+import { useContent, usePalettes } from "../site/live";
 
 export const STATUS = {
   nuevo: { label: "Nuevo", cls: "bg-gold/20 text-plum" },
@@ -19,6 +20,8 @@ const waClient = (phone) => {
 };
 
 export const QuoteCard = ({ quote: x, onUpdate, resolve }) => {
+  const { services: SERVICES, styles: STYLES } = useContent();
+  const PALETTES = usePalettes();
   const [notes, setNotes] = useState(x.notes || "");
   const [when, setWhen] = useState({ event_date: x.event_date || "", event_time: x.event_time || "", event_end: x.event_end || "" });
   const whenInput = (k, type, label) => (

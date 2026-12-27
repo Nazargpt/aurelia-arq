@@ -102,6 +102,11 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - Correcciones tras revisión: el formulario avisa "Pedido sin registrar" si no se pudo guardar; videos de 34-40 MB ya no se rechazan (chunk 3 MiB); cambiar la fecha de un evento reinicia sus recordatorios; guardado del checklist en serie.
 - Pendientes de la revisión (no corregidos): rol admin guardado no se revalida contra ADMIN_EMAIL; CORS abierto con credenciales; revocación de sesión Clerk; moodboard no refleja imágenes reemplazadas; edición simultánea de fecha/horario; paletas anteriores en pedidos viejos. Informe: /app/.emergent/testing/reports/iteration_1/run-report.json
 
+## Implemented (2026-12-27, iteración 18) — Nombres editables y paletas administrables
+- Nombres editables desde la pestaña Textos: cada tipo de evento (10), servicio (9) y estilo del catálogo (10). Claves `evento.{id}.nombre`, `servicio.{id}.nombre`, `estilo.{id}.nombre`; hook `useContent()` en site/live.js aplica los nombres en sitio, formulario, WhatsApp, moodboard y panel. Las fotos reales siguen archivadas por el nombre original del evento (`cat`).
+- Paletas administrables: pestaña "Paletas" (admin/PaletteManager.jsx) para agregar paletas nuevas (3 colores, nombre, descripción), modificar las del sitio (con "volver a la original") y quitar las agregadas. API: GET /api/palettes (público), PUT y DELETE /api/palettes/{id} (admin, baja lógica, máx. 30). Hook `usePalettes()` combina las del sitio con los cambios.
+- Tests: backend/tests/test_palettes.py (10 passed en total).
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.

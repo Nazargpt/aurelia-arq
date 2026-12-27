@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { EVENTS, STYLES } from "./content";
+import { useContent } from "./live";
 import { Media } from "./media";
 import { T } from "./texts";
 import { SectionHead, scrollToId } from "./motion";
@@ -37,6 +37,7 @@ const StyleCard = ({ s, i, onOpen }) => (
 );
 
 export const StyleCatalog = () => {
+  const { events: EVENTS, styles: STYLES } = useContent();
   const [ev, setEv] = useState("todos");
   const [open, setOpen] = useState(null);
   useEffect(() => {
@@ -62,7 +63,7 @@ export const StyleCatalog = () => {
           {items.map((s, i) => <StyleCard key={s.id} s={s} i={i} onOpen={() => setOpen(s)} />)}
         </AnimatePresence>
       </motion.div>
-      {open && <StyleDetail key={open.id} style={open} onClose={() => setOpen(null)} onPick={() => { setOpen(null); pickStyle(open.id); }} />}
+      {open && <StyleDetail key={open.id} style={STYLES.find((s) => s.id === open.id)} onClose={() => setOpen(null)} onPick={() => { setOpen(null); pickStyle(open.id); }} />}
     </div></section>
   );
 };

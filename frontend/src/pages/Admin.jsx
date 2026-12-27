@@ -8,6 +8,7 @@ import { QuoteCard, STATUS } from "../admin/QuoteCard";
 import { PhotoManager } from "../admin/PhotoManager";
 import { MediaManager } from "../admin/MediaManager";
 import { TextManager } from "../admin/TextManager";
+import { PaletteManager } from "../admin/PaletteManager";
 import { TestimonialManager } from "../admin/TestimonialManager";
 import { Agenda } from "../admin/Agenda";
 import { useCatalog } from "../site/catalog";
@@ -76,9 +77,9 @@ const Dashboard = () => {
   return (
     <div data-testid="admin-dashboard">
       <p className="eyebrow text-taupe mb-3">Panel del estudio</p>
-      <h1 className="font-display text-4xl sm:text-5xl text-plum">{{ pedidos: "Pedidos de presupuesto", agenda: "Agenda de eventos", fotos: "Fotos de eventos", imagenes: "Imágenes y videos del sitio", textos: "Textos del sitio", opiniones: "Opiniones de clientes" }[tab]}</h1>
+      <h1 className="font-display text-4xl sm:text-5xl text-plum">{{ pedidos: "Pedidos de presupuesto", agenda: "Agenda de eventos", fotos: "Fotos de eventos", imagenes: "Imágenes y videos del sitio", textos: "Textos del sitio", paletas: "Paletas de colores", opiniones: "Opiniones de clientes" }[tab]}</h1>
       <div className="flex flex-wrap gap-2 mt-8">
-        {[["pedidos", "Pedidos"], ["agenda", "Agenda"], ["fotos", "Fotos"], ["imagenes", "Imágenes del sitio"], ["textos", "Textos"], ["opiniones", "Opiniones"]].map(([k, label]) => (
+        {[["pedidos", "Pedidos"], ["agenda", "Agenda"], ["fotos", "Fotos"], ["imagenes", "Imágenes del sitio"], ["textos", "Textos"], ["paletas", "Paletas"], ["opiniones", "Opiniones"]].map(([k, label]) => (
           <button key={k} data-testid={`admin-tab-${k}`} onClick={() => setTab(k)} className={`eyebrow px-5 py-3 rounded-full border ${tab === k ? "bg-plum text-ivory border-plum" : "border-sand"}`}>{label}</button>
         ))}
       </div>
@@ -86,6 +87,7 @@ const Dashboard = () => {
       {tab === "agenda" && <div className="mt-10"><Agenda quotes={quotes} auth={auth} /></div>}
       {tab === "imagenes" && <div className="mt-10"><MediaManager auth={auth} /></div>}
       {tab === "textos" && <div className="mt-10"><TextManager auth={auth} /></div>}
+      {tab === "paletas" && <div className="mt-10"><PaletteManager auth={auth} /></div>}
       {tab === "opiniones" && <div className="mt-10"><TestimonialManager auth={auth} /></div>}
       {tab === "pedidos" && <>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-sand mt-10">

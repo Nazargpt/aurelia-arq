@@ -41,8 +41,14 @@ export const SERVICES = [
   { id: "organizacion", n: "09", title: "Organización integral", text: "Cronograma, proveedores, montaje y desarme. Ustedes disfrutan; nosotras coordinamos cada detalle del día.", span: "md:col-span-6", tone: "sage" },
 ];
 
-const combo = (id, name, colors, text, mood) => ({
-  id, name, colors, text, mood, hex: colors[0],
+// Readable text colour over a base colour.
+const inkFor = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? "#241416" : "#F6F1E9";
+};
+
+export const combo = (id, name, colors, text, mood) => ({
+  id, name, colors, text: text || inkFor(colors[0]), mood, hex: colors[0],
   swatch: `linear-gradient(135deg, ${colors[0]} 0 50%, ${colors[1]} 50% 78%, ${colors[2]} 78%)`,
 });
 

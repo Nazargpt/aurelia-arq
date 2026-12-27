@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PALETTES } from "./content";
+import { usePalettes } from "./live";
 import { T } from "./texts";
 import { SectionHead, scrollToId } from "./motion";
 
@@ -9,6 +9,7 @@ export const pickPalette = (id) => {
 };
 
 export const Palettes = () => {
+  const PALETTES = usePalettes();
   const [active, setActive] = useState(PALETTES[0].id);
   return (
     <section id="paletas" data-testid="palettes-section" className="pal-palettes bg-cream text-ink py-24 md:py-36 relative">

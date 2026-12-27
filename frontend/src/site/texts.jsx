@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { STYLES } from "./content";
+import { EVENTS, SERVICES, STYLES } from "./content";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const EVT = "texts-change";
@@ -8,6 +8,7 @@ let cache = null;
 let request = null;
 
 const slot = (key, label, value, long = false) => ({ key, label, value, long });
+const name = (key, label, value) => ({ key, label, value, long: false, max: 40 });
 
 // Every editable title and text of the public site, grouped by section (used by the site and by the panel).
 export const TEXT_SLOTS = [
@@ -22,20 +23,23 @@ export const TEXT_SLOTS = [
     slot("eventos.titulo", "Título", "Una idea distinta para cada celebración"),
     slot("eventos.texto", "Texto", "Elegí tu evento y mirá cómo lo imaginamos. Las imágenes de concepto están creadas con IA; cuando hay fotos reales de nuestros eventos, las ves al lado.", true),
   ] },
+  { section: "Tipos de evento · nombre de cada uno", slots: EVENTS.map((e) => name(`evento.${e.id}.nombre`, e.name, e.name)) },
   { section: "Servicios", slots: [
     slot("servicios.rotulo", "Rótulo", "Servicios · 01—09"),
     slot("servicios.titulo", "Título", "Todo lo que un evento necesita, proyectado"),
     slot("servicios.texto", "Texto", "Contratá un servicio puntual o la producción completa. Cada propuesta se arma a medida del lugar, la fecha y la cantidad de invitados.", true),
   ] },
+  { section: "Servicios · nombre de cada uno", slots: SERVICES.map((s) => name(`servicio.${s.id}.nombre`, s.title, s.title)) },
   { section: "Catálogo de estilos", slots: [
     slot("catalogo.rotulo", "Rótulo", `Catálogo de decoración · ${String(STYLES.length).padStart(2, "0")} estilos`),
     slot("catalogo.titulo", "Título", "Encontrá el estilo de tu evento"),
     slot("catalogo.texto", "Texto", "Filtrá por tipo de evento, tocá un estilo para ver su ficha y guardá tus favoritos con el corazón. Todo se adapta al lugar y a tu paleta.", true),
   ] },
+  { section: "Catálogo de estilos · nombre de cada uno", slots: STYLES.map((s) => name(`estilo.${s.id}.nombre`, s.name, s.name)) },
   { section: "Paletas", slots: [
     slot("paletas.rotulo", "Rótulo", "Paletas combinadas"),
     slot("paletas.titulo", "Título", "Cada evento empieza por un color"),
-    slot("paletas.texto", "Texto", "Seis combinaciones de tres colores: base, acento y detalle. Elegí la que más te represente y la sumamos a tu pedido.", true),
+    slot("paletas.texto", "Texto", "Combinaciones de tres colores: base, acento y detalle. Elegí la que más te represente y la sumamos a tu pedido.", true),
   ] },
   { section: "Atmósferas", slots: [
     slot("galeria.rotulo", "Rótulo (con imágenes de referencia)", "Atmósferas de referencia"),
