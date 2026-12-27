@@ -115,6 +115,9 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - Pestaña Textos > "Contacto": Instagram (acepta @usuario o link; se guarda como @usuario) y email (validado). Claves `contacto.instagram`, `contacto.email`.
 - site/Contact.jsx (`useContact`, `ContactLinks`): links en el pie ("Redes y contacto") y debajo de los WhatsApp junto al formulario. Sin datos: "Instagram · próximamente" en el pie y nada junto al formulario.
 
+## Implemented (2026-12-27, iteración 21) — Mobiliario y detalles editables
+- Pestaña Textos, por estilo: `estilo.{id}.mobiliario` y `estilo.{id}.detalles` (un ítem por línea, máx. 400 caracteres); `useContent()` los aplica en la ficha y en la tarjeta del catálogo.
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.

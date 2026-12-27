@@ -9,6 +9,8 @@ let request = null;
 
 const slot = (key, label, value, long = false) => ({ key, label, value, long });
 const name = (key, label, value) => ({ key, label, value, long: false, max: 40 });
+// A list edited as one item per line.
+const list = (key, label, items) => ({ key, label, value: items.join("\n"), long: true, list: true });
 // Name and description of one item (event type, service or style).
 const item = (prefix, title, text) => [name(`${prefix}.nombre`, `${title} · nombre`, title), slot(`${prefix}.texto`, `${title} · descripción`, text, true)];
 
@@ -41,7 +43,7 @@ export const TEXT_SLOTS = [
     slot("catalogo.titulo", "Título", "Encontrá el estilo de tu evento"),
     slot("catalogo.texto", "Texto", "Filtrá por tipo de evento, tocá un estilo para ver su ficha y guardá tus favoritos con el corazón. Todo se adapta al lugar y a tu paleta.", true),
   ] },
-  { section: "Catálogo de estilos · nombre y descripción de cada uno", slots: STYLES.flatMap((s) => item(`estilo.${s.id}`, s.name, s.mood)) },
+  { section: "Catálogo de estilos · nombre, descripción, mobiliario y detalles de cada uno", slots: STYLES.flatMap((s) => [...item(`estilo.${s.id}`, s.name, s.mood), list(`estilo.${s.id}.mobiliario`, `${s.name} · mobiliario (uno por línea)`, s.furniture), list(`estilo.${s.id}.detalles`, `${s.name} · detalles (uno por línea)`, s.items)]) },
   { section: "Paletas", slots: [
     slot("paletas.rotulo", "Rótulo", "Paletas combinadas"),
     slot("paletas.titulo", "Título", "Cada evento empieza por un color"),

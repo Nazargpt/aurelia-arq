@@ -27,8 +27,8 @@ const Field = ({ s, saved, auth }) => {
     setBusy(false);
   };
   const save = async () => {
-    const clean = s.kind ? CONTACT[s.kind].clean(value) : value.trim();
-    if (!clean) return toast.error(CONTACT[s.kind].error);
+    const clean = s.kind ? CONTACT[s.kind].clean(value) : s.list ? value.split("\n").map((x) => x.trim()).filter(Boolean).join("\n") : value.trim();
+    if (!clean) return toast.error(s.kind ? CONTACT[s.kind].error : "El texto no puede quedar vacío.");
     return run(async () => axios.put(`${API}/texts/${s.key}`, { value: clean }, await auth()), `${s.label}: actualizado en el sitio`);
   };
   const restore = async () => {
@@ -45,7 +45,7 @@ const Field = ({ s, saved, auth }) => {
         {saved !== undefined && <span data-testid={`text-badge-${s.key}`} className="eyebrow !text-[0.58rem] bg-plum text-ivory px-2 py-0.5 rounded-full ml-2">Editado</span>}
       </label>
       <div className="md:col-span-6">
-        <Tag id={`text-${s.key}`} data-testid={`text-input-${s.key}`} value={value} placeholder={s.placeholder} onChange={(e) => setValue(e.target.value)} maxLength={s.max ?? (s.long ? 400 : 120)} rows={s.long ? 3 : undefined} className={`${field} ${s.long ? "resize-none" : ""}`} />
+        <Tag id={`text-${s.key}`} data-testid={`text-input-${s.key}`} value={value} placeholder={s.placeholder} onChange={(e) => setValue(e.target.value)} maxLength={s.max ?? (s.long ? 400 : 120)} rows={s.list ? 5 : s.long ? 3 : undefined} className={`${field} ${s.long ? "resize-none" : ""}`} />
       </div>
       <div className="md:col-span-3 flex items-center gap-2">
         <button data-testid={`text-save-${s.key}`} onClick={save} disabled={!dirty || busy} className="eyebrow !text-[0.62rem] bg-plum text-ivory px-4 py-2.5 rounded-full hover:bg-ocean transition-colors disabled:opacity-30">Guardar</button>
