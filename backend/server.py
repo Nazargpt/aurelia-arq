@@ -48,6 +48,8 @@ INDEXES: dict[str, list[IndexModel]] = {
     "texts": [IndexModel([("key", ASCENDING)], name="key", unique=True)],
     "palettes": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "styles": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
+    "events": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
+    "settings": [IndexModel([("key", ASCENDING)], name="key", unique=True)],
     "moodboards": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "users": [IndexModel([("user_id", ASCENDING)], name="user_id", unique=True)],
 }
@@ -555,6 +557,72 @@ async def remove_style(style_id: str = ApiPath(pattern=STYLE_ID_RE), _: dict = D
     res = await db.styles.update_one({"id": style_id, "is_deleted": False}, {"$set": {"is_deleted": True}})
     if not res.modified_count:
         raise HTTPException(404, "Estilo no encontrado")
+    return {"ok": True}
+
+
+# ---------- Catalogue order (the owners choose in which order the styles are shown) ----------
+class StyleOrder(BaseModel):
+    ids: List[ShortId] = Field(max_length=60)
+
+
+@api_router.get("/style-order", response_model=List[str])
+async def get_style_order():
+    doc = await db.settings.find_one({"key": "style_order"}, {"_id": 0, "ids": 1})
+    return (doc or {}).get("ids", [])
+
+
+@api_router.put("/style-order", response_model=List[str])
+async def set_style_order(payload: StyleOrder, member: dict = Depends(admin_only)):
+    """An empty list means the site's original order."""
+    ids = list(dict.fromkeys(payload.ids))
+    await db.settings.update_one({"key": "style_order"},
+                                 {"$set": {"ids": ids, "updated_by": member["user_id"],
+                                           "updated_at": datetime.now(timezone.utc).isoformat()}}, upsert=True)
+    return ids
+
+
+# ---------- Custom event types (the owners add their own event types) ----------
+MAX_EVENTS = 20
+
+
+class EventIn(BaseModel):
+    name: str = Field(min_length=2, max_length=40)
+    text: str = Field(default="", max_length=400)
+    ideas: List[Annotated[str, StringConstraints(min_length=1, max_length=60)]] = Field(default_factory=list, max_length=6)
+    styles: List[ShortId] = Field(default_factory=list, max_length=60)
+
+
+class EventType(EventIn):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+
+
+@api_router.get("/events", response_model=List[EventType])
+async def list_events():
+    return await db.events.find({"is_deleted": False}, {"_id": 0}).sort("created_at", 1).to_list(MAX_EVENTS)
+
+
+@api_router.put("/events/{event_id}", response_model=EventType)
+async def set_event(payload: EventIn, event_id: str = ApiPath(pattern=STYLE_ID_RE), member: dict = Depends(admin_only)):
+    data = payload.model_dump()
+    data["name"], data["text"] = payload.name.strip(), payload.text.strip()
+    if len(data["name"]) < 2:
+        raise HTTPException(422, "El tipo de evento necesita un nombre")
+    exists = await db.events.find_one({"id": event_id, "is_deleted": False}, {"_id": 1})
+    if not exists and await db.events.count_documents({"is_deleted": False}) >= MAX_EVENTS:
+        raise HTTPException(422, f"Se pueden agregar hasta {MAX_EVENTS} tipos de evento")
+    now = datetime.now(timezone.utc).isoformat()
+    await db.events.update_one({"id": event_id},
+                               {"$set": {**data, "is_deleted": False, "updated_by": member["user_id"], "updated_at": now},
+                                "$setOnInsert": {"created_at": now}}, upsert=True)
+    return EventType(id=event_id, **data)
+
+
+@api_router.delete("/events/{event_id}")
+async def remove_event(event_id: str = ApiPath(pattern=STYLE_ID_RE), _: dict = Depends(admin_only)):
+    res = await db.events.update_one({"id": event_id, "is_deleted": False}, {"$set": {"is_deleted": True}})
+    if not res.modified_count:
+        raise HTTPException(404, "Tipo de evento no encontrado")
     return {"ok": True}
 
 

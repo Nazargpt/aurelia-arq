@@ -118,7 +118,7 @@ export const EventTypes = () => {
         <div className="lg:hidden -mx-5 px-5 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-pl-5 pb-4" data-testid="events-carousel">
           {EVENTS.map((e, i) => (
             <article key={e.id} data-testid={`event-card-${e.id}`} className="snap-start shrink-0 w-[82%] sm:w-[46%]">
-              <Media ev={e} photos={realFor(e)} prefix="event-card" corner={`${String(i + 1).padStart(2, "0")} / 10`} />
+              <Media ev={e} photos={realFor(e)} prefix="event-card" corner={`${String(i + 1).padStart(2, "0")} / ${String(EVENTS.length).padStart(2, "0")}`} />
               <h3 className="font-display text-2xl text-champagne mt-5 mb-3">{e.name}</h3>
               <Detail ev={e} />
               <Actions ev={e} prefix="event-card" />

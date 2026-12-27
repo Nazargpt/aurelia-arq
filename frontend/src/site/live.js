@@ -34,7 +34,15 @@ const makeStore = (path, evt) => {
 const [useSavedPalettes, refreshPalettesList] = makeStore("palettes", "palettes-change");
 const [useSavedStyles, refreshStylesList] = makeStore("styles", "styles-change");
 export const refreshPalettes = refreshPalettesList;
+const [useSavedEvents, refreshEventsList] = makeStore("events", "events-change");
+const [useSavedOrder, refreshOrderList] = makeStore("style-order", "style-order-change");
 export const refreshStyles = refreshStylesList;
+export const refreshEvents = refreshEventsList;
+export const refreshStyleOrder = refreshOrderList;
+// Event types the owners added from the panel (as saved, with or without photo).
+export const useCustomEvents = useSavedEvents;
+// Style ids in the order the owners chose (empty: the site's original order).
+export const useStyleOrder = useSavedOrder;
 // Styles the owners added from the panel (as saved, with or without photos).
 export const useCustomStyles = useSavedStyles;
 
@@ -53,28 +61,40 @@ export const usePalettes = () => {
   }, [saved]);
 };
 
+// Sorts by the owners' order; anything they haven't placed keeps its place at the end.
+const sortBy = (list, order) => {
+  const pos = (id) => (order.includes(id) ? order.indexOf(id) : order.length);
+  return [...list].sort((a, b) => pos(a.id) - pos(b.id));
+};
+
 // Event types, services and styles with the names and texts the owners set from the panel, plus the styles
-// they added (shown once they have a main photo). `cat` keeps the original event name, which is what real
-// photos are filed under.
+// and event types they added (shown once they have a main photo), in the order they chose.
+// `cat` is the name real photos are filed under.
 export const useContent = () => {
   const t = useTexts();
   const media = useMedia();
   const added = useSavedStyles();
+  const addedEvents = useSavedEvents();
+  const order = useStyleOrder();
   const palettes = usePalettes();
   return useMemo(() => {
-    const photo = (id, i) => (media[`estilo-${id}-${i}`]?.kind === "image" ? media[`estilo-${id}-${i}`].url : null);
+    const image = (slot) => (media[slot]?.kind === "image" ? media[slot].url : null);
+    const photo = (id, i) => image(`estilo-${id}-${i}`);
     const custom = added.filter((s) => photo(s.id, 0)).map((s) => ({
       ...s, custom: true, img: photo(s.id, 0), more: [1, 2].map((i) => photo(s.id, i)).filter(Boolean),
       swatches: palettes.find((p) => p.id === s.palettes[0])?.colors ?? [],
     }));
+    const customEvents = addedEvents.filter((e) => image(`evento-${e.id}`)).map((e) => ({ ...e, custom: true, cat: e.name, img: image(`evento-${e.id}`) }));
+    // A style also suits the event types that list it among their suggested styles.
+    const suits = (s) => [...s.para, ...customEvents.filter((e) => e.styles.includes(s.id)).map((e) => e.id)];
     return {
-      events: EVENTS.map((e) => ({ ...e, cat: e.name, name: t[`evento.${e.id}.nombre`] ?? e.name, text: t[`evento.${e.id}.texto`] ?? e.text, ideas: lines(t[`evento.${e.id}.ideas`]) ?? e.ideas })),
+      events: [...EVENTS.map((e) => ({ ...e, cat: e.name, name: t[`evento.${e.id}.nombre`] ?? e.name, text: t[`evento.${e.id}.texto`] ?? e.text, ideas: lines(t[`evento.${e.id}.ideas`]) ?? e.ideas })), ...customEvents],
       services: SERVICES.map((s) => ({ ...s, title: t[`servicio.${s.id}.nombre`] ?? s.title, text: t[`servicio.${s.id}.texto`] ?? s.text })),
       // `estilo.<id>.paletas` holds the palette ids the owners recommend for a style, comma separated.
-      styles: [...STYLES.map((s) => ({
+      styles: sortBy([...STYLES.map((s) => ({
         ...s, name: t[`estilo.${s.id}.nombre`] ?? s.name, mood: t[`estilo.${s.id}.texto`] ?? s.mood, palettes: t[`estilo.${s.id}.paletas`]?.split(",") ?? s.palettes,
         furniture: lines(t[`estilo.${s.id}.mobiliario`]) ?? s.furniture, items: lines(t[`estilo.${s.id}.detalles`]) ?? s.items,
-      })), ...custom],
+      })), ...custom], order).map((s) => ({ ...s, para: suits(s) })),
     };
-  }, [t, media, added, palettes]);
+  }, [t, media, added, addedEvents, order, palettes]);
 };

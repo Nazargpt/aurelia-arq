@@ -3,9 +3,10 @@ import axios from "axios";
 import { toast } from "sonner";
 import { Loader2, Trash2, Upload } from "lucide-react";
 import { EVENTS } from "../site/content";
+import { useCustomEvents } from "../site/live";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
-const CATEGORIES = [...EVENTS.map((e) => e.name), "Desfiles", "Tarjetería", "Otros"];
+const BASE = EVENTS.map((e) => e.name);
 const MAX_SIDE = 2000;
 
 // Resize in the browser so phone photos upload fast and stay under the server limit.
@@ -28,7 +29,9 @@ export const compress = (file) => new Promise((resolve, reject) => {
 export const PhotoManager = ({ auth }) => {
   const [photos, setPhotos] = useState([]);
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState(CATEGORIES[0]);
+  const added = useCustomEvents().map((e) => e.name);
+  const CATEGORIES = [...BASE, ...added, "Desfiles", "Tarjetería", "Otros"];
+  const [category, setCategory] = useState(BASE[0]);
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
   const input = useRef(null);
