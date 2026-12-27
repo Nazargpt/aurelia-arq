@@ -27,7 +27,7 @@ const StyleCard = ({ s, i, onOpen }) => (
         <h3 className="font-display text-2xl text-plum">{s.name}</h3>
         <p className="text-sm text-ink/75 mt-1">{s.mood}</p>
       </div>
-      <div className="flex shrink-0 pt-1.5">{s.swatches.map((c) => <span key={c} className="w-5 h-5 rounded-full border border-sand -ml-1.5 first:ml-0" style={{ background: c }} />)}</div>
+      <div className="flex shrink-0 pt-1.5">{s.swatches.map((c, n) => <span key={`${c}-${n}`} className="w-5 h-5 rounded-full border border-sand -ml-1.5 first:ml-0" style={{ background: c }} />)}</div>
     </div>
     <div className="flex flex-wrap gap-x-6 gap-y-2 mt-4">
       <button data-testid={`style-detail-open-${s.id}`} onClick={onOpen} className="link-line eyebrow text-plum">Ver ficha</button>

@@ -118,6 +118,11 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 ## Implemented (2026-12-27, iteración 21) — Mobiliario y detalles editables
 - Pestaña Textos, por estilo: `estilo.{id}.mobiliario` y `estilo.{id}.detalles` (un ítem por línea, máx. 400 caracteres); `useContent()` los aplica en la ficha y en la tarjeta del catálogo.
 
+## Implemented (2026-12-27, iteración 22) — Ideas por evento y estilos propios
+- Ideas por evento: `evento.{id}.ideas` (una por línea) en la pestaña Textos.
+- Estilos propios: pestaña "Estilos" (admin/StyleManager.jsx). API GET /api/styles (público), PUT/DELETE /api/styles/{id} (admin, id con prefijo "x", baja lógica, máx. 30). Fotos en los slots de media `estilo-{id}-0..2` (solo imágenes; reutiliza `Slot` de MediaManager). `useContent()` suma el estilo al catálogo, filtros, ficha, formulario y moodboard cuando tiene foto principal.
+- site/live.js: `makeStore` (listas cacheadas) para paletas y estilos. Tests: backend/tests/test_styles.py (11 passed).
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.

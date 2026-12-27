@@ -47,6 +47,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     "media_chunks": [IndexModel([("upload_id", ASCENDING), ("index", ASCENDING)], name="upload_chunk", unique=True)],
     "texts": [IndexModel([("key", ASCENDING)], name="key", unique=True)],
     "palettes": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
+    "styles": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "moodboards": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "users": [IndexModel([("user_id", ASCENDING)], name="user_id", unique=True)],
 }
@@ -505,6 +506,55 @@ async def remove_palette(palette_id: str = ApiPath(pattern=r"^[a-z0-9]{1,24}$"),
     res = await db.palettes.update_one({"id": palette_id, "is_deleted": False}, {"$set": {"is_deleted": True}})
     if not res.modified_count:
         raise HTTPException(404, "Paleta no encontrada")
+    return {"ok": True}
+
+
+# ---------- Custom styles (the owners add their own styles to the catalogue) ----------
+MAX_STYLES = 30
+STYLE_ID_RE = r"^x[a-z0-9]{4,20}$"  # the "x" prefix keeps them apart from the site's own style ids
+ShortId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9]{1,24}$")]
+
+
+class StyleIn(BaseModel):
+    name: str = Field(min_length=2, max_length=40)
+    mood: str = Field(default="", max_length=160)
+    furniture: List[Annotated[str, StringConstraints(min_length=1, max_length=80)]] = Field(default_factory=list, max_length=12)
+    items: List[Annotated[str, StringConstraints(min_length=1, max_length=60)]] = Field(default_factory=list, max_length=8)
+    palettes: List[ShortId] = Field(min_length=1, max_length=12)
+    para: List[ShortId] = Field(min_length=1, max_length=12)
+
+
+class CatalogStyle(StyleIn):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+
+
+@api_router.get("/styles", response_model=List[CatalogStyle])
+async def list_styles():
+    return await db.styles.find({"is_deleted": False}, {"_id": 0}).sort("created_at", 1).to_list(MAX_STYLES)
+
+
+@api_router.put("/styles/{style_id}", response_model=CatalogStyle)
+async def set_style(payload: StyleIn, style_id: str = ApiPath(pattern=STYLE_ID_RE), member: dict = Depends(admin_only)):
+    data = payload.model_dump()
+    data["name"], data["mood"] = payload.name.strip(), payload.mood.strip()
+    if len(data["name"]) < 2:
+        raise HTTPException(422, "El estilo necesita un nombre")
+    exists = await db.styles.find_one({"id": style_id, "is_deleted": False}, {"_id": 1})
+    if not exists and await db.styles.count_documents({"is_deleted": False}) >= MAX_STYLES:
+        raise HTTPException(422, f"Se pueden agregar hasta {MAX_STYLES} estilos")
+    now = datetime.now(timezone.utc).isoformat()
+    await db.styles.update_one({"id": style_id},
+                               {"$set": {**data, "is_deleted": False, "updated_by": member["user_id"], "updated_at": now},
+                                "$setOnInsert": {"created_at": now}}, upsert=True)
+    return CatalogStyle(id=style_id, **data)
+
+
+@api_router.delete("/styles/{style_id}")
+async def remove_style(style_id: str = ApiPath(pattern=STYLE_ID_RE), _: dict = Depends(admin_only)):
+    res = await db.styles.update_one({"id": style_id, "is_deleted": False}, {"$set": {"is_deleted": True}})
+    if not res.modified_count:
+        raise HTTPException(404, "Estilo no encontrado")
     return {"ok": True}
 
 

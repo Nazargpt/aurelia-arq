@@ -31,7 +31,7 @@ export const TEXT_SLOTS = [
     slot("eventos.titulo", "Título", "Una idea distinta para cada celebración"),
     slot("eventos.texto", "Texto", "Elegí tu evento y mirá cómo lo imaginamos. Las imágenes de concepto están creadas con IA; cuando hay fotos reales de nuestros eventos, las ves al lado.", true),
   ] },
-  { section: "Tipos de evento · nombre y descripción de cada uno", slots: EVENTS.flatMap((e) => item(`evento.${e.id}`, e.name, e.text)) },
+  { section: "Tipos de evento · nombre, descripción e ideas de cada uno", slots: EVENTS.flatMap((e) => [...item(`evento.${e.id}`, e.name, e.text), list(`evento.${e.id}.ideas`, `${e.name} · ideas (una por línea)`, e.ideas)]) },
   { section: "Servicios", slots: [
     slot("servicios.rotulo", "Rótulo", "Servicios · 01—09"),
     slot("servicios.titulo", "Título", "Todo lo que un evento necesita, proyectado"),

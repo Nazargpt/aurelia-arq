@@ -48,7 +48,7 @@ export const StyleDetail = ({ style: s, onClose, onPick }) => {
           </Block>
           <Block label="Ideal para"><p className="text-sm text-ink/80">{events.map((e) => e.name).join(" · ")}</p></Block>
           <button data-testid="style-detail-pick" onClick={onPick} className="mt-9 w-full sm:w-auto eyebrow bg-plum text-ivory px-8 py-4 rounded-full hover:bg-ocean transition-colors duration-300">Quiero este estilo</button>
-          <p className="text-xs text-taupe mt-4">Imágenes de concepto creadas con IA. El mobiliario se ajusta al lugar y a la cantidad de invitados.</p>
+          <p className="text-xs text-taupe mt-4">{s.custom ? "" : "Imágenes de concepto creadas con IA. "}El mobiliario se ajusta al lugar y a la cantidad de invitados.</p>
         </div>
       </DialogContent>
     </Dialog>

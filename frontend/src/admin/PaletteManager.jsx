@@ -120,7 +120,7 @@ export const PaletteManager = ({ auth }) => {
       <section className="mt-8 bg-white border border-sand rounded-2xl px-6 py-4">
         <h2 className="eyebrow text-taupe py-2">Paletas recomendadas en la ficha de cada estilo</h2>
         <div className="divide-y divide-sand">
-          {styles.map((s) => <StylePalettes key={`${s.id}-${s.palettes.join()}`} s={s} palettes={palettes} edited={texts[`estilo.${s.id}.paletas`] !== undefined} auth={auth} />)}
+          {styles.filter((s) => !s.custom).map((s) => <StylePalettes key={`${s.id}-${s.palettes.join()}`} s={s} palettes={palettes} edited={texts[`estilo.${s.id}.paletas`] !== undefined} auth={auth} />)}
         </div>
       </section>
     </div>
