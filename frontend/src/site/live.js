@@ -37,7 +37,11 @@ export const refreshPalettes = refreshPalettesList;
 const [useSavedEvents, refreshEventsList] = makeStore("events", "events-change");
 const [useSavedOrder, refreshOrderList] = makeStore("style-order", "style-order-change");
 export const refreshStyles = refreshStylesList;
+const [useSavedServices, refreshServicesList] = makeStore("services", "services-change");
 export const refreshEvents = refreshEventsList;
+export const refreshServices = refreshServicesList;
+// Services the owners added from the panel (shown right away; the photo is optional).
+export const useCustomServices = useSavedServices;
 export const refreshStyleOrder = refreshOrderList;
 // Event types the owners added from the panel (as saved, with or without photo).
 export const useCustomEvents = useSavedEvents;
@@ -75,6 +79,7 @@ export const useContent = () => {
   const media = useMedia();
   const added = useSavedStyles();
   const addedEvents = useSavedEvents();
+  const addedServices = useSavedServices();
   const order = useStyleOrder();
   const palettes = usePalettes();
   return useMemo(() => {
@@ -89,12 +94,15 @@ export const useContent = () => {
     const suits = (s) => [...s.para, ...customEvents.filter((e) => e.styles.includes(s.id)).map((e) => e.id)];
     return {
       events: [...EVENTS.map((e) => ({ ...e, cat: e.name, name: t[`evento.${e.id}.nombre`] ?? e.name, text: t[`evento.${e.id}.texto`] ?? e.text, ideas: lines(t[`evento.${e.id}.ideas`]) ?? e.ideas })), ...customEvents],
-      services: SERVICES.map((s) => ({ ...s, title: t[`servicio.${s.id}.nombre`] ?? s.title, text: t[`servicio.${s.id}.texto`] ?? s.text })),
+      services: [
+        ...SERVICES.map((s) => ({ ...s, title: t[`servicio.${s.id}.nombre`] ?? s.title, text: t[`servicio.${s.id}.texto`] ?? s.text })),
+        ...addedServices.map((s, i) => ({ ...s, custom: true, n: String(SERVICES.length + i + 1).padStart(2, "0"), span: "md:col-span-2", img: image(`servicio-${s.id}`) })),
+      ],
       // `estilo.<id>.paletas` holds the palette ids the owners recommend for a style, comma separated.
       styles: sortBy([...STYLES.map((s) => ({
         ...s, name: t[`estilo.${s.id}.nombre`] ?? s.name, mood: t[`estilo.${s.id}.texto`] ?? s.mood, palettes: t[`estilo.${s.id}.paletas`]?.split(",") ?? s.palettes,
         furniture: lines(t[`estilo.${s.id}.mobiliario`]) ?? s.furniture, items: lines(t[`estilo.${s.id}.detalles`]) ?? s.items,
       })), ...custom], order).map((s) => ({ ...s, para: suits(s) })),
     };
-  }, [t, media, added, addedEvents, order, palettes]);
+  }, [t, media, added, addedEvents, addedServices, order, palettes]);
 };

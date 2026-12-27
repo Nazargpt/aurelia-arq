@@ -128,6 +128,11 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - Orden del catálogo: sección en la pestaña "Estilos" (flechas + Guardar orden / Original). API GET/PUT /api/style-order (colección settings, key style_order). `useContent()` ordena los estilos.
 - Tests: backend/tests/test_events.py (12 passed).
 
+## Implemented (2026-12-27, iteración 24) — Servicios propios
+- Pestaña "Servicios" (admin/ServiceManager.jsx). API GET /api/services (público), PUT/DELETE /api/services/{id} (admin, id con prefijo "x", baja lógica, máx. 20). Campos: nombre y descripción; foto opcional en el slot de media `servicio-{id}` (solo imagen).
+- `useContent().services` suma los servicios propios (visibles al crearlos) en la sección Servicios, el formulario, el mensaje de WhatsApp y el panel.
+- Tests: backend/tests/test_services.py (13 passed).
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.

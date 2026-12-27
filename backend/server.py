@@ -48,6 +48,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     "texts": [IndexModel([("key", ASCENDING)], name="key", unique=True)],
     "palettes": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "styles": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
+    "services": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "events": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "settings": [IndexModel([("key", ASCENDING)], name="key", unique=True)],
     "moodboards": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
@@ -623,6 +624,48 @@ async def remove_event(event_id: str = ApiPath(pattern=STYLE_ID_RE), _: dict = D
     res = await db.events.update_one({"id": event_id, "is_deleted": False}, {"$set": {"is_deleted": True}})
     if not res.modified_count:
         raise HTTPException(404, "Tipo de evento no encontrado")
+    return {"ok": True}
+
+
+# ---------- Custom services (the owners add their own services) ----------
+MAX_SERVICES = 20
+
+
+class ServiceIn(BaseModel):
+    title: str = Field(min_length=2, max_length=40)
+    text: str = Field(default="", max_length=300)
+
+
+class Service(ServiceIn):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+
+
+@api_router.get("/services", response_model=List[Service])
+async def list_services():
+    return await db.services.find({"is_deleted": False}, {"_id": 0}).sort("created_at", 1).to_list(MAX_SERVICES)
+
+
+@api_router.put("/services/{service_id}", response_model=Service)
+async def set_service(payload: ServiceIn, service_id: str = ApiPath(pattern=STYLE_ID_RE), member: dict = Depends(admin_only)):
+    data = {"title": payload.title.strip(), "text": payload.text.strip()}
+    if len(data["title"]) < 2:
+        raise HTTPException(422, "El servicio necesita un nombre")
+    exists = await db.services.find_one({"id": service_id, "is_deleted": False}, {"_id": 1})
+    if not exists and await db.services.count_documents({"is_deleted": False}) >= MAX_SERVICES:
+        raise HTTPException(422, f"Se pueden agregar hasta {MAX_SERVICES} servicios")
+    now = datetime.now(timezone.utc).isoformat()
+    await db.services.update_one({"id": service_id},
+                                 {"$set": {**data, "is_deleted": False, "updated_by": member["user_id"], "updated_at": now},
+                                  "$setOnInsert": {"created_at": now}}, upsert=True)
+    return Service(id=service_id, **data)
+
+
+@api_router.delete("/services/{service_id}")
+async def remove_service(service_id: str = ApiPath(pattern=STYLE_ID_RE), _: dict = Depends(admin_only)):
+    res = await db.services.update_one({"id": service_id, "is_deleted": False}, {"$set": {"is_deleted": True}})
+    if not res.modified_count:
+        raise HTTPException(404, "Servicio no encontrado")
     return {"ok": True}
 
 
