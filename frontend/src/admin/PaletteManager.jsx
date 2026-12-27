@@ -2,7 +2,8 @@ import { useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import { Plus, RotateCcw, Trash2 } from "lucide-react";
-import { refreshPalettes, usePalettes } from "../site/live";
+import { refreshPalettes, useContent, usePalettes } from "../site/live";
+import { refreshTexts, useTexts } from "../site/texts";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const ROLES = ["Base", "Acento", "Detalle"];
@@ -58,8 +59,51 @@ const Editor = ({ p, auth, isNew = false }) => {
   );
 };
 
+// Which palettes the card of a style recommends.
+const StylePalettes = ({ s, palettes, edited, auth }) => {
+  const [ids, setIds] = useState(s.palettes);
+  const [busy, setBusy] = useState(false);
+  const dirty = [...ids].sort().join() !== [...s.palettes].sort().join();
+  const toggle = (id) => setIds((v) => (v.includes(id) ? v.filter((x) => x !== id) : [...v, id]));
+  const run = async (call, ok) => {
+    setBusy(true);
+    try { await call(); refreshTexts(); toast.success(ok); } catch { toast.error("No se pudieron guardar las paletas del estilo"); }
+    setBusy(false);
+  };
+  const save = async () => {
+    const value = palettes.filter((p) => ids.includes(p.id)).map((p) => p.id).join(",");
+    if (!value) return toast.error("Elegí al menos una paleta para el estilo.");
+    run(async () => axios.put(`${API}/texts/estilo.${s.id}.paletas`, { value }, await auth()), `${s.name}: paletas recomendadas actualizadas`);
+  };
+  const restore = async () => {
+    if (!window.confirm(`¿Volver a las paletas originales de "${s.name}"?`)) return;
+    run(async () => axios.delete(`${API}/texts/estilo.${s.id}.paletas`, await auth()), "Paletas originales restauradas");
+  };
+  return (
+    <div data-testid={`style-palettes-${s.id}`} className="py-5 grid md:grid-cols-12 gap-x-6 gap-y-3 items-center">
+      <p className="md:col-span-3 text-sm text-plum">{s.name}{edited && <span data-testid={`style-palettes-badge-${s.id}`} className="eyebrow !text-[0.58rem] bg-plum text-ivory px-2 py-0.5 rounded-full ml-2">Editado</span>}</p>
+      <div className="md:col-span-7 flex flex-wrap gap-2">
+        {palettes.map((p) => {
+          const on = ids.includes(p.id);
+          return (
+            <button type="button" key={p.id} data-testid={`style-palette-${s.id}-${p.id}`} role="checkbox" aria-checked={on} onClick={() => toggle(p.id)} className={`flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border text-sm transition-colors ${on ? "border-plum bg-plum/10 text-plum" : "border-sand text-ink/60 hover:border-plum/40"}`}>
+              <span className="w-6 h-6 rounded-full border border-sand" style={{ background: p.swatch }} />{p.name}
+            </button>
+          );
+        })}
+      </div>
+      <div className="md:col-span-2 flex items-center gap-2">
+        <button type="button" data-testid={`style-palettes-save-${s.id}`} onClick={save} disabled={!dirty || busy} className="eyebrow !text-[0.62rem] bg-plum text-ivory px-4 py-2.5 rounded-full hover:bg-ocean transition-colors disabled:opacity-30">Guardar</button>
+        {edited && <button type="button" data-testid={`style-palettes-restore-${s.id}`} onClick={restore} disabled={busy} aria-label={`Volver a las paletas originales de ${s.name}`} title="Volver a las originales" className="p-2.5 text-taupe hover:text-plum"><RotateCcw size={14} /></button>}
+      </div>
+    </div>
+  );
+};
+
 export const PaletteManager = ({ auth }) => {
   const palettes = usePalettes();
+  const { styles } = useContent();
+  const texts = useTexts();
   return (
     <div data-testid="palette-manager">
       <p className="text-ink/75 max-w-2xl">Estas son las paletas que el cliente puede elegir en el sitio y en el formulario. Cada una combina tres colores: base, acento y detalle. Podés cambiar las existentes o sumar nuevas; los cambios se publican al guardar.</p>
@@ -71,6 +115,12 @@ export const PaletteManager = ({ auth }) => {
         <h2 className="eyebrow text-taupe py-2">Paletas del sitio · {palettes.length}</h2>
         <div className="divide-y divide-sand">
           {palettes.map((p) => <Editor key={`${p.id}-${p.name}-${p.colors.join("")}-${p.mood}`} p={p} auth={auth} />)}
+        </div>
+      </section>
+      <section className="mt-8 bg-white border border-sand rounded-2xl px-6 py-4">
+        <h2 className="eyebrow text-taupe py-2">Paletas recomendadas en la ficha de cada estilo</h2>
+        <div className="divide-y divide-sand">
+          {styles.map((s) => <StylePalettes key={`${s.id}-${s.palettes.join()}`} s={s} palettes={palettes} edited={texts[`estilo.${s.id}.paletas`] !== undefined} auth={auth} />)}
         </div>
       </section>
     </div>

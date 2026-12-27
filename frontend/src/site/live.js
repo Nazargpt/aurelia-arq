@@ -13,9 +13,10 @@ let request = null;
 export const useContent = () => {
   const t = useTexts();
   return useMemo(() => ({
-    events: EVENTS.map((e) => ({ ...e, cat: e.name, name: t[`evento.${e.id}.nombre`] ?? e.name })),
-    services: SERVICES.map((s) => ({ ...s, title: t[`servicio.${s.id}.nombre`] ?? s.title })),
-    styles: STYLES.map((s) => ({ ...s, name: t[`estilo.${s.id}.nombre`] ?? s.name })),
+    events: EVENTS.map((e) => ({ ...e, cat: e.name, name: t[`evento.${e.id}.nombre`] ?? e.name, text: t[`evento.${e.id}.texto`] ?? e.text })),
+    services: SERVICES.map((s) => ({ ...s, title: t[`servicio.${s.id}.nombre`] ?? s.title, text: t[`servicio.${s.id}.texto`] ?? s.text })),
+    // `estilo.<id>.paletas` holds the palette ids the owners recommend for a style, comma separated.
+    styles: STYLES.map((s) => ({ ...s, name: t[`estilo.${s.id}.nombre`] ?? s.name, mood: t[`estilo.${s.id}.texto`] ?? s.mood, palettes: t[`estilo.${s.id}.paletas`]?.split(",") ?? s.palettes })),
   }), [t]);
 };
 

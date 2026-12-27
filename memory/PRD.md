@@ -107,6 +107,10 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - Paletas administrables: pestaña "Paletas" (admin/PaletteManager.jsx) para agregar paletas nuevas (3 colores, nombre, descripción), modificar las del sitio (con "volver a la original") y quitar las agregadas. API: GET /api/palettes (público), PUT y DELETE /api/palettes/{id} (admin, baja lógica, máx. 30). Hook `usePalettes()` combina las del sitio con los cambios.
 - Tests: backend/tests/test_palettes.py (10 passed en total).
 
+## Implemented (2026-12-27, iteración 19) — Descripciones y paletas por estilo
+- Descripciones editables (pestaña Textos): `evento.{id}.texto`, `servicio.{id}.texto`, `estilo.{id}.texto` junto al nombre de cada ítem.
+- Paletas recomendadas por estilo (pestaña Paletas): se guardan como texto `estilo.{id}.paletas` (ids separados por coma) y `useContent()` las aplica en la ficha; "volver a las originales" disponible.
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.
