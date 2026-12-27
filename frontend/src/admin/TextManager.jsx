@@ -3,6 +3,13 @@ import axios from "axios";
 import { toast } from "sonner";
 import { RotateCcw } from "lucide-react";
 import { TEXT_SLOTS, refreshTexts, useTexts } from "../site/texts";
+import { instagramUser, validEmail } from "../site/Contact";
+
+// Contact fields are checked (and Instagram is stored as @usuario) before saving.
+const CONTACT = {
+  instagram: { clean: (v) => (instagramUser(v) ? `@${instagramUser(v)}` : null), error: "Escribí el usuario de Instagram (por ejemplo @aurelia.eventos) o pegá el link del perfil." },
+  email: { clean: (v) => (validEmail(v) ? v.trim() : null), error: "Ese email no parece válido." },
+};
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -19,9 +26,13 @@ const Field = ({ s, saved, auth }) => {
     try { await call(); refreshTexts(); toast.success(ok); } catch (err) { toast.error(err?.response?.data?.detail?.toString?.() || "No se pudo guardar el texto"); }
     setBusy(false);
   };
-  const save = async () => run(async () => axios.put(`${API}/texts/${s.key}`, { value: value.trim() }, await auth()), `${s.label}: texto actualizado en el sitio`);
+  const save = async () => {
+    const clean = s.kind ? CONTACT[s.kind].clean(value) : value.trim();
+    if (!clean) return toast.error(CONTACT[s.kind].error);
+    return run(async () => axios.put(`${API}/texts/${s.key}`, { value: clean }, await auth()), `${s.label}: actualizado en el sitio`);
+  };
   const restore = async () => {
-    if (!window.confirm(`¿Volver al texto original en "${s.label}"?`)) return;
+    if (!window.confirm(s.kind ? `¿Quitar ${s.label} del sitio?` : `¿Volver al texto original en "${s.label}"?`)) return;
     run(async () => axios.delete(`${API}/texts/${s.key}`, await auth()), "Texto original restaurado");
   };
 
@@ -34,11 +45,11 @@ const Field = ({ s, saved, auth }) => {
         {saved !== undefined && <span data-testid={`text-badge-${s.key}`} className="eyebrow !text-[0.58rem] bg-plum text-ivory px-2 py-0.5 rounded-full ml-2">Editado</span>}
       </label>
       <div className="md:col-span-6">
-        <Tag id={`text-${s.key}`} data-testid={`text-input-${s.key}`} value={value} onChange={(e) => setValue(e.target.value)} maxLength={s.max ?? (s.long ? 400 : 120)} rows={s.long ? 3 : undefined} className={`${field} ${s.long ? "resize-none" : ""}`} />
+        <Tag id={`text-${s.key}`} data-testid={`text-input-${s.key}`} value={value} placeholder={s.placeholder} onChange={(e) => setValue(e.target.value)} maxLength={s.max ?? (s.long ? 400 : 120)} rows={s.long ? 3 : undefined} className={`${field} ${s.long ? "resize-none" : ""}`} />
       </div>
       <div className="md:col-span-3 flex items-center gap-2">
         <button data-testid={`text-save-${s.key}`} onClick={save} disabled={!dirty || busy} className="eyebrow !text-[0.62rem] bg-plum text-ivory px-4 py-2.5 rounded-full hover:bg-ocean transition-colors disabled:opacity-30">Guardar</button>
-        {saved !== undefined && <button data-testid={`text-restore-${s.key}`} onClick={restore} disabled={busy} className="eyebrow !text-[0.62rem] inline-flex items-center gap-1.5 px-3 py-2.5 text-taupe hover:text-plum"><RotateCcw size={12} /> Original</button>}
+        {saved !== undefined && <button data-testid={`text-restore-${s.key}`} onClick={restore} disabled={busy} className="eyebrow !text-[0.62rem] inline-flex items-center gap-1.5 px-3 py-2.5 text-taupe hover:text-plum"><RotateCcw size={12} /> {s.kind ? "Quitar" : "Original"}</button>}
       </div>
     </div>
   );

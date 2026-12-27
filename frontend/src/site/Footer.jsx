@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
-import { Instagram } from "lucide-react";
 import { Monogram, Wordmark } from "./Brand";
 import { OWNERS } from "./content";
+import { ContactLinks } from "./Contact";
 
 export const Footer = () => (
   <footer data-testid="footer" className="pal-footer bg-ink text-ivory">
@@ -24,8 +24,8 @@ export const Footer = () => (
           <p className="text-sm text-ivory/85">CABA<br />Provincia de Buenos Aires</p>
         </div>
         <div>
-          <p className="eyebrow text-sand mb-4">Redes</p>
-          <span data-testid="footer-instagram" className="inline-flex items-center gap-2 text-sm text-ivory/70"><Instagram size={16} /> Instagram · próximamente</span>
+          <p className="eyebrow text-sand mb-4">Redes y contacto</p>
+          <ContactLinks prefix="footer" linkClassName="text-ivory/85 hover:text-champagne transition-colors" pendingClassName="text-ivory/70" />
         </div>
       </div>
       <div className="mt-16 flex flex-wrap justify-between gap-4 text-xs text-ivory/60">

@@ -14,6 +14,10 @@ const item = (prefix, title, text) => [name(`${prefix}.nombre`, `${title} · nom
 
 // Every editable title and text of the public site, grouped by section (used by the site and by the panel).
 export const TEXT_SLOTS = [
+  { section: "Contacto · Instagram y email (se muestran en el pie y junto al formulario)", slots: [
+    { key: "contacto.instagram", label: "Instagram", value: "", long: false, max: 80, kind: "instagram", placeholder: "@aurelia.eventos o el link del perfil" },
+    { key: "contacto.email", label: "Email", value: "", long: false, max: 120, kind: "email", placeholder: "hola@aurelia.com" },
+  ] },
   { section: "Portada", slots: [
     slot("hero.titulo1", "Título · primera línea", "Arquitectura"),
     slot("hero.titulo2", "Título · segunda línea", "para eventos"),

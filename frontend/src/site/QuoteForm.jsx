@@ -8,6 +8,14 @@ import { T } from "./texts";
 import { SectionHead } from "./motion";
 import { QuoteSuccess } from "./QuoteSuccess";
 import { useMoodboard } from "./favorites";
+import { ContactLinks, useContact } from "./Contact";
+
+// Instagram and email under the WhatsApp numbers, once the owners load them.
+const DirectContact = () => {
+  const { instagram, email } = useContact();
+  if (!instagram && !email) return null;
+  return <ContactLinks prefix="direct" className="mt-8" linkClassName="text-ink/85 hover:text-plum transition-colors" />;
+};
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const EMPTY = { name: "", phone: "", email: "", event_type: "", event_date: "", event_time: "", event_end: "", guests: "", zone: "", services: [], palette: "", style: "", message: "", responsable: "guada" };
@@ -108,6 +116,7 @@ export const QuoteForm = () => {
               </a>
             ))}
           </div>
+          <DirectContact />
         </div>
         <div className="lg:col-span-7 lg:col-start-6">
           {done ? <QuoteSuccess done={done} onReset={() => setDone(null)} /> : (
