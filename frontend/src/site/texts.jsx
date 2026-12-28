@@ -27,7 +27,7 @@ export const TEXT_SLOTS = [
     slot("hero.etiqueta", "Etiqueta sobre la imagen", "CABA · Provincia de Buenos Aires"),
   ] },
   { section: "Tipos de evento", slots: [
-    slot("eventos.rotulo", "Rótulo", "Tipos de evento · 01—10"),
+    slot("eventos.rotulo", "Rótulo", "Tipos de evento"),
     slot("eventos.titulo", "Título", "Una idea distinta para cada celebración"),
     slot("eventos.texto", "Texto", "Elegí tu evento y mirá cómo lo imaginamos. Las imágenes de concepto están creadas con IA; cuando hay fotos reales de nuestros eventos, las ves al lado.", true),
   ] },
@@ -37,9 +37,9 @@ export const TEXT_SLOTS = [
     slot("servicios.titulo", "Título", "Todo lo que un evento necesita, proyectado"),
     slot("servicios.texto", "Texto", "Contratá un servicio puntual o la producción completa. Cada propuesta se arma a medida del lugar, la fecha y la cantidad de invitados.", true),
   ] },
-  { section: "Servicios · nombre y descripción de cada uno", slots: SERVICES.flatMap((s) => item(`servicio.${s.id}`, s.title, s.text)) },
+  { section: "Servicios · nombre, descripción y qué incluye cada uno", slots: SERVICES.flatMap((s) => [...item(`servicio.${s.id}`, s.title, s.text), list(`servicio.${s.id}.incluye`, `${s.title} · qué incluye (uno por línea)`, s.includes)]) },
   { section: "Catálogo de estilos", slots: [
-    slot("catalogo.rotulo", "Rótulo", `Catálogo de decoración · ${String(STYLES.length).padStart(2, "0")} estilos`),
+    slot("catalogo.rotulo", "Rótulo", "Catálogo de decoración"),
     slot("catalogo.titulo", "Título", "Encontrá el estilo de tu evento"),
     slot("catalogo.texto", "Texto", "Filtrá por tipo de evento, tocá un estilo para ver su ficha y guardá tus favoritos con el corazón. Todo se adapta al lugar y a tu paleta.", true),
   ] },

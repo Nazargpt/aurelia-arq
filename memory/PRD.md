@@ -152,6 +152,13 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - Los originales borrados se guardan en el texto `servicios.ocultos` (ids separados por coma); live.js los excluye de `services` (sección y formulario, renumerados) y expone `allServices` para el panel (QuoteCard sigue mostrando el nombre en pedidos viejos).
 - Rótulo por defecto de la sección: "Servicios".
 
+## Implemented (2026-12-28, iteración 30) — Borrar estilos/eventos, orden de servicios, ficha de servicio
+- admin/Originals.jsx (compartido): "Borrar del sitio" / "Volver a mostrar" para los originales; textos `servicios.ocultos`, `estilos.ocultos`, `eventos.ocultos`. Estilos y eventos exigen al menos uno visible. Botones rotulados "Borrar ..." en los propios.
+- live.js: `events`/`styles`/`services` = visibles; `allEvents`/`allStyles`/`allServices` para el panel (QuoteCard, useCatalog(true)).
+- admin/Order.jsx (compartido): orden del catálogo y orden de servicios. API GET/PUT /api/service-order (settings key service_order).
+- site/ServiceDetail.jsx: ficha al tocar un servicio (fotos, qué incluye, "Pedir este servicio" -> evento pick-service preselecciona el servicio en el formulario). 18 imágenes IA (`more`) e `includes` en SERVICES; editable: texto `servicio.{id}.incluye`, slots `servicio-{id}-1/2`; servicios propios con campo `includes` (máx. 8) y dos fotos extra.
+- Rótulos por defecto sin números: "Tipos de evento", "Catálogo de decoración".
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.

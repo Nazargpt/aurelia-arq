@@ -67,8 +67,10 @@ export const QuoteForm = () => {
   useEffect(() => {
     const keys = { "pick-palette": "palette", "pick-event": "event_type", "pick-style": "style" };
     const h = (e) => set(keys[e.type], e.detail);
+    const addService = (e) => setF((p) => (p.services.includes(e.detail) ? p : { ...p, services: [...p.services, e.detail] }));
     Object.keys(keys).forEach((k) => window.addEventListener(k, h));
-    return () => Object.keys(keys).forEach((k) => window.removeEventListener(k, h));
+    window.addEventListener("pick-service", addService);
+    return () => { Object.keys(keys).forEach((k) => window.removeEventListener(k, h)); window.removeEventListener("pick-service", addService); };
   }, []);
 
   const [taken, setTaken] = useState([]);

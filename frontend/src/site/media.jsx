@@ -75,6 +75,7 @@ export const MEDIA_SLOTS = [
   { section: "Portada", slots: [{ slot: "portada", label: "Imagen o video principal", src: IMG.hero }] },
   { section: "Tipos de evento", slots: EVENTS.map((e) => ({ slot: `evento-${e.id}`, label: e.name, src: e.img })) },
   { section: "Servicios", slots: SERVICES.filter((s) => s.img).map((s) => ({ slot: `servicio-${s.id}`, label: s.title, src: s.img })) },
+  { section: "Servicios · fotos de la ficha", slots: SERVICES.flatMap((s) => s.more.map((src, i) => ({ slot: `servicio-${s.id}-${i + 1}`, label: `${s.title} · detalle ${i + 1}`, src }))) },
   { section: "Catálogo de estilos", slots: STYLES.flatMap((s) => [s.img, ...s.more].map((src, i) => ({ slot: `estilo-${s.id}-${i}`, label: `${s.name} · ${i === 0 ? "principal" : `detalle ${i}`}`, src }))) },
   { section: "Atmósferas (galería de referencia)", slots: GALLERY.map((g, i) => ({ slot: `galeria-${i}`, label: g.title, src: g.img })) },
   { section: "Cobertura", slots: [{ slot: "cobertura", label: "Imagen o video lateral", src: IMG.outdoor }] },

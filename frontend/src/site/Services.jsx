@@ -1,8 +1,15 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { useContent } from "./live";
 import { Media } from "./media";
 import { T } from "./texts";
-import { SectionHead } from "./motion";
+import { SectionHead, scrollToId } from "./motion";
+import { ServiceDetail } from "./ServiceDetail";
+
+const pickService = (id) => {
+  window.dispatchEvent(new CustomEvent("pick-service", { detail: id }));
+  scrollToId("presupuesto");
+};
 
 const TONES = {
   plum: "bg-plum text-ivory",
@@ -11,15 +18,20 @@ const TONES = {
   default: "bg-cream text-ink",
 };
 
-const Card = ({ s, i }) => {
+const Card = ({ s, i, onOpen }) => {
   return (
     <motion.article
       data-testid={`service-${s.id}`}
+      role="button"
+      tabIndex={0}
+      aria-label={`Ver la ficha de ${s.title}`}
+      onClick={onOpen}
+      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onOpen())}
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
       transition={{ duration: 0.9, delay: (i % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
-      className={`group relative overflow-hidden min-h-[260px] p-7 md:p-8 flex flex-col justify-between rounded-2xl hover:-translate-y-1 transition-transform duration-300 ${s.span} ${s.img ? "bg-black text-white" : TONES[s.tone || "default"]}`}
+      className={`group cursor-pointer relative overflow-hidden min-h-[260px] p-7 md:p-8 flex flex-col justify-between rounded-2xl hover:-translate-y-1 transition-transform duration-300 ${s.span} ${s.img ? "bg-black text-white" : TONES[s.tone || "default"]}`}
     >
       {s.img && (
         <>
@@ -39,6 +51,8 @@ const Card = ({ s, i }) => {
 
 export const Services = () => {
   const { services } = useContent();
+  const [open, setOpen] = useState(null);
+  const shown = services.find((s) => s.id === open);
   return (
   <section id="servicios" data-testid="services-section" className="pal-services bg-ivory text-ink"><div className="max-w-[1440px] mx-auto px-5 sm:px-10 py-24 md:py-36">
     <div className="grid lg:grid-cols-12 gap-8 items-end">
@@ -46,8 +60,9 @@ export const Services = () => {
       <p className="lg:col-span-4 text-ink/75 leading-relaxed mb-12 md:mb-16"><T k="servicios.texto" /></p>
     </div>
     <div className="grid grid-cols-1 md:grid-cols-6 md:auto-rows-[280px] gap-3">
-      {services.map((s, i) => <Card key={s.id} s={s} i={i} />)}
+      {services.map((s, i) => <Card key={s.id} s={s} i={i} onOpen={() => setOpen(s.id)} />)}
     </div>
+    {shown && <ServiceDetail key={shown.id} service={shown} onClose={() => setOpen(null)} onPick={() => { setOpen(null); pickService(shown.id); }} />}
   </div></section>
   );
 };

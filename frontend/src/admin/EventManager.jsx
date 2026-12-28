@@ -5,6 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { refreshEvents, useContent, useCustomEvents } from "../site/live";
 import { useMedia } from "../site/media";
 import { Slot } from "./MediaManager";
+import { Originals, removeBtn } from "./Originals";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const NEW = { name: "", text: "", ideas: [], styles: [] };
@@ -66,7 +67,7 @@ const Item = ({ ev, auth }) => {
         <h2 className="font-display text-2xl text-plum">{ev.name}</h2>
         <div className="flex items-center gap-3">
           <span data-testid={`event-status-${ev.id}`} className={`eyebrow !text-[0.58rem] px-3 py-1 rounded-full ${visible ? "bg-sage text-ivory" : "bg-gold/25 text-plum"}`}>{visible ? "Visible en el sitio" : "Falta la foto · todavía no se ve"}</span>
-          <button data-testid={`event-remove-${ev.id}`} onClick={remove} aria-label={`Quitar el tipo de evento ${ev.name}`} title="Quitar" className="p-2 text-taupe hover:text-plum"><Trash2 size={16} /></button>
+          <button data-testid={`event-remove-${ev.id}`} onClick={remove} className={removeBtn}><Trash2 size={13} /> Borrar tipo de evento</button>
         </div>
       </div>
       <div className="grid md:grid-cols-12 gap-6">
@@ -79,6 +80,7 @@ const Item = ({ ev, auth }) => {
 
 export const EventManager = ({ auth }) => {
   const events = useCustomEvents();
+  const { events: visible, allEvents } = useContent();
   return (
     <div data-testid="event-manager">
       <p className="text-ink/75 max-w-2xl">Sumá tipos de evento propios. Primero creá el tipo de evento y después subí su foto: aparece en el sitio, en los filtros del catálogo y en el formulario cuando tiene la foto. Los diez que vinieron con el sitio se editan desde “Textos” e “Imágenes del sitio”.</p>
@@ -88,6 +90,7 @@ export const EventManager = ({ auth }) => {
       </section>
       {events.length === 0 && <p data-testid="event-empty" className="text-ink/70 py-10">Todavía no agregaron tipos de evento propios.</p>}
       {events.map((ev) => <Item key={ev.id} ev={ev} auth={auth} />)}
+      <Originals testid="event" title="Tipos de evento del sitio" intro="Los que borren dejan de verse en la sección Tipos de evento, en los filtros del catálogo y en el formulario de presupuesto." items={allEvents.filter((e) => !e.custom)} textKey="eventos.ocultos" locked={visible.length <= 1} auth={auth} />
     </div>
   );
 };

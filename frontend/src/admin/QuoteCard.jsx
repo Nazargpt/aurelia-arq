@@ -20,7 +20,7 @@ const waClient = (phone) => {
 };
 
 export const QuoteCard = ({ quote: x, onUpdate, resolve }) => {
-  const { allServices: SERVICES, styles: STYLES } = useContent();
+  const { allServices: SERVICES, allStyles: STYLES } = useContent();
   const PALETTES = usePalettes();
   const [notes, setNotes] = useState(x.notes || "");
   const [when, setWhen] = useState({ event_date: x.event_date || "", event_time: x.event_time || "", event_end: x.event_end || "" });

@@ -77,7 +77,7 @@ const Media = ({ ev, photos, prefix, corner }) => {
 export const EventTypes = () => {
   const { events: EVENTS } = useContent();
   const [active, setActive] = useState(EVENTS[0].id);
-  const ev = EVENTS.find((e) => e.id === active);
+  const ev = EVENTS.find((e) => e.id === active) ?? EVENTS[0];
   const photos = usePhotos();
   // Hover intent: crossing other rows on the way to the image must not switch the event.
   const timer = useRef(null);

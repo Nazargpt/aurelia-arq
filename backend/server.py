@@ -562,24 +562,41 @@ async def remove_style(style_id: str = ApiPath(pattern=STYLE_ID_RE), _: dict = D
 
 
 # ---------- Catalogue order (the owners choose in which order the styles are shown) ----------
-class StyleOrder(BaseModel):
+class ItemOrder(BaseModel):
     ids: List[ShortId] = Field(max_length=60)
+
+
+async def read_order(key: str) -> List[str]:
+    doc = await db.settings.find_one({"key": key}, {"_id": 0, "ids": 1})
+    return (doc or {}).get("ids", [])
+
+
+async def write_order(key: str, payload: ItemOrder, member: dict) -> List[str]:
+    """An empty list means the site's original order."""
+    ids = list(dict.fromkeys(payload.ids))
+    await db.settings.update_one({"key": key}, {"$set": {"ids": ids, "updated_by": member["user_id"],
+                                                         "updated_at": datetime.now(timezone.utc).isoformat()}}, upsert=True)
+    return ids
 
 
 @api_router.get("/style-order", response_model=List[str])
 async def get_style_order():
-    doc = await db.settings.find_one({"key": "style_order"}, {"_id": 0, "ids": 1})
-    return (doc or {}).get("ids", [])
+    return await read_order("style_order")
 
 
 @api_router.put("/style-order", response_model=List[str])
-async def set_style_order(payload: StyleOrder, member: dict = Depends(admin_only)):
-    """An empty list means the site's original order."""
-    ids = list(dict.fromkeys(payload.ids))
-    await db.settings.update_one({"key": "style_order"},
-                                 {"$set": {"ids": ids, "updated_by": member["user_id"],
-                                           "updated_at": datetime.now(timezone.utc).isoformat()}}, upsert=True)
-    return ids
+async def set_style_order(payload: ItemOrder, member: dict = Depends(admin_only)):
+    return await write_order("style_order", payload, member)
+
+
+@api_router.get("/service-order", response_model=List[str])
+async def get_service_order():
+    return await read_order("service_order")
+
+
+@api_router.put("/service-order", response_model=List[str])
+async def set_service_order(payload: ItemOrder, member: dict = Depends(admin_only)):
+    return await write_order("service_order", payload, member)
 
 
 # ---------- Custom event types (the owners add their own event types) ----------
@@ -634,6 +651,7 @@ MAX_SERVICES = 20
 class ServiceIn(BaseModel):
     title: str = Field(min_length=2, max_length=40)
     text: str = Field(default="", max_length=300)
+    includes: List[Annotated[str, StringConstraints(min_length=1, max_length=80)]] = Field(default_factory=list, max_length=8)
 
 
 class Service(ServiceIn):
@@ -648,7 +666,7 @@ async def list_services():
 
 @api_router.put("/services/{service_id}", response_model=Service)
 async def set_service(payload: ServiceIn, service_id: str = ApiPath(pattern=STYLE_ID_RE), member: dict = Depends(admin_only)):
-    data = {"title": payload.title.strip(), "text": payload.text.strip()}
+    data = {"title": payload.title.strip(), "text": payload.text.strip(), "includes": payload.includes}
     if len(data["title"]) < 2:
         raise HTTPException(422, "El servicio necesita un nombre")
     exists = await db.services.find_one({"id": service_id, "is_deleted": False}, {"_id": 1})

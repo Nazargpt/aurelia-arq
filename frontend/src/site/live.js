@@ -40,6 +40,10 @@ export const refreshStyles = refreshStylesList;
 const [useSavedServices, refreshServicesList] = makeStore("services", "services-change");
 export const refreshEvents = refreshEventsList;
 export const refreshServices = refreshServicesList;
+const [useSavedServiceOrder, refreshServiceOrderList] = makeStore("service-order", "service-order-change");
+export const refreshServiceOrder = refreshServiceOrderList;
+// Service ids in the order the owners chose (empty: the site's original order).
+export const useServiceOrder = useSavedServiceOrder;
 // Services the owners added from the panel (shown right away; the photo is optional).
 export const useCustomServices = useSavedServices;
 export const refreshStyleOrder = refreshOrderList;
@@ -81,6 +85,7 @@ export const useContent = () => {
   const addedEvents = useSavedEvents();
   const addedServices = useSavedServices();
   const order = useStyleOrder();
+  const serviceOrder = useSavedServiceOrder();
   const palettes = usePalettes();
   return useMemo(() => {
     const image = (slot) => (media[slot]?.kind === "image" ? media[slot].url : null);
@@ -95,19 +100,27 @@ export const useContent = () => {
     // `servicios.ocultos` holds the ids of the site's own services the owners removed, comma separated.
     const hidden = t["servicios.ocultos"]?.split(",") ?? [];
     const allServices = [
-      ...SERVICES.map((s) => ({ ...s, title: t[`servicio.${s.id}.nombre`] ?? s.title, text: t[`servicio.${s.id}.texto`] ?? s.text, hidden: hidden.includes(s.id) })),
-      ...addedServices.map((s) => ({ ...s, custom: true, span: "md:col-span-2", img: image(`servicio-${s.id}`) })),
+      ...SERVICES.map((s) => ({ ...s, title: t[`servicio.${s.id}.nombre`] ?? s.title, text: t[`servicio.${s.id}.texto`] ?? s.text, includes: lines(t[`servicio.${s.id}.incluye`]) ?? s.includes, hidden: hidden.includes(s.id) })),
+      ...addedServices.map((s) => ({ ...s, custom: true, span: "md:col-span-2", img: image(`servicio-${s.id}`), more: [1, 2].map((i) => image(`servicio-${s.id}-${i}`)).filter(Boolean) })),
     ];
+    // `eventos.ocultos` / `estilos.ocultos`: the site's own event types and styles the owners removed.
+    const off = (key) => t[key]?.split(",") ?? [];
+    const hiddenEvents = off("eventos.ocultos");
+    const hiddenStyles = off("estilos.ocultos");
+    const allEvents = [...EVENTS.map((e) => ({ ...e, cat: e.name, name: t[`evento.${e.id}.nombre`] ?? e.name, text: t[`evento.${e.id}.texto`] ?? e.text, ideas: lines(t[`evento.${e.id}.ideas`]) ?? e.ideas, hidden: hiddenEvents.includes(e.id) })), ...customEvents];
+    const allStyles = sortBy([...STYLES.map((s) => ({
+      ...s, name: t[`estilo.${s.id}.nombre`] ?? s.name, mood: t[`estilo.${s.id}.texto`] ?? s.mood, palettes: t[`estilo.${s.id}.paletas`]?.split(",") ?? s.palettes,
+      furniture: lines(t[`estilo.${s.id}.mobiliario`]) ?? s.furniture, items: lines(t[`estilo.${s.id}.detalles`]) ?? s.items, hidden: hiddenStyles.includes(s.id),
+    })), ...custom], order).map((s) => ({ ...s, para: suits(s) }));
     return {
-      events: [...EVENTS.map((e) => ({ ...e, cat: e.name, name: t[`evento.${e.id}.nombre`] ?? e.name, text: t[`evento.${e.id}.texto`] ?? e.text, ideas: lines(t[`evento.${e.id}.ideas`]) ?? e.ideas })), ...customEvents],
-      services: allServices.filter((s) => !s.hidden).map((s, i) => ({ ...s, n: String(i + 1).padStart(2, "0") })),
-      // Every service, including the site's own ones the owners removed (`hidden`): the panel needs them all.
+      events: allEvents.filter((e) => !e.hidden),
+      services: sortBy(allServices.filter((s) => !s.hidden), serviceOrder).map((s, i) => ({ ...s, n: String(i + 1).padStart(2, "0") })),
+      // Everything, including the site's own items the owners removed (`hidden`): the panel needs them all.
       allServices,
+      allEvents,
+      allStyles,
       // `estilo.<id>.paletas` holds the palette ids the owners recommend for a style, comma separated.
-      styles: sortBy([...STYLES.map((s) => ({
-        ...s, name: t[`estilo.${s.id}.nombre`] ?? s.name, mood: t[`estilo.${s.id}.texto`] ?? s.mood, palettes: t[`estilo.${s.id}.paletas`]?.split(",") ?? s.palettes,
-        furniture: lines(t[`estilo.${s.id}.mobiliario`]) ?? s.furniture, items: lines(t[`estilo.${s.id}.detalles`]) ?? s.items,
-      })), ...custom], order).map((s) => ({ ...s, para: suits(s) })),
+      styles: allStyles.filter((x) => !x.hidden),
     };
-  }, [t, media, added, addedEvents, addedServices, order, palettes]);
+  }, [t, media, added, addedEvents, addedServices, order, serviceOrder, palettes]);
 };

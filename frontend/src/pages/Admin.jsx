@@ -46,7 +46,7 @@ const Dashboard = () => {
   const [owner, setOwner] = useState("todas");
   const [q, setQ] = useState("");
   const [tab, setTab] = useState("pedidos");
-  const resolve = useCatalog();
+  const resolve = useCatalog(true);
 
   const auth = useCallback(async () => ({ headers: { Authorization: `Bearer ${await getToken()}` } }), [getToken]);
 
