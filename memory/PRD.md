@@ -164,6 +164,10 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - Paquetes: colección `packages`, GET /api/packages, PUT/DELETE /api/packages/{id} (admin, mín. 2 servicios, máx. 12, baja lógica); admin/PackageManager.jsx (pestaña "Paquetes"); site/Packages.jsx debajo de la grilla de servicios (solo si hay paquetes con ≥2 servicios visibles). "Pedir este paquete" -> evento pick-package: marca los servicios y guarda `package` (nombre) en el pedido, el mensaje de WhatsApp y QuoteCard.
 - Tests: tests/test_packages.py (14 passed).
 
+## Implemented (2026-12-28, iteración 32) — Correcciones de la presentación
+- motion.jsx useLenis: `history.scrollRestoration = "manual"` + scrollTo(0,0) al abrir la página principal (al recargar, el navegador restauraba el scroll y la presentación quedaba corrida bajo el menú; reproducido).
+- Intro.jsx: el texto del barrido de luz ahora tiene opacidad 0 salvo durante el barrido y la banda se mueve por atributo `x` (attrX), no por transform dentro del clipPath. Causa probable del nombre visible antes de tiempo en celulares (no reproducido: sin navegador de iPhone en el entorno).
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.

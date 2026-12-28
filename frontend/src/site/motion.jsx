@@ -11,6 +11,9 @@ export const scrollToId = (id) => {
 
 export const useLenis = () => {
   useEffect(() => {
+    // Always open at the top: a reload must not land halfway down the opening presentation.
+    window.history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
     const lenis = new Lenis({ duration: 1, smoothWheel: true });
     window.__lenis = lenis;
     let raf;

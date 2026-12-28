@@ -9,6 +9,7 @@ const ease = [0.22, 1, 0.36, 1];
 const T_DRAW = 0.2; // figures are drawn
 const T_BUILD = 2.5; // figures travel into the letters
 const T_WORD = 4.5; // the lettering takes over
+const SWEEP = 0.9; // the light sweep starts this long after the lettering
 
 // Each letter as plain strokes: [letter, centre x, path].
 const A = (x) => [`M${x} 230 L${x + 65} 70`, `M${x + 65} 70 L${x + 130} 230`];
@@ -64,7 +65,8 @@ const Scene = ({ still, word }) => (
     <defs>
       <pattern id="intro-grid" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1.1" fill={GOLD} /></pattern>
       <filter id="intro-glow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-      <clipPath id="intro-sweep"><motion.rect y="0" width="150" height="300" initial={{ x: -200 }} animate={{ x: 1300 }} transition={{ delay: (word ?? 0) + 0.9, duration: 1.5, ease: "easeInOut" }} transform="skewX(-20)" /></clipPath>
+      {/* The band moves through its `x` attribute: transforms inside a clipPath are not reliable on every phone browser. */}
+      <clipPath id="intro-sweep"><motion.rect y="0" width="150" height="300" initial={{ attrX: -200 }} animate={{ attrX: 1300 }} transition={{ delay: (word ?? 0) + SWEEP, duration: 1.5, ease: "easeInOut" }} transform="skewX(-20)" /></clipPath>
     </defs>
 
     <motion.rect x="-200" y="-200" width="1600" height="700" fill="url(#intro-grid)" initial={still ? false : { opacity: 0 }} animate={{ opacity: still ? 0.14 : [0, 0.5, 0.14] }} transition={{ duration: T_WORD + 0.8, times: [0, 0.2, 1] }} />
@@ -94,7 +96,9 @@ const Scene = ({ still, word }) => (
 
     <motion.text data-testid="intro-wordmark" x="600" y="230" textAnchor="middle" fill={GOLD} fontSize="200" fontWeight="300" fontFamily="'Cormorant Garamond', serif"
       initial={word === null ? false : { opacity: 0, filter: "blur(14px)", letterSpacing: "0.1em" }} animate={{ opacity: 1, filter: "blur(0px)", letterSpacing: "0.07em" }} transition={{ delay: word ?? 0, duration: 1.3, ease }}>AURELIA</motion.text>
-    <text x="600" y="230" textAnchor="middle" fill="#FFF6E2" fontSize="200" fontWeight="300" letterSpacing="0.07em" fontFamily="'Cormorant Garamond', serif" clipPath="url(#intro-sweep)" aria-hidden="true">AURELIA</text>
+    {/* Light sweep: only visible while the band crosses, so it can never show the name before its moment. */}
+    <motion.text x="600" y="230" textAnchor="middle" fill="#FFF6E2" fontSize="200" fontWeight="300" letterSpacing="0.07em" fontFamily="'Cormorant Garamond', serif" clipPath="url(#intro-sweep)" aria-hidden="true"
+      initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 1, 0] }} transition={{ delay: (word ?? 0) + SWEEP, duration: 1.5, times: [0, 0.04, 0.96, 1] }}>AURELIA</motion.text>
   </svg>
 );
 
