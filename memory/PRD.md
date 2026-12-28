@@ -159,6 +159,11 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - site/ServiceDetail.jsx: ficha al tocar un servicio (fotos, qué incluye, "Pedir este servicio" -> evento pick-service preselecciona el servicio en el formulario). 18 imágenes IA (`more`) e `includes` en SERVICES; editable: texto `servicio.{id}.incluye`, slots `servicio-{id}-1/2`; servicios propios con campo `includes` (máx. 8) y dos fotos extra.
 - Rótulos por defecto sin números: "Tipos de evento", "Catálogo de decoración".
 
+## Implemented (2026-12-28, iteración 31) — Grilla pareja y paquetes de servicios
+- Services.jsx: `spansFor(n)` reparte las columnas por posición (filas 4+2, 2+2+2, 2+4, 3+3; resto 6 o 3+3) para que no queden huecos; se quitó `span` de SERVICES.
+- Paquetes: colección `packages`, GET /api/packages, PUT/DELETE /api/packages/{id} (admin, mín. 2 servicios, máx. 12, baja lógica); admin/PackageManager.jsx (pestaña "Paquetes"); site/Packages.jsx debajo de la grilla de servicios (solo si hay paquetes con ≥2 servicios visibles). "Pedir este paquete" -> evento pick-package: marca los servicios y guarda `package` (nombre) en el pedido, el mensaje de WhatsApp y QuoteCard.
+- Tests: tests/test_packages.py (14 passed).
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.

@@ -40,6 +40,10 @@ export const refreshStyles = refreshStylesList;
 const [useSavedServices, refreshServicesList] = makeStore("services", "services-change");
 export const refreshEvents = refreshEventsList;
 export const refreshServices = refreshServicesList;
+const [useSavedPackages, refreshPackagesList] = makeStore("packages", "packages-change");
+export const refreshPackages = refreshPackagesList;
+// Packages the owners put together from the panel (as saved).
+export const useCustomPackages = useSavedPackages;
 const [useSavedServiceOrder, refreshServiceOrderList] = makeStore("service-order", "service-order-change");
 export const refreshServiceOrder = refreshServiceOrderList;
 // Service ids in the order the owners chose (empty: the site's original order).
@@ -86,6 +90,7 @@ export const useContent = () => {
   const addedServices = useSavedServices();
   const order = useStyleOrder();
   const serviceOrder = useSavedServiceOrder();
+  const savedPackages = useSavedPackages();
   const palettes = usePalettes();
   return useMemo(() => {
     const image = (slot) => (media[slot]?.kind === "image" ? media[slot].url : null);
@@ -101,7 +106,7 @@ export const useContent = () => {
     const hidden = t["servicios.ocultos"]?.split(",") ?? [];
     const allServices = [
       ...SERVICES.map((s) => ({ ...s, title: t[`servicio.${s.id}.nombre`] ?? s.title, text: t[`servicio.${s.id}.texto`] ?? s.text, includes: lines(t[`servicio.${s.id}.incluye`]) ?? s.includes, hidden: hidden.includes(s.id) })),
-      ...addedServices.map((s) => ({ ...s, custom: true, span: "md:col-span-2", img: image(`servicio-${s.id}`), more: [1, 2].map((i) => image(`servicio-${s.id}-${i}`)).filter(Boolean) })),
+      ...addedServices.map((s) => ({ ...s, custom: true, img: image(`servicio-${s.id}`), more: [1, 2].map((i) => image(`servicio-${s.id}-${i}`)).filter(Boolean) })),
     ];
     // `eventos.ocultos` / `estilos.ocultos`: the site's own event types and styles the owners removed.
     const off = (key) => t[key]?.split(",") ?? [];
@@ -115,6 +120,8 @@ export const useContent = () => {
     return {
       events: allEvents.filter((e) => !e.hidden),
       services: sortBy(allServices.filter((s) => !s.hidden), serviceOrder).map((s, i) => ({ ...s, n: String(i + 1).padStart(2, "0") })),
+      // Packages keep only the services still offered; with fewer than two left they are not shown.
+      packages: savedPackages.map((p) => ({ ...p, services: p.services.filter((id) => allServices.some((s) => s.id === id && !s.hidden)) })).filter((p) => p.services.length >= 2),
       // Everything, including the site's own items the owners removed (`hidden`): the panel needs them all.
       allServices,
       allEvents,
@@ -122,5 +129,5 @@ export const useContent = () => {
       // `estilo.<id>.paletas` holds the palette ids the owners recommend for a style, comma separated.
       styles: allStyles.filter((x) => !x.hidden),
     };
-  }, [t, media, added, addedEvents, addedServices, order, serviceOrder, palettes]);
+  }, [t, media, added, addedEvents, addedServices, order, serviceOrder, savedPackages, palettes]);
 };

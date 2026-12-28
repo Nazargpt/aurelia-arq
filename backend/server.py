@@ -49,6 +49,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     "palettes": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "styles": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "services": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
+    "packages": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "events": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "settings": [IndexModel([("key", ASCENDING)], name="key", unique=True)],
     "moodboards": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
@@ -142,6 +143,7 @@ class QuoteCreate(BaseModel):
     services: List[str] = Field(default_factory=list, max_length=20)
     palette: Optional[str] = Field(default="", max_length=40)
     style: Optional[str] = Field(default="", max_length=40)
+    package: Optional[str] = Field(default="", max_length=60)
     moodboard: List[str] = Field(default_factory=list, max_length=60)
     message: Optional[str] = Field(default="", max_length=2000)
     responsable: Literal["guada", "juli"]
@@ -772,6 +774,49 @@ async def remove_testimonial(item_id: str, _: dict = Depends(admin_only)):
     res = await db.testimonials.update_one({"id": item_id, "is_deleted": False}, {"$set": {"is_deleted": True}})
     if not res.matched_count:
         raise HTTPException(404, "Opinión no encontrada")
+    return {"ok": True}
+
+
+# ---------- Packages (the owners group several services into one offer) ----------
+MAX_PACKAGES = 12
+
+
+class PackageIn(BaseModel):
+    name: str = Field(min_length=2, max_length=40)
+    text: str = Field(default="", max_length=300)
+    services: List[ShortId] = Field(min_length=2, max_length=20)
+
+
+class Package(PackageIn):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+
+
+@api_router.get("/packages", response_model=List[Package])
+async def list_packages():
+    return await db.packages.find({"is_deleted": False}, {"_id": 0}).sort("created_at", 1).to_list(MAX_PACKAGES)
+
+
+@api_router.put("/packages/{package_id}", response_model=Package)
+async def set_package(payload: PackageIn, package_id: str = ApiPath(pattern=STYLE_ID_RE), member: dict = Depends(admin_only)):
+    data = {"name": payload.name.strip(), "text": payload.text.strip(), "services": list(dict.fromkeys(payload.services))}
+    if len(data["name"]) < 2 or len(data["services"]) < 2:
+        raise HTTPException(422, "El paquete necesita un nombre y al menos dos servicios")
+    exists = await db.packages.find_one({"id": package_id, "is_deleted": False}, {"_id": 1})
+    if not exists and await db.packages.count_documents({"is_deleted": False}) >= MAX_PACKAGES:
+        raise HTTPException(422, f"Se pueden armar hasta {MAX_PACKAGES} paquetes")
+    now = datetime.now(timezone.utc).isoformat()
+    await db.packages.update_one({"id": package_id},
+                                 {"$set": {**data, "is_deleted": False, "updated_by": member["user_id"], "updated_at": now},
+                                  "$setOnInsert": {"created_at": now}}, upsert=True)
+    return Package(id=package_id, **data)
+
+
+@api_router.delete("/packages/{package_id}")
+async def remove_package(package_id: str = ApiPath(pattern=STYLE_ID_RE), _: dict = Depends(admin_only)):
+    res = await db.packages.update_one({"id": package_id, "is_deleted": False}, {"$set": {"is_deleted": True}})
+    if not res.modified_count:
+        raise HTTPException(404, "Paquete no encontrado")
     return {"ok": True}
 
 

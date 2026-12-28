@@ -18,7 +18,7 @@ const DirectContact = () => {
 };
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
-const EMPTY = { name: "", phone: "", email: "", event_type: "", event_date: "", event_time: "", event_end: "", guests: "", zone: "", services: [], palette: "", style: "", message: "", responsable: "guada" };
+const EMPTY = { name: "", phone: "", email: "", event_type: "", event_date: "", event_time: "", event_end: "", guests: "", zone: "", services: [], palette: "", style: "", package: "", message: "", responsable: "guada" };
 const field = "w-full bg-transparent border-0 border-b border-plum/25 focus:border-plum focus:ring-0 outline-none py-3 text-base placeholder:text-taupe transition-colors";
 
 const buildWhatsApp = (q, { PALETTES, STYLES, SERVICES }) => {
@@ -33,6 +33,7 @@ const buildWhatsApp = (q, { PALETTES, STYLES, SERVICES }) => {
     q.event_time && `• Horario: ${q.event_time}${q.event_end ? ` a ${q.event_end}` : ""}`,
     q.guests && `• Invitados: ${q.guests}`,
     `• Zona: ${q.zone}`,
+    q.package && `• Paquete: ${q.package}`,
     svc && `• Servicios: ${svc}`,
     sty && `• Estilo: ${sty}`,
     pal && `• Paleta: ${pal}`,
@@ -62,15 +63,18 @@ export const QuoteForm = () => {
   const PALETTES = usePalettes();
   const EVENT_TYPES = [...new Set([...events.map((e) => e.name), "Desfile", "Otro"])];
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
-  const toggle = (id) => set("services", f.services.includes(id) ? f.services.filter((x) => x !== id) : [...f.services, id]);
+  // Changing the services by hand leaves the chosen package.
+  const toggle = (id) => setF((p) => ({ ...p, package: "", services: p.services.includes(id) ? p.services.filter((x) => x !== id) : [...p.services, id] }));
 
   useEffect(() => {
     const keys = { "pick-palette": "palette", "pick-event": "event_type", "pick-style": "style" };
     const h = (e) => set(keys[e.type], e.detail);
     const addService = (e) => setF((p) => (p.services.includes(e.detail) ? p : { ...p, services: [...p.services, e.detail] }));
     Object.keys(keys).forEach((k) => window.addEventListener(k, h));
+    const setPackage = (e) => setF((p) => ({ ...p, package: e.detail.name, services: e.detail.services }));
     window.addEventListener("pick-service", addService);
-    return () => { Object.keys(keys).forEach((k) => window.removeEventListener(k, h)); window.removeEventListener("pick-service", addService); };
+    window.addEventListener("pick-package", setPackage);
+    return () => { Object.keys(keys).forEach((k) => window.removeEventListener(k, h)); window.removeEventListener("pick-service", addService); window.removeEventListener("pick-package", setPackage); };
   }, []);
 
   const [taken, setTaken] = useState([]);
@@ -149,7 +153,7 @@ export const QuoteForm = () => {
                 <div><Label>Zona *</Label><div className="flex flex-wrap gap-2 pt-1">{ZONES.map((z) => <Chip key={z} testid={`quote-zone-${z === "CABA" ? "caba" : "pba"}`} on={f.zone === z} onClick={() => set("zone", z)}>{z}</Chip>)}</div></div>
               </div>
               <div><Label>Tipo de evento *</Label><div className="flex flex-wrap gap-2">{EVENT_TYPES.map((t, i) => <Chip key={t} testid={`quote-type-${i}`} on={f.event_type === t} onClick={() => set("event_type", t)}>{t}</Chip>)}</div></div>
-              <div><Label>Servicios</Label><div className="flex flex-wrap gap-2">{SERVICES.map((s) => <Chip key={s.id} testid={`quote-service-${s.id}`} on={f.services.includes(s.id)} onClick={() => toggle(s.id)}>{s.title}</Chip>)}</div></div>
+              <div><Label>Servicios</Label><div className="flex flex-wrap gap-2">{SERVICES.map((s) => <Chip key={s.id} testid={`quote-service-${s.id}`} on={f.services.includes(s.id)} onClick={() => toggle(s.id)}>{s.title}</Chip>)}</div>{f.package && <p data-testid="quote-package-note" className="text-sm text-ink/75 mt-3">Paquete elegido: <span className="text-plum">{f.package}</span>. Si cambiás los servicios, el pedido sale sin paquete.</p>}</div>
               <div><Label>Estilo de decoración</Label><div className="flex flex-wrap gap-2">{STYLES.map((x) => <Chip key={x.id} testid={`quote-style-${x.id}`} on={f.style === x.id} onClick={() => set("style", f.style === x.id ? "" : x.id)}>{x.name}</Chip>)}</div></div>
               <div><Label>Paleta</Label><div className="flex flex-wrap gap-3">{PALETTES.map((p) => (
                 <button type="button" key={p.id} data-testid={`quote-palette-${p.id}`} onClick={() => set("palette", f.palette === p.id ? "" : p.id)} className={`flex items-center gap-2 pr-4 rounded-full border transition-colors ${f.palette === p.id ? "border-plum" : "border-transparent"}`}>

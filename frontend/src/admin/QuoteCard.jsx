@@ -45,6 +45,7 @@ export const QuoteCard = ({ quote: x, onUpdate, resolve }) => {
         </div>
         <h3 className="font-display text-2xl text-plum">{x.name}</h3>
         <p className="text-sm text-ink/80 mt-1">{x.event_type} · {x.zone}{x.event_date ? ` · ${x.event_date}` : ""}{x.event_time ? ` · ${x.event_time}${x.event_end ? ` a ${x.event_end}` : ""} hs` : ""}{x.guests ? ` · ${x.guests} invitados` : ""}</p>
+        {x.package && <p data-testid={`quote-package-${x.id}`} className="text-sm text-plum mt-2">Paquete {x.package}</p>}
         {svc && <p className="text-sm text-ink/70 mt-2">{svc}</p>}
         {x.style && <p data-testid={`quote-style-${x.id}`} className="text-sm text-ink/70 mt-2">Estilo {STYLES.find((s) => s.id === x.style)?.name || x.style}</p>}
         {pal && <p className="text-sm text-ink/70 mt-2 flex items-center gap-2"><span className="w-4 h-4 rounded-full inline-block" style={{ background: pal.swatch }} />Paleta {pal.name}</p>}
