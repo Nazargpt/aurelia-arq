@@ -33,7 +33,7 @@ export const TEXT_SLOTS = [
   ] },
   { section: "Tipos de evento · nombre, descripción e ideas de cada uno", slots: EVENTS.flatMap((e) => [...item(`evento.${e.id}`, e.name, e.text), list(`evento.${e.id}.ideas`, `${e.name} · ideas (una por línea)`, e.ideas)]) },
   { section: "Servicios", slots: [
-    slot("servicios.rotulo", "Rótulo", "Servicios · 01—09"),
+    slot("servicios.rotulo", "Rótulo", "Servicios"),
     slot("servicios.titulo", "Título", "Todo lo que un evento necesita, proyectado"),
     slot("servicios.texto", "Texto", "Contratá un servicio puntual o la producción completa. Cada propuesta se arma a medida del lugar, la fecha y la cantidad de invitados.", true),
   ] },

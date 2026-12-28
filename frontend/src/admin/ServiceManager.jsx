@@ -1,8 +1,9 @@
 import { useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
-import { Plus, Trash2 } from "lucide-react";
-import { refreshServices, useCustomServices } from "../site/live";
+import { Plus, Trash2, Undo2 } from "lucide-react";
+import { refreshServices, useContent, useCustomServices } from "../site/live";
+import { refreshTexts } from "../site/texts";
 import { useMedia } from "../site/media";
 import { Slot } from "./MediaManager";
 
@@ -40,6 +41,41 @@ const Editor = ({ s, auth, isNew = false }) => {
   );
 };
 
+const removeBtn = "eyebrow !text-[0.62rem] inline-flex items-center gap-1.5 border border-plum text-plum px-4 py-2.5 rounded-full hover:bg-plum hover:text-ivory transition-colors disabled:opacity-40";
+
+// The nine services the site came with: the owners can take them off the site and bring them back.
+const Originals = ({ auth }) => {
+  const list = useContent().allServices.filter((s) => !s.custom);
+  const [busy, setBusy] = useState(false);
+  const toggle = async (s) => {
+    const ids = list.filter((x) => (x.id === s.id ? !x.hidden : x.hidden)).map((x) => x.id);
+    setBusy(true);
+    try {
+      if (ids.length) await axios.put(`${API}/texts/servicios.ocultos`, { value: ids.join(",") }, await auth());
+      else await axios.delete(`${API}/texts/servicios.ocultos`, await auth());
+      refreshTexts();
+      toast.success(s.hidden ? `"${s.title}" vuelve a mostrarse en el sitio` : `"${s.title}" quitado del sitio`);
+    } catch { toast.error("No se pudo guardar el cambio"); }
+    setBusy(false);
+  };
+  return (
+    <section data-testid="service-originals" className="mt-8 bg-white border border-sand rounded-2xl p-6">
+      <h2 className="eyebrow text-taupe mb-2">Servicios del sitio</h2>
+      <p className="text-sm text-ink/70 mb-5 max-w-2xl">Los que borren dejan de verse en la sección Servicios y en el formulario de presupuesto. Se pueden volver a mostrar cuando quieran.</p>
+      <ul className="divide-y divide-sand">
+        {list.map((s) => (
+          <li key={s.id} data-testid={`service-original-${s.id}`} className="py-3 flex flex-wrap items-center justify-between gap-3">
+            <span className={s.hidden ? "text-ink/45 line-through" : "text-ink"}>{s.title}{s.hidden && <span className="eyebrow !text-[0.58rem] ml-3 no-underline inline-block text-taupe">Borrado del sitio</span>}</span>
+            {s.hidden
+              ? <button data-testid={`service-show-${s.id}`} disabled={busy} onClick={() => toggle(s)} className="eyebrow !text-[0.62rem] inline-flex items-center gap-1.5 bg-plum text-ivory px-4 py-2.5 rounded-full hover:bg-ocean transition-colors disabled:opacity-40"><Undo2 size={13} /> Volver a mostrar</button>
+              : <button data-testid={`service-hide-${s.id}`} disabled={busy} onClick={() => toggle(s)} className={removeBtn}><Trash2 size={13} /> Borrar del sitio</button>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
+
 const Item = ({ s, auth }) => {
   const photo = useMedia()[`servicio-${s.id}`]?.kind === "image";
   const remove = async () => {
@@ -52,7 +88,7 @@ const Item = ({ s, auth }) => {
         <h2 className="font-display text-2xl text-plum">{s.title}</h2>
         <div className="flex items-center gap-3">
           <span data-testid={`service-status-${s.id}`} className="eyebrow !text-[0.58rem] px-3 py-1 rounded-full bg-sage text-ivory">{photo ? "Visible en el sitio · con foto" : "Visible en el sitio · sin foto"}</span>
-          <button data-testid={`service-remove-${s.id}`} onClick={remove} aria-label={`Quitar el servicio ${s.title}`} title="Quitar" className="p-2 text-taupe hover:text-plum"><Trash2 size={16} /></button>
+          <button data-testid={`service-remove-${s.id}`} onClick={remove} className={removeBtn}><Trash2 size={13} /> Borrar servicio</button>
         </div>
       </div>
       <div className="grid md:grid-cols-12 gap-6">
@@ -67,13 +103,14 @@ export const ServiceManager = ({ auth }) => {
   const services = useCustomServices();
   return (
     <div data-testid="service-manager">
-      <p className="text-ink/75 max-w-2xl">Sumá servicios propios. Apenas lo crean aparece en la sección Servicios y en el formulario de presupuesto; la foto es opcional y se ve de fondo en la tarjeta. Los nueve que vinieron con el sitio se editan desde “Textos” e “Imágenes del sitio”.</p>
+      <p className="text-ink/75 max-w-2xl">Sumá servicios propios. Apenas lo crean aparece en la sección Servicios y en el formulario de presupuesto; la foto es opcional y se ve de fondo en la tarjeta. Cada servicio tiene su botón para borrarlo. Los nueve que vinieron con el sitio se editan desde “Textos” e “Imágenes del sitio”.</p>
       <section className="mt-8 bg-white border border-sand rounded-2xl p-6">
         <h2 className="eyebrow text-taupe mb-5">Agregar servicio</h2>
         <Editor s={{ title: "", text: "" }} auth={auth} isNew />
       </section>
       {services.length === 0 && <p data-testid="service-empty" className="text-ink/70 py-10">Todavía no agregaron servicios propios.</p>}
       {services.map((s) => <Item key={s.id} s={s} auth={auth} />)}
+      <Originals auth={auth} />
     </div>
   );
 };

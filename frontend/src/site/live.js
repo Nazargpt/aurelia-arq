@@ -92,12 +92,17 @@ export const useContent = () => {
     const customEvents = addedEvents.filter((e) => image(`evento-${e.id}`)).map((e) => ({ ...e, custom: true, cat: e.name, img: image(`evento-${e.id}`) }));
     // A style also suits the event types that list it among their suggested styles.
     const suits = (s) => [...s.para, ...customEvents.filter((e) => e.styles.includes(s.id)).map((e) => e.id)];
+    // `servicios.ocultos` holds the ids of the site's own services the owners removed, comma separated.
+    const hidden = t["servicios.ocultos"]?.split(",") ?? [];
+    const allServices = [
+      ...SERVICES.map((s) => ({ ...s, title: t[`servicio.${s.id}.nombre`] ?? s.title, text: t[`servicio.${s.id}.texto`] ?? s.text, hidden: hidden.includes(s.id) })),
+      ...addedServices.map((s) => ({ ...s, custom: true, span: "md:col-span-2", img: image(`servicio-${s.id}`) })),
+    ];
     return {
       events: [...EVENTS.map((e) => ({ ...e, cat: e.name, name: t[`evento.${e.id}.nombre`] ?? e.name, text: t[`evento.${e.id}.texto`] ?? e.text, ideas: lines(t[`evento.${e.id}.ideas`]) ?? e.ideas })), ...customEvents],
-      services: [
-        ...SERVICES.map((s) => ({ ...s, title: t[`servicio.${s.id}.nombre`] ?? s.title, text: t[`servicio.${s.id}.texto`] ?? s.text })),
-        ...addedServices.map((s, i) => ({ ...s, custom: true, n: String(SERVICES.length + i + 1).padStart(2, "0"), span: "md:col-span-2", img: image(`servicio-${s.id}`) })),
-      ],
+      services: allServices.filter((s) => !s.hidden).map((s, i) => ({ ...s, n: String(i + 1).padStart(2, "0") })),
+      // Every service, including the site's own ones the owners removed (`hidden`): the panel needs them all.
+      allServices,
       // `estilo.<id>.paletas` holds the palette ids the owners recommend for a style, comma separated.
       styles: sortBy([...STYLES.map((s) => ({
         ...s, name: t[`estilo.${s.id}.nombre`] ?? s.name, mood: t[`estilo.${s.id}.texto`] ?? s.mood, palettes: t[`estilo.${s.id}.paletas`]?.split(",") ?? s.palettes,

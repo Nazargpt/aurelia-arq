@@ -147,6 +147,11 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 ## Implemented (2026-12-28, iteración 28) — Presentación siempre completa
 - A pedido de las dueñas se quitó la versión breve: Intro.jsx reproduce la animación completa cada vez que se abre la página principal (sin localStorage).
 
+## Implemented (2026-12-28, iteración 29) — Borrar servicios
+- ServiceManager.jsx: botón rotulado "Borrar servicio" en cada servicio propio; bloque "Servicios del sitio" con "Borrar del sitio" / "Volver a mostrar" para los nueve originales.
+- Los originales borrados se guardan en el texto `servicios.ocultos` (ids separados por coma); live.js los excluye de `services` (sección y formulario, renumerados) y expone `allServices` para el panel (QuoteCard sigue mostrando el nombre en pedidos viejos).
+- Rótulo por defecto de la sección: "Servicios".
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.
