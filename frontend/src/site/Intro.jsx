@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ChevronDown, RotateCcw } from "lucide-react";
 import { scrollToId } from "./motion";
@@ -9,9 +9,6 @@ const ease = [0.22, 1, 0.36, 1];
 const T_DRAW = 0.2; // figures are drawn
 const T_BUILD = 2.5; // figures travel into the letters
 const T_WORD = 4.5; // the lettering takes over
-const T_BRIEF = 0.2; // return visits: only the lettering appears
-const SEEN = "aurelia-intro-seen";
-const seen = () => { try { return localStorage.getItem(SEEN) === "1"; } catch { return false; } };
 
 // Each letter as plain strokes: [letter, centre x, path].
 const A = (x) => [`M${x} 230 L${x + 65} 70`, `M${x + 65} 70 L${x + 130} 230`];
@@ -104,20 +101,12 @@ const Scene = ({ still, word }) => (
 export const Intro = () => {
   const reduced = useReducedMotion();
   const [run, setRun] = useState(0);
-  // The whole piece plays on the first visit (and on replay); later visits get the brief version.
-  const [full, setFull] = useState(() => !seen());
-  const still = reduced || !full;
-  const word = reduced ? null : full ? T_WORD : T_BRIEF;
+  // The whole piece plays every time the home page is opened.
+  const still = reduced;
+  const word = reduced ? null : T_WORD;
   const after = (delay) => ({ initial: reduced ? false : { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { delay: (word ?? 0) + (reduced ? 0 : delay), duration: 0.9, ease } });
-
-  // Counts as seen once the full piece has finished.
-  useEffect(() => {
-    if (still) return undefined;
-    const timer = setTimeout(() => { try { localStorage.setItem(SEEN, "1"); } catch { /* storage unavailable: it plays in full again */ } }, (T_WORD + 1.3) * 1000);
-    return () => clearTimeout(timer);
-  }, [still, run]);
   return (
-    <section id="presentacion" data-testid="intro-section" data-mode={reduced ? "still" : full ? "full" : "brief"} className="relative overflow-hidden bg-[#2B1013] text-champagne min-h-[100svh] flex flex-col items-center justify-center px-5 sm:px-10 pt-24 pb-28">
+    <section id="presentacion" data-testid="intro-section" data-mode={reduced ? "still" : "full"} className="relative overflow-hidden bg-[#2B1013] text-champagne min-h-[100svh] flex flex-col items-center justify-center px-5 sm:px-10 pt-24 pb-28">
       {!reduced && [...Array(14)].map((_, i) => (
         <motion.span key={`${run}-${i}`} aria-hidden className="absolute w-1 h-1 rounded-full bg-[#C8A46A]" style={{ left: `${6 + rnd(i, 6) * 88}%`, bottom: `${rnd(i, 7) * 30}%` }}
           initial={{ opacity: 0, y: 0 }} animate={{ opacity: [0, 0.7, 0], y: -220 - rnd(i, 8) * 260 }} transition={{ delay: rnd(i, 9) * 6, duration: 7 + rnd(i, 10) * 5, repeat: Infinity, ease: "easeOut" }} />
@@ -130,7 +119,7 @@ export const Intro = () => {
       <motion.button key={`go-${run}`} data-testid="intro-scroll-btn" onClick={() => scrollToId("inicio")} {...after(1.4)} className="absolute bottom-8 left-1/2 -translate-x-1/2 eyebrow !text-[0.62rem] text-champagne/80 hover:text-champagne flex flex-col items-center gap-2 transition-colors">
         Descubrir <ChevronDown size={16} className="animate-bounce" />
       </motion.button>
-      {!reduced && <button data-testid="intro-replay-btn" onClick={() => { setFull(true); setRun((n) => n + 1); }} aria-label="Ver la presentación completa" title="Ver la presentación completa" className="absolute bottom-8 left-5 sm:left-10 p-2.5 rounded-full border border-champagne/30 text-champagne/70 hover:text-champagne hover:border-champagne transition-colors"><RotateCcw size={14} /></button>}
+      {!reduced && <button data-testid="intro-replay-btn" onClick={() => setRun((n) => n + 1)} aria-label="Repetir la presentación" title="Repetir la presentación" className="absolute bottom-8 left-5 sm:left-10 p-2.5 rounded-full border border-champagne/30 text-champagne/70 hover:text-champagne hover:border-champagne transition-colors"><RotateCcw size={14} /></button>}
     </section>
   );
 };

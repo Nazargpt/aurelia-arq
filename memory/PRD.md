@@ -144,6 +144,9 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 ## Implemented (2026-12-28, iteración 27) — Presentación completa solo la primera vez
 - Intro.jsx: localStorage `aurelia-intro-seen` se marca al terminar la animación completa; en visitas siguientes se muestra la versión breve (solo aparece el nombre, ~2 s). El botón de repetir reproduce la completa. data-mode = full | brief | still.
 
+## Implemented (2026-12-28, iteración 28) — Presentación siempre completa
+- A pedido de las dueñas se quitó la versión breve: Intro.jsx reproduce la animación completa cada vez que se abre la página principal (sin localStorage).
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.
