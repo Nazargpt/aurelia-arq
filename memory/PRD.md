@@ -141,6 +141,9 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 ## Implemented (2026-12-28, iteración 26) — Menú sobre la presentación
 - Nav.jsx: mientras la sección `presentacion` está detrás del menú, el menú es transparente con logo, links y botones en dorado (data-gold); al pasar a la portada o abrir el menú móvil vuelve al fondo marfil. Wordmark acepta `gold`.
 
+## Implemented (2026-12-28, iteración 27) — Presentación completa solo la primera vez
+- Intro.jsx: localStorage `aurelia-intro-seen` se marca al terminar la animación completa; en visitas siguientes se muestra la versión breve (solo aparece el nombre, ~2 s). El botón de repetir reproduce la completa. data-mode = full | brief | still.
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.
