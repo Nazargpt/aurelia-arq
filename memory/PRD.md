@@ -138,6 +138,9 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - Presentación (site/Intro.jsx, primera sección de Home, id `presentacion`): animación SVG con Framer Motion (no es un archivo de video). Líneas, puntos y figuras de arquitectura se dibujan, viajan y giran hasta formar AURELIA; brillo, barrido de luz, partículas; botones "Descubrir" y repetir; respeta prefers-reduced-motion.
 - Tests: 13 passed.
 
+## Implemented (2026-12-28, iteración 26) — Menú sobre la presentación
+- Nav.jsx: mientras la sección `presentacion` está detrás del menú, el menú es transparente con logo, links y botones en dorado (data-gold); al pasar a la portada o abrir el menú móvil vuelve al fondo marfil. Wordmark acepta `gold`.
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.
