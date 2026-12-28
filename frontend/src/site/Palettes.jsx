@@ -31,7 +31,7 @@ export const Palettes = () => {
                 style={{ backgroundColor: p.hex, color: p.text, flexGrow: on ? 4 : 1 }}
                 className="relative overflow-hidden rounded-2xl ring-1 ring-white/10 text-left min-h-[96px] md:min-h-0 md:basis-0 p-6 md:p-8 flex flex-col justify-between transition-[flex-grow] duration-300 ease-[cubic-bezier(.22,1,.36,1)]"
               >
-                <span className="flex gap-1.5">{p.colors.map((c) => <span key={c} className="w-7 h-7 rounded-full" style={{ background: c, boxShadow: `0 0 0 1px ${p.text}55` }} />)}</span>
+                <span className="flex flex-wrap gap-1.5">{p.colors.map((c, n) => <span key={`${c}-${n}`} className="w-7 h-7 rounded-full" style={{ background: c, boxShadow: `0 0 0 1px ${p.text}55` }} />)}</span>
                 <span>
                   <span className={`font-display block text-2xl md:text-3xl ${on ? "" : "md:[writing-mode:vertical-rl] md:rotate-180"}`}>{p.name}</span>
                   <span className={`block mt-3 text-sm transition-opacity duration-300 ${on ? "opacity-90" : "opacity-90 md:opacity-0"}`}>{p.mood}</span>

@@ -47,9 +47,14 @@ const inkFor = (hex) => {
   return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? "#241416" : "#F6F1E9";
 };
 
+// Diagonal stripes for a palette of any size: the base colour takes a double share.
+const stripes = (colors) => {
+  const step = 100 / (colors.length + 1);
+  return `linear-gradient(135deg, ${colors.map((c, i) => `${c} ${i ? (i + 1) * step : 0}% ${(i + 2) * step}%`).join(", ")})`;
+};
+
 export const combo = (id, name, colors, text, mood) => ({
-  id, name, colors, text: text || inkFor(colors[0]), mood, hex: colors[0],
-  swatch: `linear-gradient(135deg, ${colors[0]} 0 50%, ${colors[1]} 50% 78%, ${colors[2]} 78%)`,
+  id, name, colors, text: text || inkFor(colors[0]), mood, hex: colors[0], swatch: stripes(colors),
 });
 
 // Each palette is a combination of three colours: base, accent and detail.

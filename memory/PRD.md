@@ -133,6 +133,11 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 - `useContent().services` suma los servicios propios (visibles al crearlos) en la sección Servicios, el formulario, el mensaje de WhatsApp y el panel.
 - Tests: backend/tests/test_services.py (13 passed).
 
+## Implemented (2026-12-28, iteración 25) — Paletas de 2 a 6 colores + presentación animada
+- Paletas: `colors` admite de 2 a 6 (server.py PaletteIn); en admin/PaletteManager.jsx se elige primero la cantidad y luego cada color; `combo()` arma el degradé para cualquier cantidad.
+- Presentación (site/Intro.jsx, primera sección de Home, id `presentacion`): animación SVG con Framer Motion (no es un archivo de video). Líneas, puntos y figuras de arquitectura se dibujan, viajan y giran hasta formar AURELIA; brillo, barrido de luz, partículas; botones "Descubrir" y repetir; respeta prefers-reduced-motion.
+- Tests: 13 passed.
+
 ## Backlog
 - P1: fotos reales de eventos propios y de las dueñas; Instagram y email; nombre definitivo/logo.
 - P2: aviso por email de nuevo pedido, exportar CSV, editor de servicios desde el panel.

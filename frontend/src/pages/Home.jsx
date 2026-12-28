@@ -1,4 +1,5 @@
 import { Nav } from "../site/Nav";
+import { Intro } from "../site/Intro";
 import { Hero } from "../site/Hero";
 import { Ribbon } from "../site/Ribbon";
 import { Services } from "../site/Services";
@@ -19,6 +20,7 @@ export default function Home() {
   return (
     <main data-testid="home-page" className="overflow-x-clip">
       <Nav />
+      <Intro />
       <Hero />
       <Ribbon />
       <EventTypes />

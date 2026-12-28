@@ -471,7 +471,7 @@ MAX_PALETTES = 30
 
 class PaletteIn(BaseModel):
     name: str = Field(min_length=2, max_length=40)
-    colors: List[Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")]] = Field(min_length=3, max_length=3)
+    colors: List[Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")]] = Field(min_length=2, max_length=6)
     mood: str = Field(default="", max_length=120)
 
 

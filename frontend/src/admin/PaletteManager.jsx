@@ -6,7 +6,8 @@ import { refreshPalettes, useContent, usePalettes } from "../site/live";
 import { refreshTexts, useTexts } from "../site/texts";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
-const ROLES = ["Base", "Acento", "Detalle"];
+const COUNTS = [2, 3, 4, 5, 6];
+const FILL = ["#846E57", "#E6D9C6", "#3D1618", "#4B6365", "#55553D", "#C9AC90"];
 const NEW = { name: "", colors: ["#846E57", "#E6D9C6", "#3D1618"], mood: "" };
 const field = "w-full bg-ivory border border-sand rounded-lg px-3 py-2.5 text-sm outline-none focus:border-plum";
 
@@ -14,7 +15,9 @@ const Editor = ({ p, auth, isNew = false }) => {
   const [f, setF] = useState({ name: p.name, colors: [...p.colors], mood: p.mood || "" });
   const [busy, setBusy] = useState(false);
   const id = isNew ? "nueva" : p.id;
-  const dirty = isNew || f.name.trim() !== p.name || f.mood.trim() !== (p.mood || "") || f.colors.some((c, i) => c.toLowerCase() !== p.colors[i].toLowerCase());
+  const dirty = isNew || f.name.trim() !== p.name || f.mood.trim() !== (p.mood || "") || f.colors.join().toLowerCase() !== p.colors.join().toLowerCase();
+  // Choosing the amount keeps the colours already set and adds or drops the last ones.
+  const setCount = (n) => setF((v) => ({ ...v, colors: [...v.colors, ...FILL.slice(v.colors.length)].slice(0, n) }));
 
   const run = async (call, ok) => {
     setBusy(true);
@@ -35,20 +38,24 @@ const Editor = ({ p, auth, isNew = false }) => {
 
   return (
     <form data-testid={`palette-editor-${id}`} onSubmit={save} className="py-5 grid md:grid-cols-12 gap-x-6 gap-y-4 items-end">
-      <div className="md:col-span-3">
+      <div className="md:col-span-4">
+        <span className="eyebrow !text-[0.62rem] text-taupe block mb-2">Cantidad de colores</span>
+        <div className="flex gap-1.5 mb-4" role="radiogroup" aria-label="Cantidad de colores">
+          {COUNTS.map((n) => <button type="button" key={n} role="radio" aria-checked={f.colors.length === n} data-testid={`palette-count-${id}-${n}`} onClick={() => setCount(n)} className={`w-9 h-9 rounded-full border text-sm transition-colors ${f.colors.length === n ? "bg-plum text-ivory border-plum" : "border-sand text-ink/70 hover:border-plum"}`}>{n}</button>)}
+        </div>
         <span className="eyebrow !text-[0.62rem] text-taupe block mb-2">Colores{p.edited && <span data-testid={`palette-badge-${id}`} className="bg-plum text-ivory px-2 py-0.5 rounded-full ml-2">Editada</span>}{p.custom && <span className="bg-ocean text-ivory px-2 py-0.5 rounded-full ml-2">Nueva</span>}</span>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           {f.colors.map((c, i) => (
-            <label key={ROLES[i]} className="text-center text-[0.7rem] text-taupe">
-              <input data-testid={`palette-color-${id}-${i}`} type="color" value={c} onChange={(e) => setF((v) => ({ ...v, colors: v.colors.map((x, j) => (j === i ? e.target.value : x)) }))} aria-label={`${ROLES[i]} de ${f.name || "la paleta nueva"}`} className="block w-12 h-12 rounded-full border border-sand cursor-pointer bg-transparent p-0 overflow-hidden [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch]:rounded-full" />
-              {ROLES[i]}
+            <label key={i} className="text-center text-[0.7rem] text-taupe">
+              <input data-testid={`palette-color-${id}-${i}`} type="color" value={c} onChange={(e) => setF((v) => ({ ...v, colors: v.colors.map((x, j) => (j === i ? e.target.value : x)) }))} aria-label={`Color ${i + 1} de ${f.name || "la paleta nueva"}`} className="block w-11 h-11 rounded-full border border-sand cursor-pointer bg-transparent p-0 overflow-hidden [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch]:rounded-full" />
+              {i ? `Color ${i + 1}` : "Base"}
             </label>
           ))}
         </div>
       </div>
       <label className="md:col-span-3"><span className="eyebrow !text-[0.62rem] text-taupe block mb-2">Nombre</span>
         <input data-testid={`palette-name-${id}`} value={f.name} onChange={(e) => setF((v) => ({ ...v, name: e.target.value }))} maxLength={40} placeholder="Ej: Lavanda & crema" className={field} /></label>
-      <label className="md:col-span-4"><span className="eyebrow !text-[0.62rem] text-taupe block mb-2">Descripción corta</span>
+      <label className="md:col-span-3"><span className="eyebrow !text-[0.62rem] text-taupe block mb-2">Descripción corta</span>
         <input data-testid={`palette-mood-${id}`} value={f.mood} onChange={(e) => setF((v) => ({ ...v, mood: e.target.value }))} maxLength={120} placeholder="Ej: Suave y romántico" className={field} /></label>
       <div className="md:col-span-2 flex items-center gap-2">
         <button data-testid={`palette-save-${id}`} disabled={!dirty || busy} className="eyebrow !text-[0.62rem] inline-flex items-center gap-1.5 bg-plum text-ivory px-4 py-2.5 rounded-full hover:bg-ocean transition-colors disabled:opacity-30">{isNew ? <><Plus size={12} /> Agregar</> : "Guardar"}</button>
@@ -106,7 +113,7 @@ export const PaletteManager = ({ auth }) => {
   const texts = useTexts();
   return (
     <div data-testid="palette-manager">
-      <p className="text-ink/75 max-w-2xl">Estas son las paletas que el cliente puede elegir en el sitio y en el formulario. Cada una combina tres colores: base, acento y detalle. Podés cambiar las existentes o sumar nuevas; los cambios se publican al guardar.</p>
+      <p className="text-ink/75 max-w-2xl">Estas son las paletas que el cliente puede elegir en el sitio y en el formulario. Primero elegí cuántos colores lleva (de 2 a 6) y después definí cada uno; el primero es el color base. Podés cambiar las existentes o sumar nuevas; los cambios se publican al guardar.</p>
       <section className="mt-8 bg-white border border-sand rounded-2xl px-6 py-4">
         <h2 className="eyebrow text-taupe py-2">Agregar paleta nueva</h2>
         <Editor p={NEW} auth={auth} isNew />

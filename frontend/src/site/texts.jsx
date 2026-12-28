@@ -47,7 +47,7 @@ export const TEXT_SLOTS = [
   { section: "Paletas", slots: [
     slot("paletas.rotulo", "Rótulo", "Paletas combinadas"),
     slot("paletas.titulo", "Título", "Cada evento empieza por un color"),
-    slot("paletas.texto", "Texto", "Combinaciones de tres colores: base, acento y detalle. Elegí la que más te represente y la sumamos a tu pedido.", true),
+    slot("paletas.texto", "Texto", "Combinaciones de color pensadas para ambientar. Elegí la que más te represente y la sumamos a tu pedido.", true),
   ] },
   { section: "Atmósferas", slots: [
     slot("galeria.rotulo", "Rótulo (con imágenes de referencia)", "Atmósferas de referencia"),

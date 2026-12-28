@@ -15,7 +15,11 @@ async def _flow():
         try:
             assert (await c.put("/api/palettes/Bad_Id", json=BODY)).status_code == 422
             assert (await c.put(f"/api/palettes/{PID}", json={**BODY, "colors": ["red", "#112233", "#FFFFFF"]})).status_code == 422
-            assert (await c.put(f"/api/palettes/{PID}", json={**BODY, "colors": ["#112233", "#FFFFFF"]})).status_code == 422
+            assert (await c.put(f"/api/palettes/{PID}", json={**BODY, "colors": ["#112233"]})).status_code == 422
+            assert (await c.put(f"/api/palettes/{PID}", json={**BODY, "colors": ["#112233"] * 7})).status_code == 422
+            five = ["#112233", "#FFFFFF", "#AABBCC", "#000000", "#C8A46A"]
+            assert (await c.put(f"/api/palettes/{PID}", json={**BODY, "colors": five})).json()["colors"] == five
+            assert (await c.put(f"/api/palettes/{PID}", json={**BODY, "colors": five[:2]})).json()["colors"] == five[:2]
             assert (await c.put(f"/api/palettes/{PID}", json={**BODY, "name": " "})).status_code == 422
             made = await c.put(f"/api/palettes/{PID}", json=BODY)
             assert made.status_code == 200 and made.json() == {"id": PID, **BODY}
