@@ -4,7 +4,8 @@ import axios from "axios";
 import { toast } from "sonner";
 import { Wordmark } from "../site/Brand";
 import { useCatalog } from "../site/catalog";
-import { OWNERS } from "../site/content";
+import { useOwners } from "../site/live";
+import { T } from "../site/texts";
 import { addMood } from "../site/favorites";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -12,6 +13,7 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 export default function SharedMoodboard() {
   const { id } = useParams();
   const resolve = useCatalog();
+  const owners = useOwners();
   const [keys, setKeys] = useState(null);
   const [missing, setMissing] = useState(false);
 
@@ -32,17 +34,17 @@ export default function SharedMoodboard() {
       <header className="border-b border-sand bg-ivory/90 backdrop-blur-xl">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10 h-[72px] flex items-center justify-between">
           <Link to="/" data-testid="shared-home-link" aria-label="Inicio"><Wordmark /></Link>
-          <Link to="/" data-testid="shared-explore-link" className="link-line eyebrow text-plum">Ver el sitio</Link>
+          <Link to="/" data-testid="shared-explore-link" className="link-line eyebrow text-plum"><T k="compartido.versitio" /></Link>
         </div>
       </header>
       <div className="max-w-[1280px] mx-auto px-5 sm:px-10 py-16 md:py-24">
-        <p className="eyebrow text-taupe mb-5">Moodboard compartido</p>
-        <h1 data-testid="shared-title" className="font-display text-4xl sm:text-5xl lg:text-6xl text-plum leading-[1.05] max-w-3xl">Ideas para nuestro evento</h1>
+        <p className="eyebrow text-taupe mb-5"><T k="compartido.rotulo" /></p>
+        <h1 data-testid="shared-title" className="font-display text-4xl sm:text-5xl lg:text-6xl text-plum leading-[1.05] max-w-3xl"><T k="compartido.titulo" /></h1>
         {missing && <p data-testid="shared-missing" className="mt-10 text-ink/75">Este moodboard no existe o el link está incompleto.</p>}
         {!missing && keys === null && <p className="eyebrow text-taupe mt-10">Cargando…</p>}
         {!missing && keys !== null && (
           <>
-            <p className="mt-6 text-ink/75 max-w-xl">Alguien guardó estas {items.length} ideas en Aurelia y las compartió con vos. Las imágenes de estilos y eventos son propuestas de concepto creadas con IA.</p>
+            <p className="mt-6 text-ink/75 max-w-xl"><T k="compartido.texto" /></p>
             <ul className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-10">
               {items.map((x, i) => (
                 <li key={x.key} data-testid={`shared-item-${x.key}`} className={i % 2 === 1 ? "lg:mt-12" : ""}>
@@ -53,9 +55,9 @@ export default function SharedMoodboard() {
               ))}
             </ul>
             <div className="mt-16 pt-10 border-t border-sand flex flex-wrap items-center gap-3">
-              <button data-testid="shared-save" onClick={() => { addMood(items); toast.success("Ideas guardadas en tu moodboard"); }} className="eyebrow border border-plum/30 text-plum px-7 py-4 rounded-full hover:border-plum transition-colors duration-300">Guardar en mi moodboard</button>
-              {Object.values(OWNERS).map((o) => (
-                <a key={o.key} data-testid={`shared-send-${o.key}`} href={wa(o)} target="_blank" rel="noreferrer" className="eyebrow bg-plum text-ivory px-7 py-4 rounded-full hover:bg-ocean transition-colors duration-300">Pedir presupuesto a {o.short}</a>
+              <button data-testid="shared-save" onClick={() => { addMood(items); toast.success("Ideas guardadas en tu moodboard"); }} className="eyebrow border border-plum/30 text-plum px-7 py-4 rounded-full hover:border-plum transition-colors duration-300"><T k="compartido.guardar" /></button>
+              {Object.values(owners).map((o) => (
+                <a key={o.key} data-testid={`shared-send-${o.key}`} href={wa(o)} target="_blank" rel="noreferrer" className="eyebrow bg-plum text-ivory px-7 py-4 rounded-full hover:bg-ocean transition-colors duration-300"><T k="compartido.pedir" /> {o.short}</a>
               ))}
             </div>
           </>

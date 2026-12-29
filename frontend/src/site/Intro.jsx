@@ -2,6 +2,8 @@ import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ChevronDown, RotateCcw } from "lucide-react";
 import { scrollToId } from "./motion";
+import { Media, useMedia } from "./media";
+import { T } from "./texts";
 
 // Opening piece: architectural lines, points and figures are drawn, then travel and turn until they build "AURELIA".
 const GOLD = "#C8A46A";
@@ -105,12 +107,15 @@ const Scene = ({ still, word }) => (
 export const Intro = () => {
   const reduced = useReducedMotion();
   const [run, setRun] = useState(0);
+  // Optional background the owners upload from the panel (image or video), kept dim under the drawing.
+  const background = useMedia().presentacion;
   // The whole piece plays every time the home page is opened.
   const still = reduced;
   const word = reduced ? null : T_WORD;
   const after = (delay) => ({ initial: reduced ? false : { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { delay: (word ?? 0) + (reduced ? 0 : delay), duration: 0.9, ease } });
   return (
     <section id="presentacion" data-testid="intro-section" data-mode={reduced ? "still" : "full"} className="relative overflow-hidden bg-[#2B1013] text-champagne min-h-[100svh] flex flex-col items-center justify-center px-5 sm:px-10 pt-24 pb-28">
+      {background && <><Media slot="presentacion" testid="intro-background" expand={false} lazy={false} className="absolute inset-0 w-full h-full object-cover" /><span className="absolute inset-0 bg-[#2B1013]/75" /></>}
       {!reduced && [...Array(14)].map((_, i) => (
         <motion.span key={`${run}-${i}`} aria-hidden className="absolute w-1 h-1 rounded-full bg-[#C8A46A]" style={{ left: `${6 + rnd(i, 6) * 88}%`, bottom: `${rnd(i, 7) * 30}%` }}
           initial={{ opacity: 0, y: 0 }} animate={{ opacity: [0, 0.7, 0], y: -220 - rnd(i, 8) * 260 }} transition={{ delay: rnd(i, 9) * 6, duration: 7 + rnd(i, 10) * 5, repeat: Infinity, ease: "easeOut" }} />
@@ -118,10 +123,10 @@ export const Intro = () => {
       <div key={run} className="relative w-full max-w-[1200px] flex flex-col items-center">
         <Scene still={still} word={word} />
         <motion.span {...after(0.7)} className="block w-16 h-px bg-[#C8A46A] mt-8 md:mt-12" />
-        <motion.p data-testid="intro-tagline" {...after(0.9)} className="eyebrow !tracking-[0.42em] text-[0.7rem] md:text-sm text-[#C8A46A] mt-6 text-center">Arquitectura para eventos</motion.p>
+        <motion.p data-testid="intro-tagline" {...after(0.9)} className="eyebrow !tracking-[0.42em] text-[0.7rem] md:text-sm text-[#C8A46A] mt-6 text-center"><T k="marca.bajada" /></motion.p>
       </div>
       <motion.button key={`go-${run}`} data-testid="intro-scroll-btn" onClick={() => scrollToId("inicio")} {...after(1.4)} className="absolute bottom-8 left-1/2 -translate-x-1/2 eyebrow !text-[0.62rem] text-champagne/80 hover:text-champagne flex flex-col items-center gap-2 transition-colors">
-        Descubrir <ChevronDown size={16} className="animate-bounce" />
+        <T k="intro.boton" /> <ChevronDown size={16} className="animate-bounce" />
       </motion.button>
       {!reduced && <button data-testid="intro-replay-btn" onClick={() => setRun((n) => n + 1)} aria-label="Repetir la presentación" title="Repetir la presentación" className="absolute bottom-8 left-5 sm:left-10 p-2.5 rounded-full border border-champagne/30 text-champagne/70 hover:text-champagne hover:border-champagne transition-colors"><RotateCcw size={14} /></button>}
     </section>

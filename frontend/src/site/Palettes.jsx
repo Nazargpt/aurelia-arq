@@ -35,7 +35,7 @@ export const Palettes = () => {
                 <span>
                   <span className={`font-display block text-2xl md:text-3xl ${on ? "" : "md:[writing-mode:vertical-rl] md:rotate-180"}`}>{p.name}</span>
                   <span className={`block mt-3 text-sm transition-opacity duration-300 ${on ? "opacity-90" : "opacity-90 md:opacity-0"}`}>{p.mood}</span>
-                  <span className={`eyebrow block mt-4 underline underline-offset-4 transition-opacity duration-300 ${on ? "opacity-100" : "md:opacity-0"}`}>Elegir esta paleta</span>
+                  <span className={`eyebrow block mt-4 underline underline-offset-4 transition-opacity duration-300 ${on ? "opacity-100" : "md:opacity-0"}`}><T k="paletas.boton" /></span>
                 </span>
               </button>
             );

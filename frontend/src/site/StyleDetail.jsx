@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../compon
 import { useContent, usePalettes } from "./live";
 import { Media } from "./media";
 import { HeartButton } from "./favorites";
+import { T } from "./texts";
 
 const Block = ({ label, children }) => (
   <div className="mt-7"><p className="eyebrow text-taupe mb-3">{label}</p>{children}</div>
@@ -30,25 +31,25 @@ export const StyleDetail = ({ style: s, onClose, onPick }) => {
           </div>
         </div>
         <div className="p-6 md:p-10 md:pl-6">
-          <p className="eyebrow text-taupe mb-3">Ficha de estilo</p>
+          <p className="eyebrow text-taupe mb-3"><T k="catalogo.ficha.rotulo" /></p>
           <DialogTitle className="font-display text-2xl md:text-4xl text-plum leading-tight">{s.name}</DialogTitle>
           <DialogDescription className="text-ink/75 mt-3 text-base">{s.mood}</DialogDescription>
-          <Block label="Mobiliario incluido">
+          <Block label={<T k="catalogo.ficha.mobiliario" />}>
             <ul data-testid="style-detail-furniture" className="space-y-2 text-sm text-ink/85">{s.furniture.map((x) => <li key={x} className="flex gap-3"><span className="text-gold">—</span>{x}</li>)}</ul>
           </Block>
-          <Block label="Detalles de ambientación">
+          <Block label={<T k="catalogo.ficha.detalles" />}>
             <div className="flex flex-wrap gap-2">{s.items.map((x) => <span key={x} className="text-xs px-3 py-1.5 rounded-full border border-plum/25 text-ink/80">{x}</span>)}</div>
           </Block>
-          <Block label="Paletas recomendadas">
+          <Block label={<T k="catalogo.ficha.paletas" />}>
             <div data-testid="style-detail-palettes" className="flex flex-wrap gap-4">
               {palettes.map((p) => (
                 <span key={p.id} className="flex items-center gap-2 text-sm"><span className="w-8 h-8 rounded-full border border-sand" style={{ background: p.swatch }} />{p.name}</span>
               ))}
             </div>
           </Block>
-          <Block label="Ideal para"><p className="text-sm text-ink/80">{events.map((e) => e.name).join(" · ")}</p></Block>
-          <button data-testid="style-detail-pick" onClick={onPick} className="mt-9 w-full sm:w-auto eyebrow bg-plum text-ivory px-8 py-4 rounded-full hover:bg-ocean transition-colors duration-300">Quiero este estilo</button>
-          <p className="text-xs text-taupe mt-4">{s.custom ? "" : "Imágenes de concepto creadas con IA. "}El mobiliario se ajusta al lugar y a la cantidad de invitados.</p>
+          <Block label={<T k="catalogo.ficha.ideal" />}><p className="text-sm text-ink/80">{events.map((e) => e.name).join(" · ")}</p></Block>
+          <button data-testid="style-detail-pick" onClick={onPick} className="mt-9 w-full sm:w-auto eyebrow bg-plum text-ivory px-8 py-4 rounded-full hover:bg-ocean transition-colors duration-300"><T k="catalogo.elegir" /></button>
+          <p className="text-xs text-taupe mt-4">{!s.custom && <><T k="catalogo.ficha.notaia" /> </>}<T k="catalogo.ficha.nota" /></p>
         </div>
       </DialogContent>
     </Dialog>

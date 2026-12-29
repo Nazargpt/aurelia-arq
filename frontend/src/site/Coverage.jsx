@@ -13,12 +13,12 @@ export const Coverage = () => (
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl leading-[1.1] max-w-[9ch]"><T k="cobertura.titulo" /></h2>
         </Reveal>
         <div className="mt-14 grid sm:grid-cols-2 gap-8">
-          {[{ t: "CABA", d: "Salones, terrazas, estudios, galerías y casas en toda la Ciudad." }, { t: "Provincia de Buenos Aires", d: "Quintas, estancias y espacios al aire libre. Logística coordinada." }].map((z, i) => (
-            <Reveal key={z.t} delay={i * 0.12}>
+          {["zona1", "zona2"].map((z, i) => (
+            <Reveal key={z} delay={i * 0.12}>
               <div data-testid={`zone-${i}`} className="border-t border-ivory/40 pt-6">
                 <MapPin size={18} className="text-champagne mb-4" />
-                <h3 className="font-display text-2xl">{z.t}</h3>
-                <p className="text-sm text-ivory/90 mt-2 leading-relaxed">{z.d}</p>
+                <h3 className="font-display text-2xl"><T k={`cobertura.${z}.titulo`} /></h3>
+                <p className="text-sm text-ivory/90 mt-2 leading-relaxed"><T k={`cobertura.${z}.texto`} /></p>
               </div>
             </Reveal>
           ))}

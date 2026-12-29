@@ -37,7 +37,7 @@ const Editor = ({ ev, auth, isNew = false }) => {
 
   return (
     <form data-testid={`event-editor-${id}`} onSubmit={save} className="grid md:grid-cols-2 gap-x-6 gap-y-4">
-      <label><Label>Nombre</Label><input data-testid={`event-name-${id}`} value={f.name} onChange={(e) => set("name", e.target.value)} maxLength={40} placeholder="Ej: Aniversarios" className={field} /></label>
+      <label><Label>Nombre</Label><input data-testid={`event-name-${id}`} value={f.name} onChange={(e) => set("name", e.target.value)} maxLength={120} placeholder="Ej: Aniversarios" className={field} /></label>
       <label className="md:row-span-2"><Label>Ideas (una por línea, hasta 6)</Label><textarea data-testid={`event-ideas-${id}`} rows={5} value={f.ideas} onChange={(e) => set("ideas", e.target.value)} maxLength={360} placeholder={"Ej: Mesa larga\nRincón de fotos\nBarra de tragos"} className={`${field} resize-none`} /></label>
       <label><Label>Descripción</Label><textarea data-testid={`event-text-${id}`} rows={2} value={f.text} onChange={(e) => set("text", e.target.value)} maxLength={400} placeholder="Una o dos frases sobre cómo imaginan este tipo de evento." className={`${field} resize-none`} /></label>
       <div className="md:col-span-2"><Label>Estilos sugeridos (son los que aparecen al tocar “Ver estilos”)</Label>

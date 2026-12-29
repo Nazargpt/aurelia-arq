@@ -77,7 +77,7 @@ export const Slot = ({ s, auth }) => {
 
 export const MediaManager = ({ auth }) => (
   <div data-testid="media-manager">
-    <p className="text-ink/75 max-w-2xl">Cambiá la imagen de cualquier lugar del sitio por una foto o un video propio (JPG, PNG, WEBP, MP4, WEBM o MOV; videos de hasta 40 MB). Los videos se reproducen solos, sin sonido y en bucle. “Original” vuelve a la imagen que venía con el sitio.</p>
+    <p className="text-ink/75 max-w-2xl">Cambiá la imagen de cualquier lugar del sitio por una foto o un video propio (JPG, PNG, WEBP, MP4, WEBM o MOV; videos de hasta 40 MB). Los videos se reproducen solos, sin sonido y en bucle. “Original” vuelve a la imagen que venía con el sitio. Los lugares marcados como opcionales empiezan vacíos y se muestran cuando suben algo.</p>
     {MEDIA_SLOTS.map((g) => (
       <section key={g.section} className="mt-10">
         <h2 className="eyebrow text-taupe mb-4">{g.section} · {g.slots.length}</h2>

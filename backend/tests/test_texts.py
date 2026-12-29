@@ -13,8 +13,9 @@ async def _flow():
         server.app.dependency_overrides[server.admin_only] = lambda: {"user_id": "TEST_admin", "role": "admin"}
         try:
             assert (await c.put("/api/texts/Bad_Key", json={"value": "x"})).status_code == 422
-            assert (await c.put(f"/api/texts/{KEY}", json={"value": "   "})).status_code == 422
-            assert (await c.put(f"/api/texts/{KEY}", json={"value": "x" * 401})).status_code == 422
+            assert (await c.put(f"/api/texts/{KEY}", json={"value": "   "})).json() == {"key": KEY, "value": ""}
+            assert (await c.put(f"/api/texts/{KEY}", json={"value": "x" * 4001})).status_code == 422
+            assert (await c.put(f"/api/texts/{KEY}", json={"value": "x" * 4000})).status_code == 200
             assert (await c.put(f"/api/texts/{KEY}", json={"value": " TEST uno "})).json() == {"key": KEY, "value": "TEST uno"}
             assert (await c.put(f"/api/texts/{KEY}", json={"value": "TEST dos"})).status_code == 200
             mine = [t for t in (await c.get("/api/texts")).json() if t["key"] == KEY]

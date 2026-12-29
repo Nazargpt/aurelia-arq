@@ -33,7 +33,7 @@ const Editor = ({ p, services, auth, isNew = false }) => {
 
   return (
     <form data-testid={`package-editor-${id}`} onSubmit={save} className="grid gap-4">
-      <label><Label>Nombre</Label><input data-testid={`package-name-${id}`} value={f.name} onChange={(e) => setF((v) => ({ ...v, name: e.target.value }))} maxLength={40} placeholder="Ej: Boda completa" className={field} /></label>
+      <label><Label>Nombre</Label><input data-testid={`package-name-${id}`} value={f.name} onChange={(e) => setF((v) => ({ ...v, name: e.target.value }))} maxLength={120} placeholder="Ej: Boda completa" className={field} /></label>
       <label><Label>Descripción ({f.text.length}/300)</Label><textarea data-testid={`package-text-${id}`} rows={2} value={f.text} onChange={(e) => setF((v) => ({ ...v, text: e.target.value }))} maxLength={300} placeholder="Para quién es y qué resuelve." className={`${field} resize-none`} /></label>
       <div><Label>Servicios que incluye (al menos dos)</Label>
         <div className="flex flex-wrap gap-2">

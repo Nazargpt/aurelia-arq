@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Wordmark } from "./Brand";
 import { NAV } from "./content";
 import { scrollToId } from "./motion";
+import { useT } from "./texts";
 
 export const Nav = () => {
   const [open, setOpen] = useState(false);
@@ -19,6 +20,9 @@ export const Nav = () => {
   }, []);
 
   const go = (id) => { setOpen(false); scrollToId(id); };
+  const t = useT();
+  // An item whose label was left empty in the panel is taken off the menu.
+  const items = NAV.map((n) => ({ ...n, label: t(`menu.${n.id}`) })).filter((n) => n.label);
 
   const gold = onIntro && !open;
   return (
@@ -26,12 +30,12 @@ export const Nav = () => {
       <div className="max-w-[1440px] mx-auto px-5 sm:px-10 h-[72px] flex items-center justify-between">
         <button data-testid="nav-logo" onClick={() => go("inicio")} aria-label="Inicio"><Wordmark gold={gold} /></button>
         <nav className="hidden lg:flex items-center gap-6 xl:gap-10">
-          {NAV.map((n) => (
+          {items.map((n) => (
             <button key={n.id} data-testid={`nav-${n.id}`} onClick={() => go(n.id)} className={`link-line eyebrow transition-colors duration-500 ${gold ? "text-[#C8A46A] hover:text-[#EBD3A6]" : "text-ink/80 hover:text-plum"}`}>{n.label}</button>
           ))}
         </nav>
         <div className="flex items-center gap-2 lg:gap-4">
-          <button data-testid="nav-cta" onClick={() => go("presupuesto")} className={`hidden lg:inline-flex eyebrow px-6 py-3 rounded-full border transition-colors duration-500 ${gold ? "border-[#C8A46A] text-[#C8A46A] hover:bg-[#C8A46A] hover:text-[#2B1013]" : "border-plum bg-plum text-ivory hover:bg-ocean hover:border-ocean"}`}>Pedir presupuesto</button>
+          <button data-testid="nav-cta" onClick={() => go("presupuesto")} className={`hidden lg:inline-flex eyebrow px-6 py-3 rounded-full border transition-colors duration-500 ${gold ? "border-[#C8A46A] text-[#C8A46A] hover:bg-[#C8A46A] hover:text-[#2B1013]" : "border-plum bg-plum text-ivory hover:bg-ocean hover:border-ocean"}`}>{t("menu.boton")}</button>
           <Link data-testid="nav-login-link" to="/admin" aria-label="Ingresar al panel" title="Ingresar al panel" className={`w-11 h-11 grid place-items-center rounded-full border transition-colors duration-500 ${gold ? "border-[#C8A46A]/50 text-[#C8A46A] hover:bg-[#C8A46A] hover:text-[#2B1013]" : "border-plum/30 text-plum hover:bg-plum hover:text-ivory"}`}><User size={18} /></Link>
           <button data-testid="nav-menu-toggle" onClick={() => setOpen(!open)} className={`lg:hidden p-2 transition-colors duration-500 ${gold ? "text-[#C8A46A]" : "text-plum"}`} aria-label="Menú">{open ? <X size={22} /> : <Menu size={22} />}</button>
         </div>
@@ -40,10 +44,10 @@ export const Nav = () => {
         {open && (
           <motion.nav data-testid="mobile-menu" initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} className="lg:hidden overflow-hidden border-t border-sand/60">
             <div className="px-5 py-6 flex flex-col gap-5">
-              {NAV.map((n) => (
+              {items.map((n) => (
                 <button key={n.id} data-testid={`mobile-nav-${n.id}`} onClick={() => go(n.id)} className="font-display text-2xl text-plum text-left">{n.label}</button>
               ))}
-              <Link data-testid="mobile-nav-login" to="/admin" className="eyebrow text-taupe flex items-center gap-2 pt-4 border-t border-sand/60"><User size={16} /> Ingresar al panel</Link>
+              <Link data-testid="mobile-nav-login" to="/admin" className="eyebrow text-taupe flex items-center gap-2 pt-4 border-t border-sand/60"><User size={16} /> {t("menu.ingreso")}</Link>
             </div>
           </motion.nav>
         )}

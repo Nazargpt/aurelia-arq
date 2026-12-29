@@ -1,5 +1,5 @@
 import { Instagram, Mail } from "lucide-react";
-import { useTexts } from "./texts";
+import { T, useTexts } from "./texts";
 
 // Accepts "@usuario", "usuario" or a full instagram.com link and returns the username.
 export const instagramUser = (value = "") => {
@@ -23,7 +23,7 @@ export const ContactLinks = ({ prefix, className = "", linkClassName = "", pendi
     <div className={`flex flex-col items-start gap-3 ${className}`}>
       {instagram
         ? <a data-testid={`${prefix}-instagram`} href={instagram.url} target="_blank" rel="noreferrer" className={row}><Instagram size={16} /> @{instagram.user}</a>
-        : <span data-testid={`${prefix}-instagram`} className={`inline-flex items-center gap-2 text-sm ${pendingClassName}`}><Instagram size={16} /> Instagram · próximamente</span>}
+        : <span data-testid={`${prefix}-instagram`} className={`inline-flex items-center gap-2 text-sm ${pendingClassName}`}><Instagram size={16} /> <T k="pie.instagram" /></span>}
       {email && <a data-testid={`${prefix}-email`} href={`mailto:${email}`} className={`${row} break-all`}><Mail size={16} className="shrink-0" /> {email}</a>}
     </div>
   );

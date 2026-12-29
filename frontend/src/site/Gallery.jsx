@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { GALLERY } from "./content";
-import { T } from "./texts";
+import { T, useT } from "./texts";
 import { SectionHead } from "./motion";
 import { HeartButton } from "./favorites";
 import { Media } from "./media";
@@ -14,7 +14,9 @@ export const Gallery = () => {
   const [cat, setCat] = useState("Todos");
 
   const isReal = real.length > 0;
-  const all = isReal ? real : REFERENCE;
+  const t = useT();
+  // Reference images carry the titles and categories set from the panel (their moodboard key stays the same).
+  const all = isReal ? real : REFERENCE.map((g, i) => ({ ...g, title: t(`galeria.${i}.titulo`), cat: t(`galeria.${i}.categoria`) }));
   const cats = ["Todos", ...new Set(all.map((g) => g.cat))];
   const active = cats.includes(cat) ? cat : "Todos";
   const items = active === "Todos" ? all : all.filter((g) => g.cat === active);
@@ -25,7 +27,7 @@ export const Gallery = () => {
         <SectionHead light eyebrow={<T k={isReal ? "galeria.rotuloreal" : "galeria.rotulo"} />} title={<T k={isReal ? "galeria.tituloreal" : "galeria.titulo"} />} testid="gallery-title" />
         <div className="flex flex-wrap gap-2 mb-10">
           {cats.map((c) => (
-            <button key={c} data-testid={`gallery-filter-${c.toLowerCase()}`} onClick={() => setCat(c)} className={`eyebrow px-5 py-2.5 rounded-full border transition-colors duration-300 ${active === c ? "bg-champagne text-plum border-champagne" : "border-ivory/30 text-ivory/85 hover:border-ivory"}`}>{c}</button>
+            <button key={c} data-testid={`gallery-filter-${c.toLowerCase()}`} onClick={() => setCat(c)} className={`eyebrow px-5 py-2.5 rounded-full border transition-colors duration-300 ${active === c ? "bg-champagne text-plum border-champagne" : "border-ivory/30 text-ivory/85 hover:border-ivory"}`}>{c === "Todos" ? t("galeria.todos") : c}</button>
           ))}
         </div>
         <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

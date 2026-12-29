@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { useContent } from "./live";
-import { T } from "./texts";
+import { T, useT } from "./texts";
 import { SectionHead, scrollToId } from "./motion";
 import { HeartButton } from "./favorites";
 import { Media as SlotMedia, useMedia } from "./media";
@@ -22,8 +22,8 @@ const StylesFor = ({ id }) => useContent().styles.filter((s) => s.para.includes(
 
 const Actions = ({ ev, prefix }) => (
   <div className="flex flex-wrap gap-3 mt-6">
-    <button data-testid={`${prefix}-quote-${ev.id}`} onClick={() => pickEvent(ev.name)} className="eyebrow inline-flex items-center gap-2 bg-ivory text-plum px-6 py-3.5 rounded-full hover:bg-champagne hover:-translate-y-0.5 transition-[background-color,transform] transition-colors duration-300">Pedir presupuesto <ArrowUpRight size={14} /></button>
-    <button data-testid={`${prefix}-styles-${ev.id}`} onClick={() => seeStyles(ev.id)} className="eyebrow px-6 py-3.5 rounded-full border border-ivory/40 text-ivory hover:border-ivory transition-colors duration-300">Ver estilos</button>
+    <button data-testid={`${prefix}-quote-${ev.id}`} onClick={() => pickEvent(ev.name)} className="eyebrow inline-flex items-center gap-2 bg-ivory text-plum px-6 py-3.5 rounded-full hover:bg-champagne hover:-translate-y-0.5 transition-[background-color,transform] transition-colors duration-300"><T k="eventos.boton1" /> <ArrowUpRight size={14} /></button>
+    <button data-testid={`${prefix}-styles-${ev.id}`} onClick={() => seeStyles(ev.id)} className="eyebrow px-6 py-3.5 rounded-full border border-ivory/40 text-ivory hover:border-ivory transition-colors duration-300"><T k="eventos.boton2" /></button>
   </div>
 );
 
@@ -33,7 +33,7 @@ const Detail = ({ ev }) => (
     <div className="flex flex-wrap gap-2 mt-5">
       {ev.ideas.map((x) => <span key={x} className="text-xs px-3 py-1.5 rounded-full border border-ivory/25 text-ivory/85">{x}</span>)}
     </div>
-    <p className="eyebrow text-champagne mt-6 leading-relaxed">Estilos sugeridos</p>
+    <p className="eyebrow text-champagne mt-6 leading-relaxed"><T k="eventos.sugeridos" /></p>
     <p className="text-sm text-ivory/85 mt-2"><StylesFor id={ev.id} /></p>
   </>
 );
@@ -41,11 +41,12 @@ const Detail = ({ ev }) => (
 // Concept image plus the real photos uploaded for this event type; thumbnails switch the main image.
 const Media = ({ ev, photos, prefix, corner }) => {
   const [sel, setSel] = useState(null);
+  const t = useT();
   const own = !!useMedia()[`evento-${ev.id}`];
   const real = photos.find((p) => p.key === sel);
   const shown = real
     ? { key: real.key, type: "Foto", name: real.title, img: real.img, label: `Foto real · ${real.title}` }
-    : { key: `evento-${ev.id}`, type: "Evento", name: ev.name, img: ev.img, label: own ? "Nuestro trabajo" : "Concepto · IA" };
+    : { key: `evento-${ev.id}`, type: "Evento", name: ev.name, img: ev.img, label: own ? t("eventos.propio") : t("eventos.concepto") };
   const thumb = (on) => `shrink-0 w-16 h-16 overflow-hidden border-2 transition-colors duration-300 ${on ? "border-champagne" : "border-transparent opacity-80 hover:opacity-100"}`;
   return (
     <div>
@@ -57,11 +58,11 @@ const Media = ({ ev, photos, prefix, corner }) => {
         </AnimatePresence>
         <HeartButton item={{ key: shown.key, type: shown.type, name: shown.name, img: shown.img }} className="absolute top-3 right-3" />
         {corner && <span className="absolute top-4 left-4 font-mono-x text-xs text-white">{corner}</span>}
-        <span data-testid={`${prefix}-image-label-${ev.id}`} className="absolute left-3 bottom-3 eyebrow !text-[0.6rem] bg-black/55 backdrop-blur-md text-white px-3 py-1.5 rounded-full max-w-[85%] truncate">{shown.label}</span>
+        {shown.label && <span data-testid={`${prefix}-image-label-${ev.id}`} className="absolute left-3 bottom-3 eyebrow !text-[0.6rem] bg-black/55 backdrop-blur-md text-white px-3 py-1.5 rounded-full max-w-[85%] truncate">{shown.label}</span>}
       </div>
       {photos.length > 0 && (
         <div data-testid={`${prefix}-real-photos-${ev.id}`} className="mt-3">
-          <p className="eyebrow !text-[0.6rem] text-champagne mb-2">Fotos reales de nuestros eventos</p>
+          <p className="eyebrow !text-[0.6rem] text-champagne mb-2"><T k="eventos.fotosreales" /></p>
           <div className="flex gap-2 overflow-x-auto pb-1">
             <button data-testid={`${prefix}-thumb-concept-${ev.id}`} onClick={() => setSel(null)} aria-label="Ver imagen de concepto" className={thumb(!real)}><img src={ev.img} alt="" className="w-full h-full object-cover" /></button>
             {photos.map((p) => (

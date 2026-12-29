@@ -52,7 +52,7 @@ const Editor = ({ s, auth, palettes, isNew = false }) => {
 
   return (
     <form data-testid={`style-editor-${id}`} onSubmit={save} className="grid md:grid-cols-2 gap-x-6 gap-y-4">
-      <label><Label>Nombre</Label><input data-testid={`style-name-${id}`} value={f.name} onChange={(e) => set("name", e.target.value)} maxLength={40} placeholder="Ej: Nórdico cálido" className={field} /></label>
+      <label><Label>Nombre</Label><input data-testid={`style-name-${id}`} value={f.name} onChange={(e) => set("name", e.target.value)} maxLength={120} placeholder="Ej: Nórdico cálido" className={field} /></label>
       <label><Label>Descripción corta</Label><input data-testid={`style-mood-${id}`} value={f.mood} onChange={(e) => set("mood", e.target.value)} maxLength={160} placeholder="Ej: Madera clara, lino y velas." className={field} /></label>
       <label><Label>Mobiliario incluido (uno por línea)</Label><textarea data-testid={`style-furniture-${id}`} rows={4} value={f.furniture} onChange={(e) => set("furniture", e.target.value)} maxLength={600} className={`${field} resize-none`} /></label>
       <label><Label>Detalles de ambientación (uno por línea)</Label><textarea data-testid={`style-items-${id}`} rows={4} value={f.items} onChange={(e) => set("items", e.target.value)} maxLength={400} className={`${field} resize-none`} /></label>

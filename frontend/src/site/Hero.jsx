@@ -35,9 +35,9 @@ export const Hero = () => {
             </motion.p>
             <motion.div variants={item} className="mt-8 flex flex-wrap items-center gap-3">
               <button data-testid="hero-quote-btn" onClick={() => scrollToId("presupuesto")} className="group inline-flex items-center gap-3 bg-plum text-ivory eyebrow px-7 py-4 rounded-full hover:bg-ocean active:scale-95 transition-[background-color,transform] duration-300">
-                Pedir presupuesto <ArrowDownRight size={16} className="transition-transform duration-300 group-hover:rotate-[-45deg]" />
+                <T k="hero.boton1" /> <ArrowDownRight size={16} className="transition-transform duration-300 group-hover:rotate-[-45deg]" />
               </button>
-              <button data-testid="hero-services-btn" onClick={() => scrollToId("eventos")} className="link-line eyebrow text-plum px-2 py-4">Ver eventos</button>
+              <button data-testid="hero-services-btn" onClick={() => scrollToId("eventos")} className="link-line eyebrow text-plum px-2 py-4"><T k="hero.boton2" /></button>
             </motion.div>
           </div>
         </motion.div>

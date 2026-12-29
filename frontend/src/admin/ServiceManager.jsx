@@ -36,7 +36,7 @@ const Editor = ({ s, auth, isNew = false }) => {
 
   return (
     <form data-testid={`service-editor-${id}`} onSubmit={save} className="grid gap-4">
-      <label><Label>Nombre</Label><input data-testid={`service-title-${id}`} value={f.title} onChange={(e) => setF((p) => ({ ...p, title: e.target.value }))} maxLength={40} placeholder="Ej: Candy bar & souvenirs" className={field} /></label>
+      <label><Label>Nombre</Label><input data-testid={`service-title-${id}`} value={f.title} onChange={(e) => setF((p) => ({ ...p, title: e.target.value }))} maxLength={120} placeholder="Ej: Candy bar & souvenirs" className={field} /></label>
       <label><Label>Descripción ({f.text.length}/300)</Label><textarea data-testid={`service-text-${id}`} rows={3} value={f.text} onChange={(e) => setF((p) => ({ ...p, text: e.target.value }))} maxLength={300} placeholder="Una o dos frases sobre qué incluye." className={`${field} resize-none`} /></label>
       <label><Label>Qué incluye (uno por línea, hasta 8)</Label><textarea data-testid={`service-includes-${id}`} rows={4} value={f.includes} onChange={(e) => setF((p) => ({ ...p, includes: e.target.value }))} maxLength={640} placeholder={"Ej: Mesa dulce a medida\nSouvenirs personalizados"} className={`${field} resize-none`} /></label>
       <div>

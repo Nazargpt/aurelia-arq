@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import { Check, Loader2 } from "lucide-react";
-import { OWNERS, ZONES } from "./content";
-import { useContent, usePalettes } from "./live";
-import { T } from "./texts";
+import { useContent, useOwners, usePalettes } from "./live";
+import { Media, useMedia } from "./media";
+import { T, toLines, useT } from "./texts";
 import { SectionHead } from "./motion";
 import { QuoteSuccess } from "./QuoteSuccess";
 import { useMoodboard } from "./favorites";
@@ -21,13 +21,13 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const EMPTY = { name: "", phone: "", email: "", event_type: "", event_date: "", event_time: "", event_end: "", guests: "", zone: "", services: [], palette: "", style: "", package: "", message: "", responsable: "guada" };
 const field = "w-full bg-transparent border-0 border-b border-plum/25 focus:border-plum focus:ring-0 outline-none py-3 text-base placeholder:text-taupe transition-colors";
 
-const buildWhatsApp = (q, { PALETTES, STYLES, SERVICES }) => {
-  const o = OWNERS[q.responsable];
+const buildWhatsApp = (q, { PALETTES, STYLES, SERVICES, owners, t }) => {
+  const o = owners[q.responsable];
   const pal = PALETTES.find((p) => p.id === q.palette)?.name;
   const sty = STYLES.find((x) => x.id === q.style)?.name;
   const svc = q.services.map((id) => SERVICES.find((s) => s.id === id)?.title).filter(Boolean).join(", ");
   const lines = [
-    `¡Hola ${o.short}! Soy ${q.name}. Les escribo desde la web para pedir presupuesto.`,
+    `¡Hola ${o.short}! Soy ${q.name}. ${t("form.whatsapp")}`.trim(),
     `• Evento: ${q.event_type}`,
     q.event_date && `• Fecha: ${q.event_date}`,
     q.event_time && `• Horario: ${q.event_time}${q.event_end ? ` a ${q.event_end}` : ""}`,
@@ -61,7 +61,11 @@ export const QuoteForm = () => {
   const mood = useMoodboard();
   const { events, services: SERVICES, styles: STYLES } = useContent();
   const PALETTES = usePalettes();
-  const EVENT_TYPES = [...new Set([...events.map((e) => e.name), "Desfile", "Otro"])];
+  const owners = useOwners();
+  const t = useT();
+  const picture = useMedia().presupuesto;
+  const ZONES = [t("cobertura.zona1.titulo"), t("cobertura.zona2.titulo")];
+  const EVENT_TYPES = [...new Set([...events.map((e) => e.name), ...toLines(t("form.tipo.extra"))])];
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
   // Changing the services by hand leaves the chosen package.
   const toggle = (id) => setF((p) => ({ ...p, package: "", services: p.services.includes(id) ? p.services.filter((x) => x !== id) : [...p.services, id] }));
@@ -101,9 +105,9 @@ export const QuoteForm = () => {
     } catch {
       toast.message("Te abrimos WhatsApp igual para que no pierdas tu pedido.");
     }
-    const url = buildWhatsApp({ ...payload, id: saved?.id }, { PALETTES, STYLES, SERVICES });
+    const url = buildWhatsApp({ ...payload, id: saved?.id }, { PALETTES, STYLES, SERVICES, owners, t });
     window.open(url, "_blank", "noopener");
-    setDone({ url, id: saved?.id, owner: OWNERS[f.responsable].short });
+    setDone({ url, id: saved?.id, owner: owners[f.responsable].short });
     setSending(false);
     setF(EMPTY);
   };
@@ -115,7 +119,7 @@ export const QuoteForm = () => {
           <SectionHead eyebrow={<T k="presupuesto.rotulo" />} title={<T k="presupuesto.titulo" />} testid="quote-title" />
           <p className="text-ink/75 leading-relaxed"><T k="presupuesto.texto" /></p>
           <div className="mt-10 space-y-4">
-            {Object.values(OWNERS).map((o) => (
+            {Object.values(owners).map((o) => (
               <a key={o.key} data-testid={`direct-wa-${o.key}`} href={`https://wa.me/${o.phone}`} target="_blank" rel="noreferrer" className="flex justify-between border-b border-sand pb-3 group">
                 <span className="font-display text-xl text-plum">{o.name}</span>
                 <span className="font-mono-x text-sm text-taupe group-hover:text-plum transition-colors">{o.display}</span>
@@ -123,47 +127,48 @@ export const QuoteForm = () => {
             ))}
           </div>
           <DirectContact />
+          {picture && <div className="relative mt-10 aspect-[4/5] overflow-hidden rounded-2xl bg-sand"><Media slot="presupuesto" testid="quote-picture" alt="" className="w-full h-full object-cover" /></div>}
         </div>
         <div className="lg:col-span-7 lg:col-start-6">
           {done ? <QuoteSuccess done={done} onReset={() => setDone(null)} /> : (
             <form data-testid="quote-form" onSubmit={submit} className="space-y-10">
               <div className="grid sm:grid-cols-2 gap-8">
-                <label><Label>Nombre y apellido *</Label><input data-testid="quote-name" className={field} value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="Tu nombre" /></label>
-                <label><Label>WhatsApp / teléfono *</Label><input data-testid="quote-phone" className={field} value={f.phone} onChange={(e) => set("phone", e.target.value)} placeholder="11 1234-5678" inputMode="tel" /></label>
-                <label><Label>Email</Label><input data-testid="quote-email" type="email" className={field} value={f.email} onChange={(e) => set("email", e.target.value)} placeholder="opcional" /></label>
-                <label><Label>Fecha estimada</Label><input data-testid="quote-date" type="date" className={field} value={f.event_date} onChange={(e) => set("event_date", e.target.value)} /></label>
-                <div><Label>Horario del evento</Label><div className="flex items-center gap-3">
+                <label><Label>{t("form.nombre")}</Label><input data-testid="quote-name" className={field} value={f.name} onChange={(e) => set("name", e.target.value)} placeholder={t("form.nombre.ayuda")} /></label>
+                <label><Label>{t("form.telefono")}</Label><input data-testid="quote-phone" className={field} value={f.phone} onChange={(e) => set("phone", e.target.value)} placeholder={t("form.telefono.ayuda")} inputMode="tel" /></label>
+                <label><Label>{t("form.email")}</Label><input data-testid="quote-email" type="email" className={field} value={f.email} onChange={(e) => set("email", e.target.value)} placeholder={t("form.email.ayuda")} /></label>
+                <label><Label>{t("form.fecha")}</Label><input data-testid="quote-date" type="date" className={field} value={f.event_date} onChange={(e) => set("event_date", e.target.value)} /></label>
+                <div><Label>{t("form.horario")}</Label><div className="flex items-center gap-3">
                   <input data-testid="quote-time" type="time" aria-label="Hora de inicio" className={field} value={f.event_time} onChange={(e) => set("event_time", e.target.value)} />
                   <span className="text-taupe text-sm">a</span>
                   <input data-testid="quote-time-end" type="time" aria-label="Hora de fin" className={field} value={f.event_end} onChange={(e) => set("event_end", e.target.value)} />
                 </div></div>
                 {blocked && (
                   <div data-testid="quote-date-blocked" role="status" className="sm:col-span-2 rounded-2xl border border-plum/40 bg-plum/5 px-5 py-4 text-sm text-ink/85 leading-relaxed">
-                    <span className="eyebrow !text-[0.62rem] text-plum block mb-1">Fecha no disponible</span>
-                    Ese día no estamos tomando eventos. Te sugerimos elegir otra fecha; si no podés cambiarla, envianos el pedido igual y vemos cómo ayudarte.
+                    <span className="eyebrow !text-[0.62rem] text-plum block mb-1">{t("form.bloqueada.titulo")}</span>
+                    {t("form.bloqueada.texto")}
                   </div>
                 )}
                 {taken.length > 0 && (
                   <div data-testid="quote-date-taken" role="status" className="sm:col-span-2 rounded-2xl border border-gold/60 bg-champagne/25 px-5 py-4 text-sm text-ink/85 leading-relaxed">
-                    <span className="eyebrow !text-[0.62rem] text-plum block mb-1">Fecha con evento señado</span>
-                    Ese día ya tenemos {taken.length === 1 ? "un evento" : `${taken.length} eventos`}: {taken.map(slotText).join(" · ")}. Podés elegir otro horario u otra fecha, o enviarnos el pedido igual y lo vemos juntos.
+                    <span className="eyebrow !text-[0.62rem] text-plum block mb-1">{t("form.senada.titulo")}</span>
+                    Ese día ya tenemos {taken.length === 1 ? "un evento" : `${taken.length} eventos`}: {taken.map(slotText).join(" · ")}. {t("form.senada.texto")}
                   </div>
                 )}
-                <label><Label>Invitados aprox.</Label><input data-testid="quote-guests" type="number" min="1" className={field} value={f.guests} onChange={(e) => set("guests", e.target.value)} placeholder="120" /></label>
-                <div><Label>Zona *</Label><div className="flex flex-wrap gap-2 pt-1">{ZONES.map((z) => <Chip key={z} testid={`quote-zone-${z === "CABA" ? "caba" : "pba"}`} on={f.zone === z} onClick={() => set("zone", z)}>{z}</Chip>)}</div></div>
+                <label><Label>{t("form.invitados")}</Label><input data-testid="quote-guests" type="number" min="1" className={field} value={f.guests} onChange={(e) => set("guests", e.target.value)} placeholder="120" /></label>
+                <div><Label>{t("form.zona")}</Label><div className="flex flex-wrap gap-2 pt-1">{ZONES.map((z, i) => <Chip key={z} testid={`quote-zone-${i === 0 ? "caba" : "pba"}`} on={f.zone === z} onClick={() => set("zone", z)}>{z}</Chip>)}</div></div>
               </div>
-              <div><Label>Tipo de evento *</Label><div className="flex flex-wrap gap-2">{EVENT_TYPES.map((t, i) => <Chip key={t} testid={`quote-type-${i}`} on={f.event_type === t} onClick={() => set("event_type", t)}>{t}</Chip>)}</div></div>
-              <div><Label>Servicios</Label><div className="flex flex-wrap gap-2">{SERVICES.map((s) => <Chip key={s.id} testid={`quote-service-${s.id}`} on={f.services.includes(s.id)} onClick={() => toggle(s.id)}>{s.title}</Chip>)}</div>{f.package && <p data-testid="quote-package-note" className="text-sm text-ink/75 mt-3">Paquete elegido: <span className="text-plum">{f.package}</span>. Si cambiás los servicios, el pedido sale sin paquete.</p>}</div>
-              <div><Label>Estilo de decoración</Label><div className="flex flex-wrap gap-2">{STYLES.map((x) => <Chip key={x.id} testid={`quote-style-${x.id}`} on={f.style === x.id} onClick={() => set("style", f.style === x.id ? "" : x.id)}>{x.name}</Chip>)}</div></div>
-              <div><Label>Paleta</Label><div className="flex flex-wrap gap-3">{PALETTES.map((p) => (
+              <div><Label>{t("form.tipo")}</Label><div className="flex flex-wrap gap-2">{EVENT_TYPES.map((t, i) => <Chip key={t} testid={`quote-type-${i}`} on={f.event_type === t} onClick={() => set("event_type", t)}>{t}</Chip>)}</div></div>
+              <div><Label>{t("form.servicios")}</Label><div className="flex flex-wrap gap-2">{SERVICES.map((s) => <Chip key={s.id} testid={`quote-service-${s.id}`} on={f.services.includes(s.id)} onClick={() => toggle(s.id)}>{s.title}</Chip>)}</div>{f.package && <p data-testid="quote-package-note" className="text-sm text-ink/75 mt-3">Paquete elegido: <span className="text-plum">{f.package}</span>. Si cambiás los servicios, el pedido sale sin paquete.</p>}</div>
+              <div><Label>{t("form.estilo")}</Label><div className="flex flex-wrap gap-2">{STYLES.map((x) => <Chip key={x.id} testid={`quote-style-${x.id}`} on={f.style === x.id} onClick={() => set("style", f.style === x.id ? "" : x.id)}>{x.name}</Chip>)}</div></div>
+              <div><Label>{t("form.paleta")}</Label><div className="flex flex-wrap gap-3">{PALETTES.map((p) => (
                 <button type="button" key={p.id} data-testid={`quote-palette-${p.id}`} onClick={() => set("palette", f.palette === p.id ? "" : p.id)} className={`flex items-center gap-2 pr-4 rounded-full border transition-colors ${f.palette === p.id ? "border-plum" : "border-transparent"}`}>
                   <span className="w-9 h-9 rounded-full border border-sand" style={{ background: p.swatch }} /><span className="text-sm">{p.name}</span>
                 </button>))}</div></div>
-              <label className="block"><Label>Ideas, lugar, referencias</Label><textarea data-testid="quote-message" rows={3} className={`${field} resize-none`} value={f.message} onChange={(e) => set("message", e.target.value)} placeholder="Contanos lo que imaginás" /></label>
-              <div><Label>¿Con quién querés hablar?</Label><div className="flex flex-wrap gap-2">{Object.values(OWNERS).map((o) => <Chip key={o.key} testid={`quote-owner-${o.key}`} on={f.responsable === o.key} onClick={() => set("responsable", o.key)}>{o.name}</Chip>)}</div></div>
-              {mood.length > 0 && <p data-testid="quote-moodboard-note" className="text-sm text-ink/75">Tu moodboard ({mood.length} {mood.length === 1 ? "idea" : "ideas"}) se adjunta al pedido para que Guada y Juli lo vean.</p>}
+              <label className="block"><Label>{t("form.ideas")}</Label><textarea data-testid="quote-message" rows={3} className={`${field} resize-none`} value={f.message} onChange={(e) => set("message", e.target.value)} placeholder={t("form.ideas.ayuda")} /></label>
+              <div><Label>{t("form.responsable")}</Label><div className="flex flex-wrap gap-2">{Object.values(owners).map((o) => <Chip key={o.key} testid={`quote-owner-${o.key}`} on={f.responsable === o.key} onClick={() => set("responsable", o.key)}>{o.name}</Chip>)}</div></div>
+              {mood.length > 0 && <p data-testid="quote-moodboard-note" className="text-sm text-ink/75">Tu moodboard ({mood.length} {mood.length === 1 ? "idea" : "ideas"}) se adjunta al pedido para que {owners.guada.short} y {owners.juli.short} lo vean.</p>}
               <button data-testid="quote-submit-btn" disabled={sending} className="w-full sm:w-auto inline-flex justify-center items-center gap-3 bg-ocean text-white eyebrow px-10 py-5 rounded-full hover:bg-plum hover:-translate-y-0.5 transition-colors duration-300 disabled:opacity-60">
-                {sending && <Loader2 size={16} className="animate-spin" />} Enviar por WhatsApp
+                {sending && <Loader2 size={16} className="animate-spin" />} {t("form.boton")}
               </button>
             </form>
           )}

@@ -30,8 +30,8 @@ const StyleCard = ({ s, i, onOpen }) => (
       <div className="flex shrink-0 pt-1.5">{s.swatches.map((c, n) => <span key={`${c}-${n}`} className="w-5 h-5 rounded-full border border-sand -ml-1.5 first:ml-0" style={{ background: c }} />)}</div>
     </div>
     <div className="flex flex-wrap gap-x-6 gap-y-2 mt-4">
-      <button data-testid={`style-detail-open-${s.id}`} onClick={onOpen} className="link-line eyebrow text-plum">Ver ficha</button>
-      <button data-testid={`style-pick-${s.id}`} onClick={() => pickStyle(s.id)} className="link-line eyebrow text-taupe hover:text-plum transition-colors">Quiero este estilo</button>
+      <button data-testid={`style-detail-open-${s.id}`} onClick={onOpen} className="link-line eyebrow text-plum"><T k="catalogo.verficha" /></button>
+      <button data-testid={`style-pick-${s.id}`} onClick={() => pickStyle(s.id)} className="link-line eyebrow text-taupe hover:text-plum transition-colors"><T k="catalogo.elegir" /></button>
     </div>
   </motion.article>
 );
@@ -55,7 +55,7 @@ export const StyleCatalog = () => {
         <p className="lg:col-span-4 text-ink/75 leading-relaxed mb-12 md:mb-16"><T k="catalogo.texto" /></p>
       </div>
       <div className="flex gap-2 mb-12 overflow-x-auto -mx-5 px-5 sm:mx-0 sm:px-0 sm:flex-wrap pb-2">
-        <button data-testid="catalog-filter-todos" onClick={() => setEv("todos")} className={chip(ev === "todos")}>Todos</button>
+        <button data-testid="catalog-filter-todos" onClick={() => setEv("todos")} className={chip(ev === "todos")}><T k="catalogo.todos" /></button>
         {EVENTS.map((e) => <button key={e.id} data-testid={`catalog-filter-${e.id}`} onClick={() => setEv(e.id)} className={chip(ev === e.id)}>{e.name}</button>)}
       </div>
       <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-14">

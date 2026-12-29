@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
-import { EVENTS, PALETTES, SERVICES, STYLES, combo } from "./content";
-import { useTexts } from "./texts";
+import { EVENTS, OWNERS, PALETTES, SERVICES, STYLES, combo } from "./content";
+import { toLines, useTexts } from "./texts";
 import { useMedia } from "./media";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -58,7 +58,7 @@ export const useStyleOrder = useSavedOrder;
 // Styles the owners added from the panel (as saved, with or without photos).
 export const useCustomStyles = useSavedStyles;
 
-const lines = (value) => value && [...new Set(value.split("\n").map((x) => x.trim()).filter(Boolean))];
+const lines = (value) => (value == null ? undefined : toLines(value));
 
 // Palettes offered to clients: the site's own (with the owners' changes) followed by the ones they added.
 // Each item carries `edited` (a default changed from the panel) or `custom` (added from the panel).
@@ -105,7 +105,9 @@ export const useContent = () => {
     // `servicios.ocultos` holds the ids of the site's own services the owners removed, comma separated.
     const hidden = t["servicios.ocultos"]?.split(",") ?? [];
     const allServices = [
-      ...SERVICES.map((s) => ({ ...s, title: t[`servicio.${s.id}.nombre`] ?? s.title, text: t[`servicio.${s.id}.texto`] ?? s.text, includes: lines(t[`servicio.${s.id}.incluye`]) ?? s.includes, hidden: hidden.includes(s.id) })),
+      ...SERVICES.map((s) => ({ ...s, title: t[`servicio.${s.id}.nombre`] ?? s.title, text: t[`servicio.${s.id}.texto`] ?? s.text, includes: lines(t[`servicio.${s.id}.incluye`]) ?? s.includes, hidden: hidden.includes(s.id),
+        // A service that came without a card image gets one once the owners upload it (image or video).
+        img: s.img ?? media[`servicio-${s.id}`]?.url })),
       ...addedServices.map((s) => ({ ...s, custom: true, img: image(`servicio-${s.id}`), more: [1, 2].map((i) => image(`servicio-${s.id}-${i}`)).filter(Boolean) })),
     ];
     // `eventos.ocultos` / `estilos.ocultos`: the site's own event types and styles the owners removed.
@@ -130,4 +132,15 @@ export const useContent = () => {
       styles: allStyles.filter((x) => !x.hidden),
     };
   }, [t, media, added, addedEvents, addedServices, order, serviceOrder, savedPackages, palettes]);
+};
+
+const pretty = (digits) => { const m = digits.match(/^549(\d{2})(\d{4})(\d{4})$/); return m ? `${m[1]} ${m[2]}-${m[3]}` : `+${digits}`; };
+
+// The two owners with the names and WhatsApp numbers set from the panel: { guada, juli }.
+export const useOwners = () => {
+  const t = useTexts();
+  return useMemo(() => Object.fromEntries(Object.values(OWNERS).map((o) => {
+    const phone = t[`estudio.${o.key}.whatsapp`];
+    return [o.key, { ...o, name: t[`estudio.${o.key}.nombre`] ?? o.name, short: t[`estudio.${o.key}.apodo`] ?? o.short, phone: phone ?? o.phone, display: phone ? pretty(phone) : o.display }];
+  })), [t]);
 };

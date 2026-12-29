@@ -54,7 +54,7 @@ const Editor = ({ p, auth, isNew = false }) => {
         </div>
       </div>
       <label className="md:col-span-3"><span className="eyebrow !text-[0.62rem] text-taupe block mb-2">Nombre</span>
-        <input data-testid={`palette-name-${id}`} value={f.name} onChange={(e) => setF((v) => ({ ...v, name: e.target.value }))} maxLength={40} placeholder="Ej: Lavanda & crema" className={field} /></label>
+        <input data-testid={`palette-name-${id}`} value={f.name} onChange={(e) => setF((v) => ({ ...v, name: e.target.value }))} maxLength={120} placeholder="Ej: Lavanda & crema" className={field} /></label>
       <label className="md:col-span-3"><span className="eyebrow !text-[0.62rem] text-taupe block mb-2">Descripción corta</span>
         <input data-testid={`palette-mood-${id}`} value={f.mood} onChange={(e) => setF((v) => ({ ...v, mood: e.target.value }))} maxLength={120} placeholder="Ej: Suave y romántico" className={field} /></label>
       <div className="md:col-span-2 flex items-center gap-2">

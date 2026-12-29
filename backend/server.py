@@ -134,16 +134,16 @@ class QuoteCreate(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     phone: str = Field(min_length=6, max_length=40)
     email: Optional[str] = Field(default="", max_length=160)
-    event_type: str = Field(max_length=60)
+    event_type: str = Field(max_length=120)
     event_date: Optional[str] = Field(default="", max_length=40)
     event_time: Optional[str] = Field(default="", pattern=TIME_RE)
     event_end: Optional[str] = Field(default="", pattern=TIME_RE)
     guests: Optional[int] = Field(default=None, ge=1, le=100000)
-    zone: str = Field(max_length=60)
+    zone: str = Field(max_length=120)
     services: List[str] = Field(default_factory=list, max_length=20)
     palette: Optional[str] = Field(default="", max_length=40)
     style: Optional[str] = Field(default="", max_length=40)
-    package: Optional[str] = Field(default="", max_length=60)
+    package: Optional[str] = Field(default="", max_length=120)
     moodboard: List[str] = Field(default_factory=list, max_length=60)
     message: Optional[str] = Field(default="", max_length=2000)
     responsable: Literal["guada", "juli"]
@@ -291,7 +291,7 @@ async def list_photos():
 
 @api_router.post("/photos", response_model=Photo)
 async def upload_photo(file: UploadFile = File(...), title: str = Form(..., min_length=2, max_length=120),
-                       category: str = Form(..., min_length=2, max_length=60), member: dict = Depends(admin_only)):
+                       category: str = Form(..., min_length=2, max_length=120), member: dict = Depends(admin_only)):
     ext = PHOTO_TYPES.get(file.content_type or "")
     if not ext:
         raise HTTPException(415, "Solo se aceptan imágenes JPG, PNG o WEBP.")
@@ -350,7 +350,7 @@ class MediaItem(BaseModel):
 
 @api_router.get("/media", response_model=List[MediaItem])
 async def list_media():
-    return await db.media.find({"is_deleted": False}, {"_id": 0}).to_list(500)
+    return await db.media.find({"is_deleted": False}, {"_id": 0}).to_list(3000)
 
 
 @api_router.post("/media/{slot}/chunk")
@@ -434,7 +434,7 @@ TEXT_KEY_RE = r"^[a-z0-9]+(\.[a-z0-9]+)+$"
 
 
 class TextValue(BaseModel):
-    value: str = Field(min_length=1, max_length=400)
+    value: str = Field(max_length=4000)
 
 
 class SiteText(TextValue):
@@ -444,15 +444,13 @@ class SiteText(TextValue):
 
 @api_router.get("/texts", response_model=List[SiteText])
 async def list_texts():
-    return await db.texts.find({"is_deleted": False}, {"_id": 0}).to_list(500)
+    return await db.texts.find({"is_deleted": False}, {"_id": 0}).to_list(3000)
 
 
 @api_router.put("/texts/{key}", response_model=SiteText)
 async def set_text(payload: TextValue, key: str = ApiPath(pattern=TEXT_KEY_RE, max_length=60),
                    member: dict = Depends(admin_only)):
-    value = payload.value.strip()
-    if not value:
-        raise HTTPException(422, "El texto no puede quedar vacío")
+    value = payload.value.strip()  # an empty value is allowed: the owners may leave a text blank on the site
     await db.texts.update_one({"key": key}, {"$set": {"value": value, "is_deleted": False, "updated_by": member["user_id"],
                                                      "updated_at": datetime.now(timezone.utc).isoformat()}}, upsert=True)
     return SiteText(key=key, value=value)
@@ -472,7 +470,7 @@ MAX_PALETTES = 30
 
 
 class PaletteIn(BaseModel):
-    name: str = Field(min_length=2, max_length=40)
+    name: str = Field(min_length=2, max_length=120)
     colors: List[Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")]] = Field(min_length=2, max_length=6)
     mood: str = Field(default="", max_length=120)
 
@@ -521,7 +519,7 @@ ShortId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9]{1,24}$")]
 
 
 class StyleIn(BaseModel):
-    name: str = Field(min_length=2, max_length=40)
+    name: str = Field(min_length=2, max_length=120)
     mood: str = Field(default="", max_length=160)
     furniture: List[Annotated[str, StringConstraints(min_length=1, max_length=80)]] = Field(default_factory=list, max_length=12)
     items: List[Annotated[str, StringConstraints(min_length=1, max_length=60)]] = Field(default_factory=list, max_length=8)
@@ -606,7 +604,7 @@ MAX_EVENTS = 20
 
 
 class EventIn(BaseModel):
-    name: str = Field(min_length=2, max_length=40)
+    name: str = Field(min_length=2, max_length=120)
     text: str = Field(default="", max_length=400)
     ideas: List[Annotated[str, StringConstraints(min_length=1, max_length=60)]] = Field(default_factory=list, max_length=6)
     styles: List[ShortId] = Field(default_factory=list, max_length=60)
@@ -651,7 +649,7 @@ MAX_SERVICES = 20
 
 
 class ServiceIn(BaseModel):
-    title: str = Field(min_length=2, max_length=40)
+    title: str = Field(min_length=2, max_length=120)
     text: str = Field(default="", max_length=300)
     includes: List[Annotated[str, StringConstraints(min_length=1, max_length=80)]] = Field(default_factory=list, max_length=8)
 
@@ -782,7 +780,7 @@ MAX_PACKAGES = 12
 
 
 class PackageIn(BaseModel):
-    name: str = Field(min_length=2, max_length=40)
+    name: str = Field(min_length=2, max_length=120)
     text: str = Field(default="", max_length=300)
     services: List[ShortId] = Field(min_length=2, max_length=20)
 
