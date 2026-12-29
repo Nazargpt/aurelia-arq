@@ -1,0 +1,16 @@
+{
+ "agent_key": "browser-dcphaqstsurc738qf8qg",
+ "submitted_at": "2026-12-29T02:09:49Z",
+ "findings": [
+  {
+   "title": "WhatsApp prefilled quote contains the wrong event date",
+   "severity": "HIGH",
+   "screen": "Success panel / ABRIR WHATSAPP after submitting quote",
+   "steps": "Open Decoración \u0026 ambientación \u003e Pedir este servicio. Enter QA Flow G 202610, 1155500100, CABA, Cumpleaños especiales, 2027-11-20, 18:00–23:00, Boho botánico, Sage \u0026 crema, Juli. Submit and inspect ABRIR WHATSAPP href without opening/sending it.",
+   "observed": "The request registers successfully, but the WhatsApp message uses Fecha: 0001-11-18 instead of the selected 2027-11-20, so Juli would receive an incorrect date.",
+   "expected": "The prefilled WhatsApp text must include the selected event date 2027-11-20, along with the other selected values and reference.",
+   "evidence": "Success panel shows reference #9EB3F8BC. Read-only WhatsApp href is https://wa.me/5491122517283?text=...%E2%80%A2%20Fecha%3A%200001-11-18... while the form was set to 2027-11-20; href also contains correct 18:00 a 23:00, CABA, Decoración \u0026 ambientación, Boho botánico, Sage \u0026 crema, Juli, name and reference."
+  }
+ ],
+ "coverage": "Submitted quote flow reached success panel; service detail, thumbnails, modal close/reopen, chips, and WhatsApp href inspected."
+}

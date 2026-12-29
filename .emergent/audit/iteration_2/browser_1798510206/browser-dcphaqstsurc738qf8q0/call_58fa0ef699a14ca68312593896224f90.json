@@ -1,0 +1,16 @@
+{
+ "agent_key": "browser-dcphaqstsurc738qf8q0",
+ "submitted_at": "2026-12-29T02:06:56Z",
+ "findings": [
+  {
+   "title": "Mobile menu EVENTOS button does not navigate to the events section",
+   "severity": "HIGH",
+   "screen": "Public home mobile menu at 390px",
+   "steps": "1. Load public home at 390px. 2. Click Menú. 3. Click EVENTOS. 4. Observe scroll position and visible content.",
+   "observed": "EVENTOS click does not navigate or scroll to the events section; menu remains open and the page stays at the home opening at scrollY 0.",
+   "expected": "The opened mobile navigation buttons must work, taking the visitor to the selected section and closing/relocating the menu.",
+   "evidence": "After opening Menú, clicking [5821] button \"EVENTOS\" returned [ok] page changed, but browser log showed \"EVENTOS scrollY 0\"; state still listed the open mobile menu buttons and text began with the home intro rather than an events section."
+  }
+ ],
+ "coverage": "Mobile menu navigation controls at 390px."
+}

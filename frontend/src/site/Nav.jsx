@@ -28,7 +28,7 @@ export const Nav = () => {
   return (
     <header data-testid="site-nav" data-gold={gold} className={`fixed top-0 inset-x-0 z-50 border-b transition-[background-color,border-color] duration-500 ${gold ? "bg-transparent border-transparent" : "bg-ivory/90 border-sand/60 backdrop-blur-xl text-ink"}`}>
       <div className="max-w-[1440px] mx-auto px-5 sm:px-10 h-[72px] flex items-center justify-between">
-        <button data-testid="nav-logo" onClick={() => go("inicio")} aria-label="Inicio"><Wordmark gold={gold} /></button>
+        <button data-testid="nav-logo" onClick={() => { setOpen(false); if (window.__lenis) window.__lenis.scrollTo(0, { duration: 1.2 }); else window.scrollTo({ top: 0, behavior: "smooth" }); }} aria-label="Inicio"><Wordmark gold={gold} /></button>
         <nav className="hidden lg:flex items-center gap-6 xl:gap-10">
           {items.map((n) => (
             <button key={n.id} data-testid={`nav-${n.id}`} onClick={() => go(n.id)} className={`link-line eyebrow transition-colors duration-500 ${gold ? "text-[#C8A46A] hover:text-[#EBD3A6]" : "text-ink/80 hover:text-plum"}`}>{n.label}</button>

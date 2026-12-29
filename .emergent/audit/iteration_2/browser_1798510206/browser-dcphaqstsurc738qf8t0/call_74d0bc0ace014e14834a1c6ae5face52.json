@@ -1,0 +1,16 @@
+{
+ "agent_key": "browser-dcphaqstsurc738qf8t0",
+ "submitted_at": "2026-12-29T02:05:40Z",
+ "findings": [
+  {
+   "title": "Supplied app URL is unavailable",
+   "severity": "CRITICAL",
+   "screen": "App root URL",
+   "steps": "1. Opened https://espacio-evento--6r0a0ni.preview.emergentagent.com/ in the browser. 2. Read the rendered page.",
+   "observed": "The host returns a preview-not-available page; no catalog or flow controls are present.",
+   "expected": "The supplied app URL should load the public site so visitors can open Catálogo de estilos and test favorites/shared moodboard.",
+   "evidence": "Browser displayed 'Preview not available' and [failed requests] GET 404 https://espacio-evento--6r0a0ni.preview.emergentagent.com/."
+  }
+ ],
+ "coverage": "Attempted to open the required public app URL as the first step; flow could not be reached."
+}

@@ -1,0 +1,16 @@
+{
+ "agent_key": "browser-dcphaqstsurc738qf8q0",
+ "submitted_at": "2026-12-29T02:08:04Z",
+ "findings": [
+  {
+   "title": "Rapid double-click on replay leaves mobile intro shifted below the top",
+   "severity": "HIGH",
+   "screen": "Public home mobile at 390px",
+   "steps": "1. Load home at 390px and scroll to the bottom. 2. Click Repetir la presentación twice quickly. 3. Wait for the ~6s animation to finish. 4. Observe scroll position.",
+   "observed": "Rapid double activation leaves the page at scrollY 372 after replay completes, so the opening is no longer at the top.",
+   "expected": "Replay should restart one intro from the top; submitting the control twice quickly should not queue duplicate transitions or leave the intro shifted.",
+   "evidence": "Two rapid clicks on [7938] button \"Repetir la presentación\" both returned [ok] page changed. After the animation completed, browser log showed \"after double replay scrollY 372\" instead of 0."
+  }
+ ],
+ "coverage": "Mobile replay duplicate-submit check at 390px."
+}

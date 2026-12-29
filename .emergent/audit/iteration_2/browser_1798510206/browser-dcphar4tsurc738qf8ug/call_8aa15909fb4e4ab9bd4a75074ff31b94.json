@@ -1,0 +1,16 @@
+{
+ "agent_key": "browser-dcphar4tsurc738qf8ug",
+ "submitted_at": "2026-12-29T02:05:41Z",
+ "findings": [
+  {
+   "title": "Public site is unavailable at the provided URL",
+   "severity": "CRITICAL",
+   "screen": "Provided app URL /",
+   "steps": "Opened https://espacio-evento--6r0a0ni.preview.emergentagent.com/ in the browser.",
+   "observed": "The site does not load at all; no navigation or event catalog is available.",
+   "expected": "The public site should load so users can browse Tipos de evento and select an event/style.",
+   "evidence": "Browser showed title “Preview not available”; visible text “this preview doesn’t exist or has been deleted”; failed request GET 404 for the provided URL."
+  }
+ ],
+ "coverage": "Could not start Flow I because the provided public URL is unavailable."
+}

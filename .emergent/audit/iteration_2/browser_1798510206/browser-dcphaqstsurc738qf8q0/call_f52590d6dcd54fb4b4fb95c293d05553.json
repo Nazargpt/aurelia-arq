@@ -1,0 +1,16 @@
+{
+ "agent_key": "browser-dcphaqstsurc738qf8q0",
+ "submitted_at": "2026-12-29T02:06:17Z",
+ "findings": [
+  {
+   "title": "Inicio returns home at scrollY 251 instead of the top",
+   "severity": "HIGH",
+   "screen": "Public home at 1440px, signed out",
+   "steps": "1. Load home at 1440px and wait for intro. 2. Click Inicio in the fixed navigation. 3. Read the page scroll position / observe the opening.",
+   "observed": "Clicking the visible Inicio control moves the page to scrollY 251 instead of keeping/resetting it at the top, leaving the opening shifted under the fixed menu.",
+   "expected": "Clicking Inicio/returning home should start the public home intro at scrollY 0 with the full intro visible, as required by Flow F.",
+   "evidence": "Browser log: after clicking [2035] button \"Inicio\" -\u003e page changed; log shows \"after Inicio 251\". Before the click, scrollY was 0 and the home page had been loaded/reloaded at the top."
+  }
+ ],
+ "coverage": "Desktop home return/navigation check after full intro and reload."
+}

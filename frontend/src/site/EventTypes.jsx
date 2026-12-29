@@ -77,7 +77,7 @@ const Media = ({ ev, photos, prefix, corner }) => {
 
 export const EventTypes = () => {
   const { events: EVENTS } = useContent();
-  const [active, setActive] = useState(EVENTS[0].id);
+  const [active, setActive] = useState(EVENTS[0]?.id);
   const ev = EVENTS.find((e) => e.id === active) ?? EVENTS[0];
   const photos = usePhotos();
   // Hover intent: crossing other rows on the way to the image must not switch the event.
@@ -85,6 +85,8 @@ export const EventTypes = () => {
   const hover = (id) => { clearTimeout(timer.current); timer.current = setTimeout(() => setActive(id), 180); };
   const leave = () => clearTimeout(timer.current);
   const realFor = (e) => photos.filter((p) => p.cat === e.cat);
+  // With no event types published (all removed from the panel) the section is left out.
+  if (!ev) return null;
   return (
     <section id="eventos" data-testid="events-section" className="pal-events bg-plum text-ivory py-24 md:py-36 relative">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-10 relative">

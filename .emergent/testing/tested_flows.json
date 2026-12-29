@@ -83,6 +83,63 @@
       "why": "Core public browsing and idea sharing journeys never tested",
       "status": "failed",
       "run": "first run"
+    },
+    {
+      "flow": "F",
+      "name": "Home intro and responsive public sections",
+      "run": "0a29e6357d2b54c5a0c5fe6a024c01d213388f11",
+      "screens": [
+        "/"
+      ],
+      "requirements": [
+        "R-102",
+        "R-103",
+        "R-104"
+      ],
+      "why": "Intro, nav, home text and mobile display changed",
+      "status": "failed"
+    },
+    {
+      "flow": "G",
+      "name": "Service detail to submitted WhatsApp quote",
+      "run": "0a29e6357d2b54c5a0c5fe6a024c01d213388f11",
+      "screens": [
+        "/"
+      ],
+      "requirements": [
+        "R-120",
+        "R-122"
+      ],
+      "why": "New service sheet and revised quote form",
+      "status": "failed"
+    },
+    {
+      "flow": "H",
+      "name": "Style favorites and shared moodboard",
+      "run": "0a29e6357d2b54c5a0c5fe6a024c01d213388f11",
+      "screens": [
+        "/",
+        "/moodboard/:id"
+      ],
+      "requirements": [
+        "R-107"
+      ],
+      "why": "Catalog, detail, moodboard and shared text changed",
+      "status": "not finished"
+    },
+    {
+      "flow": "I",
+      "name": "Event selection and style to quote",
+      "run": "0a29e6357d2b54c5a0c5fe6a024c01d213388f11",
+      "screens": [
+        "/"
+      ],
+      "requirements": [
+        "R-107",
+        "R-110"
+      ],
+      "why": "Event and catalog content and preselection changed",
+      "status": "not finished"
     }
   ]
 }

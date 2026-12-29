@@ -174,3 +174,15 @@ Answers: sitio para clientes + panel; logo provisorio desde "Guada y Juli"; pedi
 
 ## Next tasks
 - Cargar emails admin, reemplazar fotos de referencia.
+
+## Iteración 32 · Edición total desde el panel (dic 2026)
+- Panel > Textos: 258 textos editables agrupados por sección con buscador (menú, marca, presentación, portada, cinta, eventos, servicios, paquetes, catálogo y fichas, paletas, galería, estudio y pasos, cobertura, formulario, pedido enviado, moodboard, pie). Se pueden dejar vacíos (ocultar) y admiten hasta 4000 caracteres. Nombres, apodos y WhatsApp de las dueñas editables (`useOwners`).
+- Ítems del menú: etiqueta editable; vacía = se quita del menú.
+- Panel > Imágenes y videos: todos los servicios tienen lugar de imagen; nuevos lugares opcionales `presentacion`, `estudio-guada`, `estudio-juli`, `presupuesto`.
+- Nombres de eventos/estilos/servicios/paquetes/paletas hasta 120 caracteres.
+- Correcciones tras revisión: el inicio no se rompe si no quedan tipos de evento publicados; el logo vuelve al tope de la página.
+- Pruebas: pytest 14 passed; verificación en navegador de guardado y reflejo en el sitio (escritorio y 390px).
+
+### Pendiente / backlog (de la revisión iteration_2)
+- P1: moodboards guardados usan la imagen original aunque se haya reemplazado; pedidos viejos pierden nombre de paleta/servicio borrado.
+- P2: fotos reales ligadas al nombre del evento (se pierden al renombrar); paquete queda asociado si se cambia la selección de servicios; límite de 20 servicios por pedido.
